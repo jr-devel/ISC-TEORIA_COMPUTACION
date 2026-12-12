@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<structure>
+  <type>grammar</type>
+  <production>
+    <left>S</left>
+    <right>A</right>
+  </production>
+  <production>
+    <left>A</left>
+    <right>BC</right>
+  </production>
+  <production>
+    <left>B</left>
+    <right>aDE</right>
+  </production>
+  <production>
+    <left>B</left>
+    <right>aFG</right>
+  </production>
+  <production>
+    <left>D</left>
+    <right>aDH</right>
+  </production>
+  <production>
+    <left>F</left>
+    <right>aDI</right>
+  </production>
+  <production>
+    <left>F</left>
+    <right>aFJ</right>
+  </production>
+  <production>
+    <left>D</left>
+    <right>b</right>
+  </production>
+  <production>
+    <left>H</left>
+    <right>b</right>
+  </production>
+  <production>
+    <left>I</left>
+    <right />
+  </production>
+  <production>
+    <left>E</left>
+    <right />
+  </production>
+  <production>
+    <left>J</left>
+    <right />
+  </production>
+  <production>
+    <left>G</left>
+    <right />
+  </production>
+  <production>
+    <left>C</left>
+    <right />
+  </production>
+</structure>

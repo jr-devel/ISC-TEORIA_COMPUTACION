@@ -1,0 +1,841 @@
+\documentclass[11pt]{article}
+\newcommand{\NombreTarea}{Tarea 6}
+\input{preambulo}
+\begin{document}
+\thispagestyle{fancy}
+\begin{center}
+\includegraphics[height=1.6cm]{img/logo-ipn.png}\hfill
+\begin{minipage}[b]{0.62\linewidth}\centering
+{\large\bfseries Instituto Politécnico Nacional}\\
+{\bfseries Escuela Superior de Cómputo}\\[2pt]
+Ingeniería en Sistemas Computacionales · Teoría de la Computación\\
+Docente: Gabriel Hurtado Avilés
+\end{minipage}\hfill
+\includegraphics[height=1.6cm]{img/logo-escom.png}\\[6pt]
+{\color{guinda}\rule{\linewidth}{1.2pt}}\\[4pt]
+{\LARGE\bfseries\color{guinda} Tarea 6. Autómatas con pila, conversión entre autómatas y gramáticas y propiedades de los lenguajes independientes del contexto}\\[4pt]
+{\large Rico Espluga Juan Diego \quad·\quad Boleta 2025630474 \quad·\quad Grupo 4CV4}\\[2pt]
+{\color{guinda}\rule{\linewidth}{1.2pt}}
+\end{center}
+
+\tableofcontents
+
+\textbf{Instrucciones.} Se resuelven los ejercicios 362--389 y los complementarios C1--C3 de la Lista 6 con su
+procedimiento. Convenciones: $\lambda$ es la palabra vacía. En un autómata con pila (AP) la etiqueta $a, X/\gamma$ lee
+$a$, retira la cima $X$ y apila $\gamma$ con su primer símbolo como nueva cima. El fondo $\alpha_0$ de la lista se
+escribe $Z$, como en JFLAP (salvo en las copias para \textit{Convert to Grammar}, donde $Z$ es el fondo nuevo y
+$\alpha_0$ se renombra $X$). La variable $[pXq]$ genera las cadenas que llevan al AP de $p$ a $q$ retirando $X$ y
+dejando intacto lo que había debajo (Hopcroft, Motwani y Ullman, 2007, §6.3.2). Cada autómata y gramática tiene su
+\texttt{.jff} y su captura de JFLAP, y todos se comprobaron por fuerza bruta contra la definición del lenguaje.
+
+\seccion{Autómatas con pila (362--367)}
+
+\begin{ejercicio}{362}{*}
+Sea $\Sigma = \{a, b, c\}$; realice el autómata de pila para el lenguaje $L = \{a^ib^jc^k \mid i, j, k \ge 0 \text{ e } i = j \text{ o } i = k\}$.
+\end{ejercicio}
+\proc El AP adivina al inicio qué igualdad comprobará. \textbf{Rama $i = j$} ($q_1$--$q_3$): apila una $A$ por
+cada $a$, retira una por cada $b$ y, al ver $Z$, pasa a $q_3$, donde lee las $c$ sin tocar la pila. \textbf{Rama $i = k$}
+($q_4$--$q_7$): apila una $A$ por cada $a$, lee las $b$ sin tocar la pila y retira una $A$ por cada $c$; al ver $Z$
+acepta en $q_7$. Acepta por estado final.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2, q3, q4, q5, q6, q7\}$, $\Sigma = \{a, b, c\}$, $\Gamma = \{Z, A\}$ y $F = \{q3, q7\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, \lambda, Z) \ni (q1, Z)$ & $\lambda,\ Z/Z$ \\
+2 & $\delta(q1, a, Z) \ni (q1, AZ)$ & $a,\ Z/AZ$ \\
+3 & $\delta(q1, a, A) \ni (q1, AA)$ & $a,\ A/AA$ \\
+4 & $\delta(q1, b, A) \ni (q2, \lambda)$ & $b,\ A/\lambda$ \\
+5 & $\delta(q2, b, A) \ni (q2, \lambda)$ & $b,\ A/\lambda$ \\
+6 & $\delta(q2, \lambda, Z) \ni (q3, Z)$ & $\lambda,\ Z/Z$ \\
+7 & $\delta(q1, \lambda, Z) \ni (q3, Z)$ & $\lambda,\ Z/Z$ \\
+8 & $\delta(q3, c, Z) \ni (q3, Z)$ & $c,\ Z/Z$ \\
+9 & $\delta(q0, \lambda, Z) \ni (q4, Z)$ & $\lambda,\ Z/Z$ \\
+10 & $\delta(q4, a, Z) \ni (q4, AZ)$ & $a,\ Z/AZ$ \\
+11 & $\delta(q4, a, A) \ni (q4, AA)$ & $a,\ A/AA$ \\
+12 & $\delta(q4, \lambda, Z) \ni (q5, Z)$ & $\lambda,\ Z/Z$ \\
+13 & $\delta(q4, \lambda, A) \ni (q5, A)$ & $\lambda,\ A/A$ \\
+14 & $\delta(q5, b, Z) \ni (q5, Z)$ & $b,\ Z/Z$ \\
+15 & $\delta(q5, b, A) \ni (q5, A)$ & $b,\ A/A$ \\
+16 & $\delta(q5, c, A) \ni (q6, \lambda)$ & $c,\ A/\lambda$ \\
+17 & $\delta(q6, c, A) \ni (q6, \lambda)$ & $c,\ A/\lambda$ \\
+18 & $\delta(q6, \lambda, Z) \ni (q7, Z)$ & $\lambda,\ Z/Z$ \\
+19 & $\delta(q5, \lambda, Z) \ni (q7, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{a, b, c\}$ de longitud $\le 7$ y acepta exactamente las del lenguaje.
+\jflap{lista6-362}{AP de 362.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas $\lambda$, \texttt{abcc}, \texttt{abbbbbc}; rechazadas \texttt{a}, \texttt{bcaa}, \texttt{bbcbcab}.}}
+\resp El autómata anterior (no determinista).
+
+\begin{ejercicio}{363}{*}
+Construya un autómata determinista con pila que acepte $L_{()}$, el lenguaje de paréntesis anidados y balanceados.
+\end{ejercicio}
+\proc $q_0$ (final) significa ``todo lo leído está balanceado''. Cada ``('' apila una $X$ y cada ``)'' retira una.
+Al ver otra vez $Z$ en $q_1$ se regresa a $q_0$. Es determinista: en ningún par (estado, cima) hay dos transiciones
+aplicables, y la única transición $\lambda$ ($q_1$ con cima $Z$) no compite con ninguna que lea un símbolo con esa cima
+(Hopcroft et al., 2007, §6.4.1). Una ``)'' sin pareja encuentra $Z$ en la cima y bloquea al autómata.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1\}$, $\Sigma = \{(, )\}$, $\Gamma = \{Z, X\}$ y $F = \{q0\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, (, Z) \ni (q1, XZ)$ & $(,\ Z/XZ$ \\
+2 & $\delta(q1, (, X) \ni (q1, XX)$ & $(,\ X/XX$ \\
+3 & $\delta(q1, ), X) \ni (q1, \lambda)$ & $),\ X/\lambda$ \\
+4 & $\delta(q1, \lambda, Z) \ni (q0, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{(, )\}$ de longitud $\le 12$ y acepta exactamente las del lenguaje.
+\jflap{lista6-363}{APD de 363.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas $\lambda$, \texttt{()()}, \texttt{(())(())}; rechazadas \texttt{(}, \texttt{)((()}, \texttt{)((()(())}.}}
+\resp El APD anterior.
+
+\begin{ejercicio}{364}{*}
+Diseñe un autómata determinista con pila $M$ tal que $L(M) = \{0^n1^n : n \ge 1\}$. Ilustre su uso en $\omega_1 = 0^21^2$ y $\omega_2 = 0^21^3$.
+\end{ejercicio}
+\proc Cada 0 apila una $X$; cada 1 retira una; al ver $Z$ después de algún 1 se acepta en $q_2$. Es determinista.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{Z, X\}$ y $F = \{q2\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, 0, Z) \ni (q0, XZ)$ & $0,\ Z/XZ$ \\
+2 & $\delta(q0, 0, X) \ni (q0, XX)$ & $0,\ X/XX$ \\
+3 & $\delta(q0, 1, X) \ni (q1, \lambda)$ & $1,\ X/\lambda$ \\
+4 & $\delta(q1, 1, X) \ni (q1, \lambda)$ & $1,\ X/\lambda$ \\
+5 & $\delta(q1, \lambda, Z) \ni (q2, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 12$ y acepta exactamente las del lenguaje.
+\jflap{lista6-364}{APD de 364.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{01}, \texttt{0011}, \texttt{000111}; rechazadas $\lambda$, \texttt{00111}, \texttt{0101}.}}
+$\omega_1 = 0011$ (aceptada):
+\begin{center}\small\begin{longtable}{rlllr}\toprule Paso & Estado & Entrada pendiente & Pila (cima a la izquierda) & Transición\\\midrule
+0 & $q0$ & \texttt{0011} & $Z$ & \\
+1 & $q0$ & \texttt{011} & $XZ$ & 1\\
+2 & $q0$ & \texttt{11} & $XXZ$ & 2\\
+3 & $q1$ & \texttt{1} & $XZ$ & 3\\
+4 & $q1$ & $\lambda$ & $Z$ & 4\\
+5 & $q2$ & $\lambda$ & $Z$ & 5\\
+\bottomrule\end{longtable}\end{center}
+$\omega_2 = 00111$:
+Ramas de la computación (1 en total):\begin{enumerate}\small \item $(q0,\ 00111,\ Z) \vdash (q0,\ 0111,\ XZ) \vdash (q0,\ 111,\ XXZ) \vdash (q1,\ 11,\ XZ) \vdash (q1,\ 1,\ Z) \vdash (q2,\ 1,\ Z)$ — se detiene sin consumir toda la entrada.\end{enumerate}
+\resp $0^21^2$ se acepta y $0^21^3$ se rechaza (el tercer 1 no tiene una $X$ que retirar).
+
+\begin{ejercicio}{365}{*}
+Diseñe un autómata determinista con pila $M$ tal que $L(M) = \{0^n1^{2n} : n \ge 1\}$. Ilustre su uso en $\omega_1 = 0^21^4$ y $\omega_2 = 0^21$.
+\end{ejercicio}
+\proc Cada 0 apila dos $X$ y cada 1 retira una.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{Z, X\}$ y $F = \{q2\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, 0, Z) \ni (q0, XXZ)$ & $0,\ Z/XXZ$ \\
+2 & $\delta(q0, 0, X) \ni (q0, XXX)$ & $0,\ X/XXX$ \\
+3 & $\delta(q0, 1, X) \ni (q1, \lambda)$ & $1,\ X/\lambda$ \\
+4 & $\delta(q1, 1, X) \ni (q1, \lambda)$ & $1,\ X/\lambda$ \\
+5 & $\delta(q1, \lambda, Z) \ni (q2, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 12$ y acepta exactamente las del lenguaje.
+\jflap{lista6-365}{APD de 365.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{011}, \texttt{001111}, \texttt{000111111}; rechazadas $\lambda$, \texttt{001}, \texttt{0111}.}}
+$\omega_1 = 001111$ (aceptada):
+\begin{center}\small\begin{longtable}{rlllr}\toprule Paso & Estado & Entrada pendiente & Pila (cima a la izquierda) & Transición\\\midrule
+0 & $q0$ & \texttt{001111} & $Z$ & \\
+1 & $q0$ & \texttt{01111} & $XXZ$ & 1\\
+2 & $q0$ & \texttt{1111} & $XXXXZ$ & 2\\
+3 & $q1$ & \texttt{111} & $XXXZ$ & 3\\
+4 & $q1$ & \texttt{11} & $XXZ$ & 4\\
+5 & $q1$ & \texttt{1} & $XZ$ & 4\\
+6 & $q1$ & $\lambda$ & $Z$ & 4\\
+7 & $q2$ & $\lambda$ & $Z$ & 5\\
+\bottomrule\end{longtable}\end{center}
+$\omega_2 = 001$:
+Ramas de la computación (1 en total):\begin{enumerate}\small \item $(q0,\ 001,\ Z) \vdash (q0,\ 01,\ XXZ) \vdash (q0,\ 1,\ XXXXZ) \vdash (q1,\ \lambda,\ XXXZ)$ — consume la entrada pero termina en un estado no final.\end{enumerate}
+\resp $0^21^4$ se acepta; $0^21$ se rechaza porque termina con $XXX$ sobre $Z$ en $q_1$, que no es final.
+
+\begin{ejercicio}{366}{*}
+Diseñe un autómata no determinista con pila $M$ tal que $L(M) = L_1 \cup L_2$, donde $L_1 = \{0^n1^n \mid n \ge 1\}$ y $L_2 = \{0^m1^{2m} \mid m \ge 1\}$.
+\end{ejercicio}
+\proc Al inicio el AP adivina a qué lenguaje pertenece la palabra: la rama $q_1$--$q_2$ es el autómata de 364 y la
+rama $q_3$--$q_4$ el de 365; ambas llegan al estado final $q_5$. (Es la construcción de la unión: un estado inicial nuevo
+con transiciones $\lambda$ a cada autómata.)
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2, q5, q3, q4\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{Z, X\}$ y $F = \{q5\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, \lambda, Z) \ni (q1, Z)$ & $\lambda,\ Z/Z$ \\
+2 & $\delta(q1, 0, Z) \ni (q1, XZ)$ & $0,\ Z/XZ$ \\
+3 & $\delta(q1, 0, X) \ni (q1, XX)$ & $0,\ X/XX$ \\
+4 & $\delta(q1, 1, X) \ni (q2, \lambda)$ & $1,\ X/\lambda$ \\
+5 & $\delta(q2, 1, X) \ni (q2, \lambda)$ & $1,\ X/\lambda$ \\
+6 & $\delta(q2, \lambda, Z) \ni (q5, Z)$ & $\lambda,\ Z/Z$ \\
+7 & $\delta(q0, \lambda, Z) \ni (q3, Z)$ & $\lambda,\ Z/Z$ \\
+8 & $\delta(q3, 0, Z) \ni (q3, XXZ)$ & $0,\ Z/XXZ$ \\
+9 & $\delta(q3, 0, X) \ni (q3, XXX)$ & $0,\ X/XXX$ \\
+10 & $\delta(q3, 1, X) \ni (q4, \lambda)$ & $1,\ X/\lambda$ \\
+11 & $\delta(q4, 1, X) \ni (q4, \lambda)$ & $1,\ X/\lambda$ \\
+12 & $\delta(q4, \lambda, Z) \ni (q5, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 12$ y acepta exactamente las del lenguaje.
+\jflap{lista6-366}{APND de 366.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{01}, \texttt{001111}, \texttt{000111111}; rechazadas $\lambda$, \texttt{10001}, \texttt{100010100}.}}
+\resp El APND anterior.
+
+\begin{ejercicio}{367}{*}
+Diseñe un autómata determinista con pila $M$ tal que $L(M) = \{\omega c\omega^{-1} \mid \omega \in \{a, b\}^+\}$. Ilustre su uso con la cadena $abcba$.
+\end{ejercicio}
+\proc En $q_0$ se apila cada símbolo leído (la pila guarda $\omega$ al revés, que es justo $\omega^{-1}$ leído desde la cima).
+La $c$ sólo se acepta con algo apilado ($\omega \ne \lambda$) y lleva a $q_1$, donde cada símbolo debe coincidir con la cima.
+Al ver $Z$ se acepta. La marca central $c$ es lo que permite que sea determinista.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2\}$, $\Sigma = \{a, b, c\}$, $\Gamma = \{Z, a, b\}$ y $F = \{q2\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q0, aZ)$ & $a,\ Z/aZ$ \\
+2 & $\delta(q0, a, a) \ni (q0, aa)$ & $a,\ a/aa$ \\
+3 & $\delta(q0, a, b) \ni (q0, ab)$ & $a,\ b/ab$ \\
+4 & $\delta(q0, b, Z) \ni (q0, bZ)$ & $b,\ Z/bZ$ \\
+5 & $\delta(q0, b, a) \ni (q0, ba)$ & $b,\ a/ba$ \\
+6 & $\delta(q0, b, b) \ni (q0, bb)$ & $b,\ b/bb$ \\
+7 & $\delta(q0, c, a) \ni (q1, a)$ & $c,\ a/a$ \\
+8 & $\delta(q0, c, b) \ni (q1, b)$ & $c,\ b/b$ \\
+9 & $\delta(q1, a, a) \ni (q1, \lambda)$ & $a,\ a/\lambda$ \\
+10 & $\delta(q1, b, b) \ni (q1, \lambda)$ & $b,\ b/\lambda$ \\
+11 & $\delta(q1, \lambda, Z) \ni (q2, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{a, b, c\}$ de longitud $\le 8$ y acepta exactamente las del lenguaje.
+\jflap{lista6-367}{APD de 367.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{aca}, \texttt{abcba}, \texttt{abbcbba}; rechazadas \texttt{c}, \texttt{abcab}, \texttt{aacaaa}.}}
+Descripciones instantáneas con $abcba$:
+\begin{center}\small\begin{longtable}{rlllr}\toprule Paso & Estado & Entrada pendiente & Pila (cima a la izquierda) & Transición\\\midrule
+0 & $q0$ & \texttt{abcba} & $Z$ & \\
+1 & $q0$ & \texttt{bcba} & $aZ$ & 1\\
+2 & $q0$ & \texttt{cba} & $baZ$ & 5\\
+3 & $q1$ & \texttt{ba} & $baZ$ & 8\\
+4 & $q1$ & \texttt{a} & $aZ$ & 10\\
+5 & $q1$ & $\lambda$ & $Z$ & 9\\
+6 & $q2$ & $\lambda$ & $Z$ & 11\\
+\bottomrule\end{longtable}\end{center}
+\resp $abcba$ se acepta: $\omega = ab$ y $\omega^{-1} = ba$.
+\seccion{Conversión entre autómatas y gramáticas (368--370 y C1--C3)}
+En las figuras de los ejercicios 368 a 370, $A$ es el estado inicial y la pila contiene inicialmente $\alpha_0$.
+En 368 y 369 el AP acepta por pila vacía: debe consumir toda la entrada y dejar la pila vacía, en cualquiera de los dos
+estados ($N(M)$). Se muestra qué producciones aporta cada transición, además de la regla inicial $S \to [A\,\alpha_0\,q]$
+para cada estado $q$. Para usar \textit{Convert to Grammar} en JFLAP se prepara una copia equivalente con un fondo nuevo
+$Z$ y un único estado final al que se entra al retirar $Z$; cada transición retira un símbolo y apila cero o dos.
+Se distinguen las transiciones originales de las auxiliares (estados $q_s$, $r_k$ y $q_f$).
+
+\begin{ejercicio}{368}{*}
+Construya una gramática independiente del contexto $G$ tal que $L(G) = N(M)$ para el AP $M$ de la figura 1 (aceptación por pila vacía).
+\end{ejercicio}
+\proc Transiciones de $M$ ($\alpha_0 = Z$):
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(A, 0, Z) \ni (A, 0)$ & $0,\ Z/0$ \\
+2 & $\delta(A, 1, Z) \ni (A, 1)$ & $1,\ Z/1$ \\
+3 & $\delta(A, 0, 1) \ni (A, \lambda)$ & $0,\ 1/\lambda$ \\
+4 & $\delta(A, 1, 0) \ni (B, 00)$ & $1,\ 0/00$ \\
+5 & $\delta(A, 0, 1) \ni (B, \lambda)$ & $0,\ 1/\lambda$ \\
+6 & $\delta(B, 0, 0) \ni (B, \lambda)$ & $0,\ 0/\lambda$ \\
+7 & $\delta(B, 1, 1) \ni (B, \lambda)$ & $1,\ 1/\lambda$ \\
+8 & $\delta(B, 0, 1) \ni (A, 10)$ & $0,\ 1/10$ \\
+9 & $\delta(B, 1, 0) \ni (A, 01)$ & $1,\ 0/01$ \\
+\bottomrule\end{longtable}\end{center}
+\textbf{Producciones que aporta cada transición.} Si la transición retira $X$ y no apila nada, aporta $[pXq] \to a$; si apila $Y_1\cdots Y_k$, aporta $[pXr_k] \to a\,[qY_1r_1][r_1Y_2r_2]\cdots[r_{k-1}Y_kr_k]$ para toda elección de los estados $r_1, \ldots, r_k$ ($|Q|^k$ producciones).
+\begin{center}\small\begin{longtable}{rlrl}\toprule \# & Transición & Prod. & Producciones que aporta\\\midrule
+ & regla inicial & 2 & $S \to [A\,Z\,A]; \ S \to [A\,Z\,B]$\\[2pt]
+1 & $A,\ 0,\ Z/0 \to A$ & 2 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,Z\,A] \to 0 [A\,0\,A]; \ [A\,Z\,B] \to 0 [A\,0\,B]$}\\[2pt]
+2 & $A,\ 1,\ Z/1 \to A$ & 2 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,Z\,A] \to 1 [A\,1\,A]; \ [A\,Z\,B] \to 1 [A\,1\,B]$}\\[2pt]
+3 & $A,\ 0,\ 1/\lambda \to A$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,1\,A] \to 0$}\\[2pt]
+4 & $A,\ 1,\ 0/00 \to B$ & 4 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,0\,A] \to 1 [B\,0\,A] [A\,0\,A]; \ [A\,0\,B] \to 1 [B\,0\,A] [A\,0\,B]; \ [A\,0\,A] \to 1 [B\,0\,B] [B\,0\,A]; \ [A\,0\,B] \to 1 [B\,0\,B] [B\,0\,B]$}\\[2pt]
+5 & $A,\ 0,\ 1/\lambda \to B$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,1\,B] \to 0$}\\[2pt]
+6 & $B,\ 0,\ 0/\lambda \to B$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[B\,0\,B] \to 0$}\\[2pt]
+7 & $B,\ 1,\ 1/\lambda \to B$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[B\,1\,B] \to 1$}\\[2pt]
+8 & $B,\ 0,\ 1/10 \to A$ & 4 & \parbox[t]{0.55\linewidth}{\raggedright\small $[B\,1\,A] \to 0 [A\,1\,A] [A\,0\,A]; \ [B\,1\,B] \to 0 [A\,1\,A] [A\,0\,B]; \ [B\,1\,A] \to 0 [A\,1\,B] [B\,0\,A]; \ [B\,1\,B] \to 0 [A\,1\,B] [B\,0\,B]$}\\[2pt]
+9 & $B,\ 1,\ 0/01 \to A$ & 4 & \parbox[t]{0.55\linewidth}{\raggedright\small $[B\,0\,A] \to 1 [A\,0\,A] [A\,1\,A]; \ [B\,0\,B] \to 1 [A\,0\,A] [A\,1\,B]; \ [B\,0\,A] \to 1 [A\,0\,B] [B\,1\,A]; \ [B\,0\,B] \to 1 [A\,0\,B] [B\,1\,B]$}\\[2pt]
+\bottomrule\end{longtable}\end{center}
+\textbf{Limpieza.} De las 11 variables, se eliminan las que no generan ninguna cadena terminal y las inalcanzables desde $S$ (3 en total). Quedan 13 producciones:
+\begin{center}\small$\begin{aligned}S &\to [A\,Z\,A] \mid [A\,Z\,B] \\ [A\,Z\,B] &\to 0 [A\,0\,B] \mid 1 [A\,1\,B] \\ [A\,Z\,A] &\to 1 [A\,1\,A] \\ [A\,1\,A] &\to 0 \\ [A\,0\,B] &\to 1 [B\,0\,B] [B\,0\,B] \\ [A\,1\,B] &\to 0 \\ [B\,0\,B] &\to 0 \mid 1 [A\,0\,B] [B\,1\,B] \\ [B\,1\,B] &\to 1 \mid 0 [A\,1\,A] [A\,0\,B] \mid 0 [A\,1\,B] [B\,0\,B]\end{aligned}$\end{center}
+Para capturarla en JFLAP (que sólo admite variables de una letra) se renombró: $[AZA] = A$, $[AZB] = B$, $[A0B] = C$, $[A1A] = D$, $[A1B] = E$, $[B0B] = F$, $[B1B] = G$.
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$: coinciden.
+\jflap{lista6-368-gic}{Gramática obtenida (con letras).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{10}, \texttt{0100}, \texttt{01110010}; no generadas \texttt{0}, \texttt{10001}, \texttt{100010011}.}}
+\jflap{lista6-368}{AP original (acepta por pila vacía).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{10}, \texttt{0100}, \texttt{01110010}; rechazadas $\lambda$, \texttt{1001}, \texttt{10001010}.}}
+\textbf{Copia para \textit{Convert to Grammar} de JFLAP.} Fondo nuevo $Z$ (el $\alpha_0$ original se renombra $X$); $q_s$ apila $X$ sobre $Z$; cada transición que sustituía la cima por un solo símbolo se parte en dos: una retira la cima y pasa a un estado auxiliar $r_k$, y desde él una transición $\lambda, W/YW$ por cada símbolo $W$ de la pila (apila dos). Desde cada estado original, $\lambda, Z/\lambda$ lleva al único estado final $q_f$.
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(qs, \lambda, Z) \ni (A, XZ)$ & $\lambda,\ Z/XZ$ \\
+2 & $\delta(A, 0, X) \ni (r1, \lambda)$ & $0,\ X/\lambda$ \\
+3 & $\delta(r1, \lambda, X) \ni (A, 0X)$ & $\lambda,\ X/0X$ \\
+4 & $\delta(r1, \lambda, 0) \ni (A, 00)$ & $\lambda,\ 0/00$ \\
+5 & $\delta(r1, \lambda, 1) \ni (A, 01)$ & $\lambda,\ 1/01$ \\
+6 & $\delta(r1, \lambda, Z) \ni (A, 0Z)$ & $\lambda,\ Z/0Z$ \\
+7 & $\delta(A, 1, X) \ni (r2, \lambda)$ & $1,\ X/\lambda$ \\
+8 & $\delta(r2, \lambda, X) \ni (A, 1X)$ & $\lambda,\ X/1X$ \\
+9 & $\delta(r2, \lambda, 0) \ni (A, 10)$ & $\lambda,\ 0/10$ \\
+10 & $\delta(r2, \lambda, 1) \ni (A, 11)$ & $\lambda,\ 1/11$ \\
+11 & $\delta(r2, \lambda, Z) \ni (A, 1Z)$ & $\lambda,\ Z/1Z$ \\
+12 & $\delta(A, 0, 1) \ni (A, \lambda)$ & $0,\ 1/\lambda$ \\
+13 & $\delta(A, 1, 0) \ni (B, 00)$ & $1,\ 0/00$ \\
+14 & $\delta(A, 0, 1) \ni (B, \lambda)$ & $0,\ 1/\lambda$ \\
+15 & $\delta(B, 0, 0) \ni (B, \lambda)$ & $0,\ 0/\lambda$ \\
+16 & $\delta(B, 1, 1) \ni (B, \lambda)$ & $1,\ 1/\lambda$ \\
+17 & $\delta(B, 0, 1) \ni (A, 10)$ & $0,\ 1/10$ \\
+18 & $\delta(B, 1, 0) \ni (A, 01)$ & $1,\ 0/01$ \\
+19 & $\delta(A, \lambda, Z) \ni (qf, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+20 & $\delta(B, \lambda, Z) \ni (qf, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$ y acepta exactamente las del lenguaje.
+\jflap{lista6-368-jflap}{Copia normalizada (estado final $q_f$, al que se entra al retirar $Z$).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{10}, \texttt{0100}, \texttt{01110010}; rechazadas $\lambda$, \texttt{10001}, \texttt{100010011}.}}
+Comprobación: el AP, la gramática y la copia para JFLAP aceptan exactamente las mismas palabras hasta longitud 10: \texttt{10}, \texttt{0100}, \texttt{01011001}, \texttt{01110010}, \texttt{0101100000}, \texttt{0111000000}.
+\resp La gramática limpia anterior, con símbolo inicial $S$.
+
+\begin{ejercicio}{369}{*}
+Construya una gramática independiente del contexto $G$ tal que $L(G) = N(M)$ para el AP $M$ de la figura 2. Compruebe el resultado con las cadenas $00$ y $01$.
+\end{ejercicio}
+\proc Transiciones de $M$:
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(A, 0, Z) \ni (A, 0)$ & $0,\ Z/0$ \\
+2 & $\delta(A, 1, Z) \ni (A, 1)$ & $1,\ Z/1$ \\
+3 & $\delta(A, 1, 1) \ni (A, \lambda)$ & $1,\ 1/\lambda$ \\
+4 & $\delta(A, 0, 0) \ni (A, \lambda)$ & $0,\ 0/\lambda$ \\
+5 & $\delta(A, 1, 0) \ni (B, 00)$ & $1,\ 0/00$ \\
+6 & $\delta(A, 0, 1) \ni (B, 11)$ & $0,\ 1/11$ \\
+7 & $\delta(B, 1, 0) \ni (B, 1)$ & $1,\ 0/1$ \\
+8 & $\delta(B, 0, 1) \ni (B, 0)$ & $0,\ 1/0$ \\
+9 & $\delta(B, 1, 1) \ni (A, 11)$ & $1,\ 1/11$ \\
+10 & $\delta(B, 0, 0) \ni (A, 00)$ & $0,\ 0/00$ \\
+\bottomrule\end{longtable}\end{center}
+\textbf{Producciones que aporta cada transición.} Si la transición retira $X$ y no apila nada, aporta $[pXq] \to a$; si apila $Y_1\cdots Y_k$, aporta $[pXr_k] \to a\,[qY_1r_1][r_1Y_2r_2]\cdots[r_{k-1}Y_kr_k]$ para toda elección de los estados $r_1, \ldots, r_k$ ($|Q|^k$ producciones).
+\begin{center}\small\begin{longtable}{rlrl}\toprule \# & Transición & Prod. & Producciones que aporta\\\midrule
+ & regla inicial & 2 & $S \to [A\,Z\,A]; \ S \to [A\,Z\,B]$\\[2pt]
+1 & $A,\ 0,\ Z/0 \to A$ & 2 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,Z\,A] \to 0 [A\,0\,A]; \ [A\,Z\,B] \to 0 [A\,0\,B]$}\\[2pt]
+2 & $A,\ 1,\ Z/1 \to A$ & 2 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,Z\,A] \to 1 [A\,1\,A]; \ [A\,Z\,B] \to 1 [A\,1\,B]$}\\[2pt]
+3 & $A,\ 1,\ 1/\lambda \to A$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,1\,A] \to 1$}\\[2pt]
+4 & $A,\ 0,\ 0/\lambda \to A$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,0\,A] \to 0$}\\[2pt]
+5 & $A,\ 1,\ 0/00 \to B$ & 4 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,0\,A] \to 1 [B\,0\,A] [A\,0\,A]; \ [A\,0\,B] \to 1 [B\,0\,A] [A\,0\,B]; \ [A\,0\,A] \to 1 [B\,0\,B] [B\,0\,A]; \ [A\,0\,B] \to 1 [B\,0\,B] [B\,0\,B]$}\\[2pt]
+6 & $A,\ 0,\ 1/11 \to B$ & 4 & \parbox[t]{0.55\linewidth}{\raggedright\small $[A\,1\,A] \to 0 [B\,1\,A] [A\,1\,A]; \ [A\,1\,B] \to 0 [B\,1\,A] [A\,1\,B]; \ [A\,1\,A] \to 0 [B\,1\,B] [B\,1\,A]; \ [A\,1\,B] \to 0 [B\,1\,B] [B\,1\,B]$}\\[2pt]
+7 & $B,\ 1,\ 0/1 \to B$ & 2 & \parbox[t]{0.55\linewidth}{\raggedright\small $[B\,0\,A] \to 1 [B\,1\,A]; \ [B\,0\,B] \to 1 [B\,1\,B]$}\\[2pt]
+8 & $B,\ 0,\ 1/0 \to B$ & 2 & \parbox[t]{0.55\linewidth}{\raggedright\small $[B\,1\,A] \to 0 [B\,0\,A]; \ [B\,1\,B] \to 0 [B\,0\,B]$}\\[2pt]
+9 & $B,\ 1,\ 1/11 \to A$ & 4 & \parbox[t]{0.55\linewidth}{\raggedright\small $[B\,1\,A] \to 1 [A\,1\,A] [A\,1\,A]; \ [B\,1\,B] \to 1 [A\,1\,A] [A\,1\,B]; \ [B\,1\,A] \to 1 [A\,1\,B] [B\,1\,A]; \ [B\,1\,B] \to 1 [A\,1\,B] [B\,1\,B]$}\\[2pt]
+10 & $B,\ 0,\ 0/00 \to A$ & 4 & \parbox[t]{0.55\linewidth}{\raggedright\small $[B\,0\,A] \to 0 [A\,0\,A] [A\,0\,A]; \ [B\,0\,B] \to 0 [A\,0\,A] [A\,0\,B]; \ [B\,0\,A] \to 0 [A\,0\,B] [B\,0\,A]; \ [B\,0\,B] \to 0 [A\,0\,B] [B\,0\,B]$}\\[2pt]
+\bottomrule\end{longtable}\end{center}
+\textbf{Limpieza.} De las 11 variables, se eliminan las que no generan ninguna cadena terminal y las inalcanzables desde $S$ (5 en total). Quedan 11 producciones:
+\begin{center}\small$\begin{aligned}S &\to [A\,Z\,A] \\ [A\,Z\,A] &\to 0 [A\,0\,A] \mid 1 [A\,1\,A] \\ [A\,1\,A] &\to 1 \mid 0 [B\,1\,A] [A\,1\,A] \\ [A\,0\,A] &\to 0 \mid 1 [B\,0\,A] [A\,0\,A] \\ [B\,0\,A] &\to 1 [B\,1\,A] \mid 0 [A\,0\,A] [A\,0\,A] \\ [B\,1\,A] &\to 0 [B\,0\,A] \mid 1 [A\,1\,A] [A\,1\,A]\end{aligned}$\end{center}
+Para capturarla en JFLAP (que sólo admite variables de una letra) se renombró: $[AZA] = A$, $[A0A] = B$, $[A1A] = C$, $[B0A] = D$, $[B1A] = E$.
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$: coinciden.
+\jflap{lista6-369-gic}{Gramática obtenida (con letras).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{00}, \texttt{11}, \texttt{010000}; no generadas \texttt{01}, \texttt{0}, \texttt{0110}.}}
+\jflap{lista6-369}{AP original (acepta por pila vacía).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{00}, \texttt{11}, \texttt{010000}; rechazadas \texttt{01}, \texttt{0}, \texttt{0110}.}}
+\textbf{Copia para \textit{Convert to Grammar} de JFLAP.} Fondo nuevo $Z$ (el $\alpha_0$ original se renombra $X$); $q_s$ apila $X$ sobre $Z$; cada transición que sustituía la cima por un solo símbolo se parte en dos: una retira la cima y pasa a un estado auxiliar $r_k$, y desde él una transición $\lambda, W/YW$ por cada símbolo $W$ de la pila (apila dos). Desde cada estado original, $\lambda, Z/\lambda$ lleva al único estado final $q_f$.
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(qs, \lambda, Z) \ni (A, XZ)$ & $\lambda,\ Z/XZ$ \\
+2 & $\delta(A, 0, X) \ni (r1, \lambda)$ & $0,\ X/\lambda$ \\
+3 & $\delta(r1, \lambda, X) \ni (A, 0X)$ & $\lambda,\ X/0X$ \\
+4 & $\delta(r1, \lambda, 0) \ni (A, 00)$ & $\lambda,\ 0/00$ \\
+5 & $\delta(r1, \lambda, 1) \ni (A, 01)$ & $\lambda,\ 1/01$ \\
+6 & $\delta(r1, \lambda, Z) \ni (A, 0Z)$ & $\lambda,\ Z/0Z$ \\
+7 & $\delta(A, 1, X) \ni (r2, \lambda)$ & $1,\ X/\lambda$ \\
+8 & $\delta(r2, \lambda, X) \ni (A, 1X)$ & $\lambda,\ X/1X$ \\
+9 & $\delta(r2, \lambda, 0) \ni (A, 10)$ & $\lambda,\ 0/10$ \\
+10 & $\delta(r2, \lambda, 1) \ni (A, 11)$ & $\lambda,\ 1/11$ \\
+11 & $\delta(r2, \lambda, Z) \ni (A, 1Z)$ & $\lambda,\ Z/1Z$ \\
+12 & $\delta(A, 1, 1) \ni (A, \lambda)$ & $1,\ 1/\lambda$ \\
+13 & $\delta(A, 0, 0) \ni (A, \lambda)$ & $0,\ 0/\lambda$ \\
+14 & $\delta(A, 1, 0) \ni (B, 00)$ & $1,\ 0/00$ \\
+15 & $\delta(A, 0, 1) \ni (B, 11)$ & $0,\ 1/11$ \\
+16 & $\delta(B, 1, 0) \ni (r3, \lambda)$ & $1,\ 0/\lambda$ \\
+17 & $\delta(r3, \lambda, X) \ni (B, 1X)$ & $\lambda,\ X/1X$ \\
+18 & $\delta(r3, \lambda, 0) \ni (B, 10)$ & $\lambda,\ 0/10$ \\
+19 & $\delta(r3, \lambda, 1) \ni (B, 11)$ & $\lambda,\ 1/11$ \\
+20 & $\delta(r3, \lambda, Z) \ni (B, 1Z)$ & $\lambda,\ Z/1Z$ \\
+21 & $\delta(B, 0, 1) \ni (r4, \lambda)$ & $0,\ 1/\lambda$ \\
+22 & $\delta(r4, \lambda, X) \ni (B, 0X)$ & $\lambda,\ X/0X$ \\
+23 & $\delta(r4, \lambda, 0) \ni (B, 00)$ & $\lambda,\ 0/00$ \\
+24 & $\delta(r4, \lambda, 1) \ni (B, 01)$ & $\lambda,\ 1/01$ \\
+25 & $\delta(r4, \lambda, Z) \ni (B, 0Z)$ & $\lambda,\ Z/0Z$ \\
+26 & $\delta(B, 1, 1) \ni (A, 11)$ & $1,\ 1/11$ \\
+27 & $\delta(B, 0, 0) \ni (A, 00)$ & $0,\ 0/00$ \\
+28 & $\delta(A, \lambda, Z) \ni (qf, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+29 & $\delta(B, \lambda, Z) \ni (qf, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$ y acepta exactamente las del lenguaje.
+\jflap{lista6-369-jflap}{Copia normalizada (estado final $q_f$, al que se entra al retirar $Z$).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{00}, \texttt{11}, \texttt{010000}; rechazadas \texttt{01}, \texttt{0}, \texttt{0110}.}}
+\textbf{Comprobación con 00.} En $M$:
+\begin{center}\small\begin{longtable}{rlllr}\toprule Paso & Estado & Entrada pendiente & Pila (cima a la izquierda) & Transición\\\midrule
+0 & $A$ & \texttt{00} & $Z$ & \\
+1 & $A$ & \texttt{0} & $0$ & 1\\
+2 & $A$ & $\lambda$ & $\lambda$ & 4\\
+\bottomrule\end{longtable}\end{center}
+En la gramática (con letras): \begin{gather*}S \Rightarrow A \Rightarrow 0B \Rightarrow 00\end{gather*}
+\textbf{Comprobación con 01.} En $M$:
+Ramas de la computación (1 en total):\begin{enumerate}\small \item $(A,\ 01,\ Z) \vdash (A,\ 1,\ 0) \vdash (B,\ \lambda,\ 00)$ — consume la entrada pero la pila no queda vacía.\end{enumerate}
+En la gramática, ninguna derivación produce $01$ (lo confirma el análisis de la captura).
+\resp La gramática anterior; $00 \in L(G) = N(M)$ y $01 \notin L(G)$.
+
+\begin{ejercicio}{370}{*}
+El AP $P$ de la figura 3 acepta al consumir toda la entrada y terminar en $B$, su único estado final, con cualquier contenido de pila. Construya un AP $R$ que acepte el mismo lenguaje por pila vacía, $N(R) = L(P)$. Compare $P$ y $R$ con las cadenas $00$ y $01$.
+\end{ejercicio}
+\proc Construcción (Hopcroft et al., 2007, teorema 6.11): $R$ tiene un fondo nuevo que evita vaciar la pila por
+accidente; como JFLAP empieza con $Z$, el fondo nuevo es $Z$ y el fondo $\alpha_0$ de $P$ se escribe $X$. Su estado inicial
+$q_i$ apila $X$ sobre $Z$ y pasa a $A$; luego $R$ imita a $P$. Desde el estado final $B$,
+transiciones $\lambda$ pasan a un estado de vaciado $q_v$, que retira cualquier símbolo hasta dejar la pila vacía.
+Transiciones de $P$:
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(A, 0, Z) \ni (A, 0)$ & $0,\ Z/0$ \\
+2 & $\delta(A, 1, Z) \ni (A, 1)$ & $1,\ Z/1$ \\
+3 & $\delta(A, 1, 1) \ni (A, \lambda)$ & $1,\ 1/\lambda$ \\
+4 & $\delta(A, 0, 0) \ni (A, \lambda)$ & $0,\ 0/\lambda$ \\
+5 & $\delta(A, 1, 0) \ni (B, 00)$ & $1,\ 0/00$ \\
+6 & $\delta(A, 0, 1) \ni (B, 11)$ & $0,\ 1/11$ \\
+7 & $\delta(B, 1, 0) \ni (B, 1)$ & $1,\ 0/1$ \\
+8 & $\delta(B, 0, 1) \ni (B, 0)$ & $0,\ 1/0$ \\
+9 & $\delta(B, 1, 1) \ni (A, 11)$ & $1,\ 1/11$ \\
+10 & $\delta(B, 0, 0) \ni (A, 00)$ & $0,\ 0/00$ \\
+\bottomrule\end{longtable}\end{center}
+\jflap{lista6-370-P}{AP $P$ (por estado final).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{01}, \texttt{10}, \texttt{0110}; rechazadas \texttt{00}, \texttt{0}, \texttt{11}.}}
+Transiciones de $R$:
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(qi, \lambda, Z) \ni (A, XZ)$ & $\lambda,\ Z/XZ$ \\
+2 & $\delta(A, 0, X) \ni (A, 0)$ & $0,\ X/0$ \\
+3 & $\delta(A, 1, X) \ni (A, 1)$ & $1,\ X/1$ \\
+4 & $\delta(A, 1, 1) \ni (A, \lambda)$ & $1,\ 1/\lambda$ \\
+5 & $\delta(A, 0, 0) \ni (A, \lambda)$ & $0,\ 0/\lambda$ \\
+6 & $\delta(A, 1, 0) \ni (B, 00)$ & $1,\ 0/00$ \\
+7 & $\delta(A, 0, 1) \ni (B, 11)$ & $0,\ 1/11$ \\
+8 & $\delta(B, 1, 0) \ni (B, 1)$ & $1,\ 0/1$ \\
+9 & $\delta(B, 0, 1) \ni (B, 0)$ & $0,\ 1/0$ \\
+10 & $\delta(B, 1, 1) \ni (A, 11)$ & $1,\ 1/11$ \\
+11 & $\delta(B, 0, 0) \ni (A, 00)$ & $0,\ 0/00$ \\
+12 & $\delta(B, \lambda, 0) \ni (qv, \lambda)$ & $\lambda,\ 0/\lambda$ \\
+13 & $\delta(B, \lambda, 1) \ni (qv, \lambda)$ & $\lambda,\ 1/\lambda$ \\
+14 & $\delta(B, \lambda, X) \ni (qv, \lambda)$ & $\lambda,\ X/\lambda$ \\
+15 & $\delta(B, \lambda, Z) \ni (qv, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+16 & $\delta(qv, \lambda, 0) \ni (qv, \lambda)$ & $\lambda,\ 0/\lambda$ \\
+17 & $\delta(qv, \lambda, 1) \ni (qv, \lambda)$ & $\lambda,\ 1/\lambda$ \\
+18 & $\delta(qv, \lambda, X) \ni (qv, \lambda)$ & $\lambda,\ X/\lambda$ \\
+19 & $\delta(qv, \lambda, Z) \ni (qv, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 9$ y acepta exactamente las del lenguaje.
+\jflap{lista6-370-R}{AP $R$ (por pila vacía).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{01}, \texttt{10}, \texttt{0110}; rechazadas \texttt{00}, \texttt{0}, \texttt{11}.}}
+\textbf{Cadena 00.} En $P$:
+Ramas de la computación (1 en total):\begin{enumerate}\small \item $(A,\ 00,\ Z) \vdash (A,\ 0,\ 0) \vdash (A,\ \lambda,\ \lambda)$ — consume la entrada pero termina en un estado no final.\end{enumerate}
+En $R$:
+Ramas de la computación (1 en total):\begin{enumerate}\small \item $(qi,\ 00,\ Z) \vdash (A,\ 00,\ XZ) \vdash (A,\ 0,\ 0Z) \vdash (A,\ \lambda,\ Z)$ — consume la entrada pero la pila no queda vacía.\end{enumerate}
+\textbf{Cadena 01.} En $P$:
+\begin{center}\small\begin{longtable}{rlllr}\toprule Paso & Estado & Entrada pendiente & Pila (cima a la izquierda) & Transición\\\midrule
+0 & $A$ & \texttt{01} & $Z$ & \\
+1 & $A$ & \texttt{1} & $0$ & 1\\
+2 & $B$ & $\lambda$ & $00$ & 5\\
+\bottomrule\end{longtable}\end{center}
+En $R$:
+\begin{center}\small\begin{longtable}{rlllr}\toprule Paso & Estado & Entrada pendiente & Pila (cima a la izquierda) & Transición\\\midrule
+0 & $qi$ & \texttt{01} & $Z$ & \\
+1 & $A$ & \texttt{01} & $XZ$ & 1\\
+2 & $A$ & \texttt{1} & $0Z$ & 2\\
+3 & $B$ & $\lambda$ & $00Z$ & 6\\
+4 & $qv$ & $\lambda$ & $0Z$ & 12\\
+5 & $qv$ & $\lambda$ & $Z$ & 16\\
+6 & $qv$ & $\lambda$ & $\lambda$ & 19\\
+\bottomrule\end{longtable}\end{center}
+\resp $R$ es el AP anterior. Ambos rechazan $00$ (terminan en $A$) y ambos aceptan $01$.
+\par\textbf{Ejercicios complementarios C1--C3.} En los tres autómatas, $q_0$ es el estado inicial y $Z$ el símbolo
+inicial de la pila; $x, X/\gamma$ lee $x$ (nada si $x = \lambda$), retira $X$ (nada si $X = \lambda$) y apila $\gamma$.
+Los tres aceptan por estado final. La construcción con $[pXq]$ supone aceptación por pila vacía y que cada transición
+retira exactamente un símbolo; una transición que no retira nada se reemplaza por una por cada símbolo de pila $Y$,
+que retira $Y$ y apila $\gamma Y$.
+
+\begin{ejercicio}{C1}{*}
+Para el AP $M$ de la figura 4 (transiciones $a, \lambda/1$ en $q_0$; $b, 1/\lambda$ de $q_0$ a $q_1$; $b, 1/\lambda$ en $q_1$;
+$\lambda, Z/\lambda$ de $q_1$ a $q_2$), cuyo único estado final es $q_2$: (a) describa $L(M)$ y explique por qué $L(M) = N(M)$;
+(b) reescriba las transiciones en la forma $\delta(q, x, X)$, de modo que cada una retire exactamente un símbolo; (c) construya una
+GIC $G$ tal que $L(G) = L(M)$ con las variables $[pXq]$: escriba la regla inicial y las producciones que aporta cada transición, y
+elimine las variables inútiles; (d) compruebe su gramática derivando $aabb$.
+\end{ejercicio}
+\proc \textbf{(a)} Cada $a$ apila un 1 y cada $b$ retira uno; $q_1$ exige al menos una $b$ y, al ver $Z$, pasa a $q_2$
+retirándolo. $L(M) = \{a^nb^n : n \ge 1\}$. Además $L(M) = N(M)$: la pila sólo se vacía con la transición que entra a
+$q_2$ (es la única que retira $Z$), y $q_2$ no tiene transiciones; así que vaciar la pila y llegar a $q_2$ ocurren al
+mismo tiempo.
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{a, b\}$ de longitud $\le 12$ y acepta exactamente las del lenguaje.
+\jflap{lista6-C1}{AP de C1 (por estado final).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{ab}, \texttt{aaabbb}, \texttt{aaaabbbb}; rechazadas $\lambda$, \texttt{baaab}, \texttt{baaabaabb}.}}
+\textbf{(b)} $a, \lambda/1$ retira nada; se reemplaza por una transición por cada símbolo de pila ($Z$ y 1):
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q0, 1Z)$ & $a,\ Z/1Z$ \\
+2 & $\delta(q0, a, 1) \ni (q0, 11)$ & $a,\ 1/11$ \\
+3 & $\delta(q0, b, 1) \ni (q1, \lambda)$ & $b,\ 1/\lambda$ \\
+4 & $\delta(q1, b, 1) \ni (q1, \lambda)$ & $b,\ 1/\lambda$ \\
+5 & $\delta(q1, \lambda, Z) \ni (q2, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+\textbf{(c)} Regla inicial y producciones de cada transición:
+\begin{center}\small\begin{longtable}{rlrl}\toprule \# & Transición & Prod. & Producciones que aporta\\\midrule
+ & regla inicial & 3 & $S \to [q0\,Z\,q0]; \ S \to [q0\,Z\,q1]; \ S \to [q0\,Z\,q2]$\\[2pt]
+1 & $q0,\ a,\ Z/1Z \to q0$ & 9 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,Z\,q0] \to a [q0\,1\,q0] [q0\,Z\,q0]; \ [q0\,Z\,q1] \to a [q0\,1\,q0] [q0\,Z\,q1]; \ [q0\,Z\,q2] \to a [q0\,1\,q0] [q0\,Z\,q2]; \ [q0\,Z\,q0] \to a [q0\,1\,q1] [q1\,Z\,q0]; \ [q0\,Z\,q1] \to a [q0\,1\,q1] [q1\,Z\,q1]; \ [q0\,Z\,q2] \to a [q0\,1\,q1] [q1\,Z\,q2]; \ [q0\,Z\,q0] \to a [q0\,1\,q2] [q2\,Z\,q0]; \ [q0\,Z\,q1] \to a [q0\,1\,q2] [q2\,Z\,q1]; \ [q0\,Z\,q2] \to a [q0\,1\,q2] [q2\,Z\,q2]$}\\[2pt]
+2 & $q0,\ a,\ 1/11 \to q0$ & 9 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,1\,q0] \to a [q0\,1\,q0] [q0\,1\,q0]; \ [q0\,1\,q1] \to a [q0\,1\,q0] [q0\,1\,q1]; \ [q0\,1\,q2] \to a [q0\,1\,q0] [q0\,1\,q2]; \ [q0\,1\,q0] \to a [q0\,1\,q1] [q1\,1\,q0]; \ [q0\,1\,q1] \to a [q0\,1\,q1] [q1\,1\,q1]; \ [q0\,1\,q2] \to a [q0\,1\,q1] [q1\,1\,q2]; \ [q0\,1\,q0] \to a [q0\,1\,q2] [q2\,1\,q0]; \ [q0\,1\,q1] \to a [q0\,1\,q2] [q2\,1\,q1]; \ [q0\,1\,q2] \to a [q0\,1\,q2] [q2\,1\,q2]$}\\[2pt]
+3 & $q0,\ b,\ 1/\lambda \to q1$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,1\,q1] \to b$}\\[2pt]
+4 & $q1,\ b,\ 1/\lambda \to q1$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q1\,1\,q1] \to b$}\\[2pt]
+5 & $q1,\ \lambda,\ Z/\lambda \to q2$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q1\,Z\,q2] \to \lambda$}\\[2pt]
+\bottomrule\end{longtable}\end{center}
+Al eliminar las variables no generadoras e inalcanzables queda:
+\begin{center}\small$\begin{aligned}S &\to [q0\,Z\,q2] \\ [q0\,Z\,q2] &\to a [q0\,1\,q1] [q1\,Z\,q2] \\ [q0\,1\,q1] &\to a [q0\,1\,q1] [q1\,1\,q1] \mid b \\ [q1\,1\,q1] &\to b \\ [q1\,Z\,q2] &\to \lambda\end{aligned}$\end{center}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 12$: coinciden.
+\jflap{lista6-C1-gic}{Gramática de C1 (con letras: $[q0Zq2] = A$, $[q01q1] = B$, $[q1Zq2] = C$, $[q11q1] = D$).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{aaabbb}, \texttt{aaaabbbb}; no generadas \texttt{a}, \texttt{baaab}, \texttt{baaabaabb}.}}
+\textbf{(d)} Derivación de $aabb$ (más a la izquierda):
+\[ S \Rightarrow [q_0Zq_2] \Rightarrow a[q_01q_1][q_1Zq_2] \Rightarrow aa[q_01q_1][q_11q_1][q_1Zq_2] \Rightarrow aab[q_11q_1][q_1Zq_2] \Rightarrow aabb[q_1Zq_2] \Rightarrow aabb. \]
+\resp $G$: la gramática limpia anterior; genera $\{a^nb^n : n \ge 1\}$.
+
+\begin{ejercicio}{C2}{*}
+Para el AP $M$ de la figura 5 ($0, \lambda/a$ en $q_0$; $1, a/\lambda$ de $q_0$ a $q_1$), cuyo único estado final es $q_1$:
+(a) describa $L(M)$; (b) construya un AP $R$ que acepte por pila vacía el mismo lenguaje y escriba sus transiciones en la forma
+$\delta(q, x, X)$, de modo que cada una retire exactamente un símbolo; (c) construya una GIC $G$ tal que $L(G) = N(R)$ con las
+variables $[pXq]$ y elimine las inútiles; (d) compruebe su gramática derivando $001$.
+\end{ejercicio}
+\proc \textbf{(a)} Cada 0 apila una $a$; un único 1 retira una y lleva al estado final $q_1$, que no tiene transiciones.
+$L(M) = \{0^n1 : n \ge 1\}$ (la pila puede conservar $a$).
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$ y acepta exactamente las del lenguaje.
+\jflap{lista6-C2}{AP de C2 (por estado final).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{01}, \texttt{000001}, \texttt{000000001}; rechazadas $\lambda$, \texttt{10001}, \texttt{100010100}.}}
+\textbf{(b)} Con la construcción de 370: el fondo original se escribe $X$, $q_i$ lo apila sobre el fondo nuevo $Z$, y desde $q_1$ se pasa a $q_v$, que
+vacía la pila. Ya con cada transición retirando un símbolo:
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(qi, \lambda, Z) \ni (q0, XZ)$ & $\lambda,\ Z/XZ$ \\
+2 & $\delta(q0, 0, Z) \ni (q0, aZ)$ & $0,\ Z/aZ$ \\
+3 & $\delta(q0, 0, X) \ni (q0, aX)$ & $0,\ X/aX$ \\
+4 & $\delta(q0, 0, a) \ni (q0, aa)$ & $0,\ a/aa$ \\
+5 & $\delta(q0, 1, a) \ni (q1, \lambda)$ & $1,\ a/\lambda$ \\
+6 & $\delta(q1, \lambda, X) \ni (qv, \lambda)$ & $\lambda,\ X/\lambda$ \\
+7 & $\delta(q1, \lambda, Z) \ni (qv, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+8 & $\delta(q1, \lambda, a) \ni (qv, \lambda)$ & $\lambda,\ a/\lambda$ \\
+9 & $\delta(qv, \lambda, X) \ni (qv, \lambda)$ & $\lambda,\ X/\lambda$ \\
+10 & $\delta(qv, \lambda, Z) \ni (qv, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+11 & $\delta(qv, \lambda, a) \ni (qv, \lambda)$ & $\lambda,\ a/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$ y acepta exactamente las del lenguaje.
+\jflap{lista6-C2-R}{AP $R$ de C2 (por pila vacía).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{01}, \texttt{000001}, \texttt{000000001}; rechazadas $\lambda$, \texttt{10001}, \texttt{100010100}.}}
+\textbf{(c)} Producciones:
+\begin{center}\small\begin{longtable}{rlrl}\toprule \# & Transición & Prod. & Producciones que aporta\\\midrule
+ & regla inicial & 4 & $S \to [qi\,Z\,qi]; \ S \to [qi\,Z\,q0]; \ S \to [qi\,Z\,q1]; \ S \to [qi\,Z\,qv]$\\[2pt]
+1 & $qi,\ \lambda,\ Z/XZ \to q0$ & 16 & \parbox[t]{0.55\linewidth}{\raggedright\small $[qi\,Z\,qi] \to [q0\,X\,qi] [qi\,Z\,qi]; \ [qi\,Z\,q0] \to [q0\,X\,qi] [qi\,Z\,q0]; \ [qi\,Z\,q1] \to [q0\,X\,qi] [qi\,Z\,q1]; \ [qi\,Z\,qv] \to [q0\,X\,qi] [qi\,Z\,qv]; \ [qi\,Z\,qi] \to [q0\,X\,q0] [q0\,Z\,qi]; \ [qi\,Z\,q0] \to [q0\,X\,q0] [q0\,Z\,q0]; \ [qi\,Z\,q1] \to [q0\,X\,q0] [q0\,Z\,q1]; \ [qi\,Z\,qv] \to [q0\,X\,q0] [q0\,Z\,qv]; \ [qi\,Z\,qi] \to [q0\,X\,q1] [q1\,Z\,qi]; \ [qi\,Z\,q0] \to [q0\,X\,q1] [q1\,Z\,q0]; \ [qi\,Z\,q1] \to [q0\,X\,q1] [q1\,Z\,q1]; \ [qi\,Z\,qv] \to [q0\,X\,q1] [q1\,Z\,qv]; \ [qi\,Z\,qi] \to [q0\,X\,qv] [qv\,Z\,qi]; \ [qi\,Z\,q0] \to [q0\,X\,qv] [qv\,Z\,q0]; \ [qi\,Z\,q1] \to [q0\,X\,qv] [qv\,Z\,q1]; \ [qi\,Z\,qv] \to [q0\,X\,qv] [qv\,Z\,qv]$}\\[2pt]
+2 & $q0,\ 0,\ Z/aZ \to q0$ & 16 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,Z\,qi] \to 0 [q0\,a\,qi] [qi\,Z\,qi]; \ [q0\,Z\,q0] \to 0 [q0\,a\,qi] [qi\,Z\,q0]; \ [q0\,Z\,q1] \to 0 [q0\,a\,qi] [qi\,Z\,q1]; \ [q0\,Z\,qv] \to 0 [q0\,a\,qi] [qi\,Z\,qv]; \ [q0\,Z\,qi] \to 0 [q0\,a\,q0] [q0\,Z\,qi]; \ [q0\,Z\,q0] \to 0 [q0\,a\,q0] [q0\,Z\,q0]; \ [q0\,Z\,q1] \to 0 [q0\,a\,q0] [q0\,Z\,q1]; \ [q0\,Z\,qv] \to 0 [q0\,a\,q0] [q0\,Z\,qv]; \ [q0\,Z\,qi] \to 0 [q0\,a\,q1] [q1\,Z\,qi]; \ [q0\,Z\,q0] \to 0 [q0\,a\,q1] [q1\,Z\,q0]; \ [q0\,Z\,q1] \to 0 [q0\,a\,q1] [q1\,Z\,q1]; \ [q0\,Z\,qv] \to 0 [q0\,a\,q1] [q1\,Z\,qv]; \ [q0\,Z\,qi] \to 0 [q0\,a\,qv] [qv\,Z\,qi]; \ [q0\,Z\,q0] \to 0 [q0\,a\,qv] [qv\,Z\,q0]; \ [q0\,Z\,q1] \to 0 [q0\,a\,qv] [qv\,Z\,q1]; \ [q0\,Z\,qv] \to 0 [q0\,a\,qv] [qv\,Z\,qv]$}\\[2pt]
+3 & $q0,\ 0,\ X/aX \to q0$ & 16 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,X\,qi] \to 0 [q0\,a\,qi] [qi\,X\,qi]; \ [q0\,X\,q0] \to 0 [q0\,a\,qi] [qi\,X\,q0]; \ [q0\,X\,q1] \to 0 [q0\,a\,qi] [qi\,X\,q1]; \ [q0\,X\,qv] \to 0 [q0\,a\,qi] [qi\,X\,qv]; \ [q0\,X\,qi] \to 0 [q0\,a\,q0] [q0\,X\,qi]; \ [q0\,X\,q0] \to 0 [q0\,a\,q0] [q0\,X\,q0]; \ [q0\,X\,q1] \to 0 [q0\,a\,q0] [q0\,X\,q1]; \ [q0\,X\,qv] \to 0 [q0\,a\,q0] [q0\,X\,qv]; \ [q0\,X\,qi] \to 0 [q0\,a\,q1] [q1\,X\,qi]; \ [q0\,X\,q0] \to 0 [q0\,a\,q1] [q1\,X\,q0]; \ [q0\,X\,q1] \to 0 [q0\,a\,q1] [q1\,X\,q1]; \ [q0\,X\,qv] \to 0 [q0\,a\,q1] [q1\,X\,qv]; \ [q0\,X\,qi] \to 0 [q0\,a\,qv] [qv\,X\,qi]; \ [q0\,X\,q0] \to 0 [q0\,a\,qv] [qv\,X\,q0]; \ [q0\,X\,q1] \to 0 [q0\,a\,qv] [qv\,X\,q1]; \ [q0\,X\,qv] \to 0 [q0\,a\,qv] [qv\,X\,qv]$}\\[2pt]
+4 & $q0,\ 0,\ a/aa \to q0$ & 16 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,a\,qi] \to 0 [q0\,a\,qi] [qi\,a\,qi]; \ [q0\,a\,q0] \to 0 [q0\,a\,qi] [qi\,a\,q0]; \ [q0\,a\,q1] \to 0 [q0\,a\,qi] [qi\,a\,q1]; \ [q0\,a\,qv] \to 0 [q0\,a\,qi] [qi\,a\,qv]; \ [q0\,a\,qi] \to 0 [q0\,a\,q0] [q0\,a\,qi]; \ [q0\,a\,q0] \to 0 [q0\,a\,q0] [q0\,a\,q0]; \ [q0\,a\,q1] \to 0 [q0\,a\,q0] [q0\,a\,q1]; \ [q0\,a\,qv] \to 0 [q0\,a\,q0] [q0\,a\,qv]; \ [q0\,a\,qi] \to 0 [q0\,a\,q1] [q1\,a\,qi]; \ [q0\,a\,q0] \to 0 [q0\,a\,q1] [q1\,a\,q0]; \ [q0\,a\,q1] \to 0 [q0\,a\,q1] [q1\,a\,q1]; \ [q0\,a\,qv] \to 0 [q0\,a\,q1] [q1\,a\,qv]; \ [q0\,a\,qi] \to 0 [q0\,a\,qv] [qv\,a\,qi]; \ [q0\,a\,q0] \to 0 [q0\,a\,qv] [qv\,a\,q0]; \ [q0\,a\,q1] \to 0 [q0\,a\,qv] [qv\,a\,q1]; \ [q0\,a\,qv] \to 0 [q0\,a\,qv] [qv\,a\,qv]$}\\[2pt]
+5 & $q0,\ 1,\ a/\lambda \to q1$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,a\,q1] \to 1$}\\[2pt]
+6 & $q1,\ \lambda,\ X/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q1\,X\,qv] \to \lambda$}\\[2pt]
+7 & $q1,\ \lambda,\ Z/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q1\,Z\,qv] \to \lambda$}\\[2pt]
+8 & $q1,\ \lambda,\ a/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q1\,a\,qv] \to \lambda$}\\[2pt]
+9 & $qv,\ \lambda,\ X/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[qv\,X\,qv] \to \lambda$}\\[2pt]
+10 & $qv,\ \lambda,\ Z/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[qv\,Z\,qv] \to \lambda$}\\[2pt]
+11 & $qv,\ \lambda,\ a/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[qv\,a\,qv] \to \lambda$}\\[2pt]
+\bottomrule\end{longtable}\end{center}
+Sin variables inútiles:
+\begin{center}\small$\begin{aligned}S &\to [qi\,Z\,qv] \\ [qi\,Z\,qv] &\to [q0\,X\,qv] [qv\,Z\,qv] \\ [q0\,X\,qv] &\to 0 [q0\,a\,q1] [q1\,X\,qv] \mid 0 [q0\,a\,qv] [qv\,X\,qv] \\ [q0\,a\,qv] &\to 0 [q0\,a\,q1] [q1\,a\,qv] \mid 0 [q0\,a\,qv] [qv\,a\,qv] \\ [q0\,a\,q1] &\to 1 \\ [q1\,X\,qv] &\to \lambda \\ [q1\,a\,qv] &\to \lambda \\ [qv\,X\,qv] &\to \lambda \\ [qv\,Z\,qv] &\to \lambda \\ [qv\,a\,qv] &\to \lambda\end{aligned}$\end{center}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$: coinciden.
+\jflap{lista6-C2-gic}{Gramática de C2 (con letras).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{01}, \texttt{000001}, \texttt{000000001}; no generadas \texttt{0}, \texttt{10001}, \texttt{100010100}.}}
+\textbf{(d)} Derivación de $001$:
+\begin{gather*}S \Rightarrow A \Rightarrow BC \Rightarrow 0FGC \\ \Rightarrow 00DHGC \Rightarrow 001HGC \Rightarrow 001GC \Rightarrow 001C \\ \Rightarrow 001\end{gather*}
+(en letras; $A = [qiZqv]$, $B = [q0Xqv]$, $C = [qvZqv]$, $D = [q0aq1]$, $E = [q1Xqv]$, $F = [q0aqv]$, $G = [qvXqv]$, $H = [q1aqv]$, $I = [qvaqv]$).
+\resp $L(M) = N(R) = L(G) = \{0^n1 : n \ge 1\}$.
+
+\begin{ejercicio}{C3}{*}
+Para el AP $M$ de la figura 6 ($a, \lambda/1$ en $q_0$; $b, 1/\lambda$ de $q_0$ a $q_1$; $b, 1/\lambda$ en $q_1$), cuyo único estado
+final es $q_1$: (a) describa $L(M)$; (b) construya un AP $R$ que acepte por pila vacía el mismo lenguaje, con transiciones que retiren
+exactamente un símbolo; (c) construya una GIC $G$ con $L(G) = N(R)$ con las variables $[pXq]$ y elimine las inútiles; (d) compruebe su
+gramática derivando $aab$.
+\end{ejercicio}
+\proc \textbf{(a)} Cada $a$ apila un 1 y cada $b$ retira uno; hace falta al menos una $b$ para llegar a $q_1$ y no se pueden
+leer más $b$ que $a$. $L(M) = \{a^nb^m : 1 \le m \le n\}$.
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{a, b\}$ de longitud $\le 11$ y acepta exactamente las del lenguaje.
+\jflap{lista6-C3}{AP de C3 (por estado final).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{ab}, \texttt{aaaabb}, \texttt{aaaaaabbb}; rechazadas $\lambda$, \texttt{baaba}, \texttt{baaababab}.}}
+\textbf{(b)} Igual que en C2:
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(qi, \lambda, Z) \ni (q0, XZ)$ & $\lambda,\ Z/XZ$ \\
+2 & $\delta(q0, a, Z) \ni (q0, 1Z)$ & $a,\ Z/1Z$ \\
+3 & $\delta(q0, a, X) \ni (q0, 1X)$ & $a,\ X/1X$ \\
+4 & $\delta(q0, a, 1) \ni (q0, 11)$ & $a,\ 1/11$ \\
+5 & $\delta(q0, b, 1) \ni (q1, \lambda)$ & $b,\ 1/\lambda$ \\
+6 & $\delta(q1, b, 1) \ni (q1, \lambda)$ & $b,\ 1/\lambda$ \\
+7 & $\delta(q1, \lambda, 1) \ni (qv, \lambda)$ & $\lambda,\ 1/\lambda$ \\
+8 & $\delta(q1, \lambda, X) \ni (qv, \lambda)$ & $\lambda,\ X/\lambda$ \\
+9 & $\delta(q1, \lambda, Z) \ni (qv, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+10 & $\delta(qv, \lambda, 1) \ni (qv, \lambda)$ & $\lambda,\ 1/\lambda$ \\
+11 & $\delta(qv, \lambda, X) \ni (qv, \lambda)$ & $\lambda,\ X/\lambda$ \\
+12 & $\delta(qv, \lambda, Z) \ni (qv, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{a, b\}$ de longitud $\le 11$ y acepta exactamente las del lenguaje.
+\jflap{lista6-C3-R}{AP $R$ de C3 (por pila vacía).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{ab}, \texttt{aaaabb}, \texttt{aaaaaabbb}; rechazadas $\lambda$, \texttt{baaba}, \texttt{baaababab}.}}
+\textbf{(c)} Producciones:
+\begin{center}\small\begin{longtable}{rlrl}\toprule \# & Transición & Prod. & Producciones que aporta\\\midrule
+ & regla inicial & 4 & $S \to [qi\,Z\,qi]; \ S \to [qi\,Z\,q0]; \ S \to [qi\,Z\,q1]; \ S \to [qi\,Z\,qv]$\\[2pt]
+1 & $qi,\ \lambda,\ Z/XZ \to q0$ & 16 & \parbox[t]{0.55\linewidth}{\raggedright\small $[qi\,Z\,qi] \to [q0\,X\,qi] [qi\,Z\,qi]; \ [qi\,Z\,q0] \to [q0\,X\,qi] [qi\,Z\,q0]; \ [qi\,Z\,q1] \to [q0\,X\,qi] [qi\,Z\,q1]; \ [qi\,Z\,qv] \to [q0\,X\,qi] [qi\,Z\,qv]; \ [qi\,Z\,qi] \to [q0\,X\,q0] [q0\,Z\,qi]; \ [qi\,Z\,q0] \to [q0\,X\,q0] [q0\,Z\,q0]; \ [qi\,Z\,q1] \to [q0\,X\,q0] [q0\,Z\,q1]; \ [qi\,Z\,qv] \to [q0\,X\,q0] [q0\,Z\,qv]; \ [qi\,Z\,qi] \to [q0\,X\,q1] [q1\,Z\,qi]; \ [qi\,Z\,q0] \to [q0\,X\,q1] [q1\,Z\,q0]; \ [qi\,Z\,q1] \to [q0\,X\,q1] [q1\,Z\,q1]; \ [qi\,Z\,qv] \to [q0\,X\,q1] [q1\,Z\,qv]; \ [qi\,Z\,qi] \to [q0\,X\,qv] [qv\,Z\,qi]; \ [qi\,Z\,q0] \to [q0\,X\,qv] [qv\,Z\,q0]; \ [qi\,Z\,q1] \to [q0\,X\,qv] [qv\,Z\,q1]; \ [qi\,Z\,qv] \to [q0\,X\,qv] [qv\,Z\,qv]$}\\[2pt]
+2 & $q0,\ a,\ Z/1Z \to q0$ & 16 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,Z\,qi] \to a [q0\,1\,qi] [qi\,Z\,qi]; \ [q0\,Z\,q0] \to a [q0\,1\,qi] [qi\,Z\,q0]; \ [q0\,Z\,q1] \to a [q0\,1\,qi] [qi\,Z\,q1]; \ [q0\,Z\,qv] \to a [q0\,1\,qi] [qi\,Z\,qv]; \ [q0\,Z\,qi] \to a [q0\,1\,q0] [q0\,Z\,qi]; \ [q0\,Z\,q0] \to a [q0\,1\,q0] [q0\,Z\,q0]; \ [q0\,Z\,q1] \to a [q0\,1\,q0] [q0\,Z\,q1]; \ [q0\,Z\,qv] \to a [q0\,1\,q0] [q0\,Z\,qv]; \ [q0\,Z\,qi] \to a [q0\,1\,q1] [q1\,Z\,qi]; \ [q0\,Z\,q0] \to a [q0\,1\,q1] [q1\,Z\,q0]; \ [q0\,Z\,q1] \to a [q0\,1\,q1] [q1\,Z\,q1]; \ [q0\,Z\,qv] \to a [q0\,1\,q1] [q1\,Z\,qv]; \ [q0\,Z\,qi] \to a [q0\,1\,qv] [qv\,Z\,qi]; \ [q0\,Z\,q0] \to a [q0\,1\,qv] [qv\,Z\,q0]; \ [q0\,Z\,q1] \to a [q0\,1\,qv] [qv\,Z\,q1]; \ [q0\,Z\,qv] \to a [q0\,1\,qv] [qv\,Z\,qv]$}\\[2pt]
+3 & $q0,\ a,\ X/1X \to q0$ & 16 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,X\,qi] \to a [q0\,1\,qi] [qi\,X\,qi]; \ [q0\,X\,q0] \to a [q0\,1\,qi] [qi\,X\,q0]; \ [q0\,X\,q1] \to a [q0\,1\,qi] [qi\,X\,q1]; \ [q0\,X\,qv] \to a [q0\,1\,qi] [qi\,X\,qv]; \ [q0\,X\,qi] \to a [q0\,1\,q0] [q0\,X\,qi]; \ [q0\,X\,q0] \to a [q0\,1\,q0] [q0\,X\,q0]; \ [q0\,X\,q1] \to a [q0\,1\,q0] [q0\,X\,q1]; \ [q0\,X\,qv] \to a [q0\,1\,q0] [q0\,X\,qv]; \ [q0\,X\,qi] \to a [q0\,1\,q1] [q1\,X\,qi]; \ [q0\,X\,q0] \to a [q0\,1\,q1] [q1\,X\,q0]; \ [q0\,X\,q1] \to a [q0\,1\,q1] [q1\,X\,q1]; \ [q0\,X\,qv] \to a [q0\,1\,q1] [q1\,X\,qv]; \ [q0\,X\,qi] \to a [q0\,1\,qv] [qv\,X\,qi]; \ [q0\,X\,q0] \to a [q0\,1\,qv] [qv\,X\,q0]; \ [q0\,X\,q1] \to a [q0\,1\,qv] [qv\,X\,q1]; \ [q0\,X\,qv] \to a [q0\,1\,qv] [qv\,X\,qv]$}\\[2pt]
+4 & $q0,\ a,\ 1/11 \to q0$ & 16 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,1\,qi] \to a [q0\,1\,qi] [qi\,1\,qi]; \ [q0\,1\,q0] \to a [q0\,1\,qi] [qi\,1\,q0]; \ [q0\,1\,q1] \to a [q0\,1\,qi] [qi\,1\,q1]; \ [q0\,1\,qv] \to a [q0\,1\,qi] [qi\,1\,qv]; \ [q0\,1\,qi] \to a [q0\,1\,q0] [q0\,1\,qi]; \ [q0\,1\,q0] \to a [q0\,1\,q0] [q0\,1\,q0]; \ [q0\,1\,q1] \to a [q0\,1\,q0] [q0\,1\,q1]; \ [q0\,1\,qv] \to a [q0\,1\,q0] [q0\,1\,qv]; \ [q0\,1\,qi] \to a [q0\,1\,q1] [q1\,1\,qi]; \ [q0\,1\,q0] \to a [q0\,1\,q1] [q1\,1\,q0]; \ [q0\,1\,q1] \to a [q0\,1\,q1] [q1\,1\,q1]; \ [q0\,1\,qv] \to a [q0\,1\,q1] [q1\,1\,qv]; \ [q0\,1\,qi] \to a [q0\,1\,qv] [qv\,1\,qi]; \ [q0\,1\,q0] \to a [q0\,1\,qv] [qv\,1\,q0]; \ [q0\,1\,q1] \to a [q0\,1\,qv] [qv\,1\,q1]; \ [q0\,1\,qv] \to a [q0\,1\,qv] [qv\,1\,qv]$}\\[2pt]
+5 & $q0,\ b,\ 1/\lambda \to q1$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q0\,1\,q1] \to b$}\\[2pt]
+6 & $q1,\ b,\ 1/\lambda \to q1$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q1\,1\,q1] \to b$}\\[2pt]
+7 & $q1,\ \lambda,\ 1/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q1\,1\,qv] \to \lambda$}\\[2pt]
+8 & $q1,\ \lambda,\ X/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q1\,X\,qv] \to \lambda$}\\[2pt]
+9 & $q1,\ \lambda,\ Z/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[q1\,Z\,qv] \to \lambda$}\\[2pt]
+10 & $qv,\ \lambda,\ 1/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[qv\,1\,qv] \to \lambda$}\\[2pt]
+11 & $qv,\ \lambda,\ X/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[qv\,X\,qv] \to \lambda$}\\[2pt]
+12 & $qv,\ \lambda,\ Z/\lambda \to qv$ & 1 & \parbox[t]{0.55\linewidth}{\raggedright\small $[qv\,Z\,qv] \to \lambda$}\\[2pt]
+\bottomrule\end{longtable}\end{center}
+Sin variables inútiles:
+\begin{center}\small$\begin{aligned}S &\to [qi\,Z\,qv] \\ [qi\,Z\,qv] &\to [q0\,X\,qv] [qv\,Z\,qv] \\ [q0\,X\,qv] &\to a [q0\,1\,q1] [q1\,X\,qv] \mid a [q0\,1\,qv] [qv\,X\,qv] \\ [q0\,1\,q1] &\to a [q0\,1\,q1] [q1\,1\,q1] \mid b \\ [q0\,1\,qv] &\to a [q0\,1\,q1] [q1\,1\,qv] \mid a [q0\,1\,qv] [qv\,1\,qv] \\ [q1\,1\,q1] &\to b \\ [q1\,1\,qv] &\to \lambda \\ [q1\,X\,qv] &\to \lambda \\ [qv\,1\,qv] &\to \lambda \\ [qv\,X\,qv] &\to \lambda \\ [qv\,Z\,qv] &\to \lambda\end{aligned}$\end{center}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 11$: coinciden.
+\jflap{lista6-C3-gic}{Gramática de C3 (con letras).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{aaaabb}, \texttt{aaaaaabbb}; no generadas \texttt{a}, \texttt{baaba}, \texttt{baaababab}.}}
+\textbf{(d)} Derivación de $aab$:
+\begin{gather*}S \Rightarrow A \Rightarrow BC \Rightarrow aFGC \\ \Rightarrow aaDIGC \Rightarrow aabIGC \Rightarrow aabGC \Rightarrow aabC \\ \Rightarrow aab\end{gather*}
+(en letras; $A = [qiZqv]$, $B = [q0Xqv]$, $C = [qvZqv]$, $D = [q01q1]$, $E = [q1Xqv]$, $F = [q01qv]$, $G = [qvXqv]$, $H = [q11q1]$, $I = [q11qv]$, $J = [qv1qv]$).
+\resp $L(M) = N(R) = L(G) = \{a^nb^m : 1 \le m \le n\}$.
+\seccion{Producciones que aporta una transición (371--377)}
+Para los ejercicios 371--376 se usan los estados $A$, $B$ y los símbolos de pila $\alpha_0$, $\beta$. Cuando la
+transición apila dos símbolos se consideran ambos estados como destino intermedio $s$ y final $r$ del recorrido:
+$\delta(q, a, X) \ni (p, Y_1Y_2)$ aporta $[qXr] \to a[pY_1s][sY_2r]$ para $r, s \in \{A, B\}$.
+
+\begin{ejercicio}{371}{*}
+Escriba todas las producciones que se obtienen de la transición $\delta(B, 1, \alpha_0) = \{(B, \beta\alpha_0)\}$.
+\end{ejercicio}
+\proc Apila dos símbolos: $|Q|^2 = 4$ producciones, una por cada par $(s, r)$.
+\[\begin{aligned}[B\,\alpha_0\,A] &\to 1 [B\,\beta\,A] [A\,\alpha_0\,A] \\ [B\,\alpha_0\,B] &\to 1 [B\,\beta\,A] [A\,\alpha_0\,B] \\ [B\,\alpha_0\,A] &\to 1 [B\,\beta\,B] [B\,\alpha_0\,A] \\ [B\,\alpha_0\,B] &\to 1 [B\,\beta\,B] [B\,\alpha_0\,B]\end{aligned}\]
+\resp Las 4 producciones anteriores.
+
+\begin{ejercicio}{372}{*}
+Escriba todas las producciones que se obtienen de la transición $\delta(B, 1, \beta) = \{(B, \beta\beta)\}$.
+\end{ejercicio}
+\proc Apila dos símbolos: 4 producciones.
+\[\begin{aligned}[B\,\beta\,A] &\to 1 [B\,\beta\,A] [A\,\beta\,A] \\ [B\,\beta\,B] &\to 1 [B\,\beta\,A] [A\,\beta\,B] \\ [B\,\beta\,A] &\to 1 [B\,\beta\,B] [B\,\beta\,A] \\ [B\,\beta\,B] &\to 1 [B\,\beta\,B] [B\,\beta\,B]\end{aligned}\]
+\resp Las 4 producciones anteriores.
+
+\begin{ejercicio}{373}{*}
+Escriba todas las producciones que se obtienen de la transición $\delta(B, 0, \beta) = \{(A, \beta)\}$.
+\end{ejercicio}
+\proc Sustituye la cima por un símbolo: una producción por cada estado final $r$.
+\[\begin{aligned}[B\,\beta\,A] &\to 0 [A\,\beta\,A] \\ [B\,\beta\,B] &\to 0 [A\,\beta\,B]\end{aligned}\]
+\resp Las 2 producciones anteriores.
+
+\begin{ejercicio}{374}{*}
+Escriba todas las producciones que se obtienen de la transición $\delta(B, \lambda, \beta) = \{(B, \lambda)\}$.
+\end{ejercicio}
+\proc No apila nada: sólo $[B\beta B]$, que no lee ningún símbolo.
+\[\begin{aligned}[B\,\beta\,B] &\to \lambda\end{aligned}\]
+\resp Las 1 producciones anteriores.
+
+\begin{ejercicio}{375}{*}
+Escriba todas las producciones que se obtienen de la transición $\delta(A, 1, \beta) = \{(A, \lambda)\}$.
+\end{ejercicio}
+\proc No apila nada: $[A\beta A] \to 1$.
+\[\begin{aligned}[A\,\beta\,A] &\to 1\end{aligned}\]
+\resp Las 1 producciones anteriores.
+
+\begin{ejercicio}{376}{*}
+Escriba todas las producciones que se obtienen de la transición $\delta(A, 0, \alpha_0) = \{(B, \alpha_0)\}$.
+\end{ejercicio}
+\proc Sustituye la cima por un símbolo: 2 producciones.
+\[\begin{aligned}[A\,\alpha_0\,A] &\to 0 [B\,\alpha_0\,A] \\ [A\,\alpha_0\,B] &\to 0 [B\,\alpha_0\,B]\end{aligned}\]
+\resp Las 2 producciones anteriores.
+\par\textit{Nota.} Las seis transiciones forman el autómata del ejercicio 6.3.3 de Hopcroft, Motwani y Ullman (2007), con $B$
+como estado inicial y $\alpha_0$ como fondo; la gramática completa tiene además la regla inicial $S \to [B\,\alpha_0\,A] \mid [B\,\alpha_0\,B]$.
+
+\begin{ejercicio}{377}{*}
+Construya un AP que acepte por pila vacía el lenguaje de la gramática en forma normal de Greibach (en BNF; el símbolo inicial es \texttt{<S>}):
+\texttt{<S> ::= "a" <S> <B> | "b" <A> | "b" | "d"}, \texttt{<A> ::= "b" <A> | "b"}, \texttt{<B> ::= "c"}.
+Para cada alternativa, indique qué transición del AP lee el primer terminal y con qué secuencia reemplaza el no terminal de la cima.
+\end{ejercicio}
+\proc En la FNG cada alternativa es $A \to a\alpha$ con $\alpha$ sólo variables. El AP tiene un estado; empieza
+sustituyendo $Z$ por $S$ y, por cada alternativa, una transición que lee el primer terminal con $A$ en la cima y la
+sustituye por $\alpha$: $\delta(q, a, A) \ni (q, \alpha)$. Así nunca hace falta una transición que lea un terminal de
+la pila, y el AP consume un símbolo en cada paso (salvo el primero).
+\[\begin{aligned}S &\to aSB \mid bA \mid b \mid d \\ A &\to bA \mid b \\ B &\to c\end{aligned}\]
+\begin{center}\small\begin{tabular}{lll}\toprule Alternativa & Transición & Reemplazo de la cima\\\midrule
+$S \to aSB$ & $\delta(q, a, S) \ni (q, SB)$ & $S$ por $SB$\\
+$S \to bA$ & $\delta(q, b, S) \ni (q, A)$ & $S$ por $A$\\
+$S \to b$ & $\delta(q, b, S) \ni (q, \lambda)$ & $S$ por $\lambda$\\
+$S \to d$ & $\delta(q, d, S) \ni (q, \lambda)$ & $S$ por $\lambda$\\
+$A \to bA$ & $\delta(q, b, A) \ni (q, A)$ & $A$ por $A$\\
+$A \to b$ & $\delta(q, b, A) \ni (q, \lambda)$ & $A$ por $\lambda$\\
+$B \to c$ & $\delta(q, c, B) \ni (q, \lambda)$ & $B$ por $\lambda$\\\bottomrule\end{tabular}\end{center}
+Además, $\delta(q, \lambda, Z) = \{(q, S)\}$ coloca el símbolo inicial.
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{a, b, c, d\}$ de longitud $\le 7$ y acepta exactamente las del lenguaje.
+\jflap{lista6-377}{AP de 377 (por pila vacía).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{b}, \texttt{bbbb}, \texttt{aabbbcc}; rechazadas $\lambda$, \texttt{cacc}, \texttt{cacbdca}.}}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c, d\}$ de longitud $\le 7$: coinciden.
+\jflap{lista6-377-gic}{Gramática de 377.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{b}, \texttt{bbbb}, \texttt{aabbbcc}; no generadas \texttt{a}, \texttt{cacc}, \texttt{cacbdca}.}}
+\resp El AP anterior; $N(M) = L(G) = \{a^n\,b^k\,c^n : n \ge 0, k \ge 1\} \cup \{a^n\,d\,c^n : n \ge 0\}$.
+\seccion{Conversión de gramáticas a autómatas con pila (378--380)}
+\textbf{Construcción} (Hopcroft et al., 2007, teorema 6.13). Un solo estado $q$; $\delta(q, \lambda, Z) = \{(q, S)\}$
+coloca el símbolo inicial; por cada producción $A \to \beta$ hay una transición $\lambda, A/\beta$ (expande la variable de
+la cima) y por cada terminal $a$ una transición $a, a/\lambda$ (empareja). El AP acepta por pila vacía y simula las
+derivaciones más a la izquierda de la gramática.
+
+\begin{ejercicio}{378}{*}
+Convierta la gramática $S \to 0S1 \mid E$, $E \to 1E0 \mid S \mid \lambda$ en un AP que acepte por pila vacía. El símbolo inicial es $S$.
+\end{ejercicio}
+\[\begin{aligned}S &\to 0S1 \mid E \\ E &\to 1E0 \mid S \mid \lambda\end{aligned}\]
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q, \lambda, Z) \ni (q, S)$ & $\lambda,\ Z/S$ \\
+2 & $\delta(q, \lambda, S) \ni (q, 0S1)$ & $\lambda,\ S/0S1$ \\
+3 & $\delta(q, \lambda, S) \ni (q, E)$ & $\lambda,\ S/E$ \\
+4 & $\delta(q, \lambda, E) \ni (q, 1E0)$ & $\lambda,\ E/1E0$ \\
+5 & $\delta(q, \lambda, E) \ni (q, S)$ & $\lambda,\ E/S$ \\
+6 & $\delta(q, \lambda, E) \ni (q, \lambda)$ & $\lambda,\ E/\lambda$ \\
+7 & $\delta(q, 0, 0) \ni (q, \lambda)$ & $0,\ 0/\lambda$ \\
+8 & $\delta(q, 1, 1) \ni (q, \lambda)$ & $1,\ 1/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Como $S \Rightarrow E$ y $E \Rightarrow S$, las dos variables generan lo mismo: $S \to 0S1 \mid 1S0 \mid \lambda$. El lenguaje
+son las palabras de longitud par en que cada símbolo es distinto de su simétrico ($w_i \ne w_{n+1-i}$), como $01$, $10$,
+$0011$, $0101$. Las transiciones $\lambda, S/E$ y $\lambda, E/S$ forman un ciclo de transiciones $\lambda$; el AP sigue
+siendo correcto, pero JFLAP explora ese ciclo, así que en las corridas rechazadas puede preguntar si continuar.
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 8$ y acepta exactamente las del lenguaje.
+\jflap{lista6-378}{AP de 378 (en JFLAP sólo se corren palabras aceptadas: con una rechazada el ciclo $\lambda$ no termina).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{01}, \texttt{0011}, \texttt{0101}; rechazadas ninguna.}}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$: coinciden.
+\jflap{lista6-378-gic}{Gramática de 378.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{01}, \texttt{100110}, \texttt{10001110}; no generadas \texttt{0}, \texttt{10001}, \texttt{100010011}.}}
+\resp El AP anterior (un estado, por pila vacía).
+
+\begin{ejercicio}{379}{*}
+Convierta la gramática $S \to aEE$, $E \to aE \mid bE \mid a$ en un AP que acepte por pila vacía. El símbolo inicial es $S$.
+\end{ejercicio}
+\[\begin{aligned}S &\to aEE \\ E &\to aE \mid bE \mid a\end{aligned}\]
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q, \lambda, Z) \ni (q, S)$ & $\lambda,\ Z/S$ \\
+2 & $\delta(q, \lambda, S) \ni (q, aEE)$ & $\lambda,\ S/aEE$ \\
+3 & $\delta(q, \lambda, E) \ni (q, aE)$ & $\lambda,\ E/aE$ \\
+4 & $\delta(q, \lambda, E) \ni (q, bE)$ & $\lambda,\ E/bE$ \\
+5 & $\delta(q, \lambda, E) \ni (q, a)$ & $\lambda,\ E/a$ \\
+6 & $\delta(q, a, a) \ni (q, \lambda)$ & $a,\ a/\lambda$ \\
+7 & $\delta(q, b, b) \ni (q, \lambda)$ & $b,\ b/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+$E$ genera $(a + b)^*a$, así que $L = a\,(a + b)^*a\,(a + b)^*a$: palabras que empiezan con $a$, terminan con $a$ y tienen otra $a$ en medio.
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{a, b\}$ de longitud $\le 8$ y acepta exactamente las del lenguaje.
+\jflap{lista6-379}{AP de 379.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{aaa}, \texttt{abaaaa}, \texttt{abaaaaba}; rechazadas $\lambda$, \texttt{baba}, \texttt{babaabba}.}}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 10$: coinciden.
+\jflap{lista6-379-gic}{Gramática de 379.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{aaa}, \texttt{abaaaa}, \texttt{abaaabaaa}; no generadas \texttt{a}, \texttt{babaa}, \texttt{babaabbba}.}}
+\resp El AP anterior.
+
+\begin{ejercicio}{380}{*}
+Convierta la gramática $S \to E1 \mid S0 \mid 1S0$, $E \to 0F0 \mid 1E \mid 1$, $F \to 1 \mid 0 \mid SE$ en un AP que acepte por pila vacía. El símbolo inicial es $S$.
+\end{ejercicio}
+\[\begin{aligned}S &\to E1 \mid S0 \mid 1S0 \\ E &\to 0F0 \mid 1E \mid 1 \\ F &\to 1 \mid 0 \mid SE\end{aligned}\]
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q, \lambda, Z) \ni (q, S)$ & $\lambda,\ Z/S$ \\
+2 & $\delta(q, \lambda, S) \ni (q, E1)$ & $\lambda,\ S/E1$ \\
+3 & $\delta(q, \lambda, S) \ni (q, S0)$ & $\lambda,\ S/S0$ \\
+4 & $\delta(q, \lambda, S) \ni (q, 1S0)$ & $\lambda,\ S/1S0$ \\
+5 & $\delta(q, \lambda, E) \ni (q, 0F0)$ & $\lambda,\ E/0F0$ \\
+6 & $\delta(q, \lambda, E) \ni (q, 1E)$ & $\lambda,\ E/1E$ \\
+7 & $\delta(q, \lambda, E) \ni (q, 1)$ & $\lambda,\ E/1$ \\
+8 & $\delta(q, \lambda, F) \ni (q, 1)$ & $\lambda,\ F/1$ \\
+9 & $\delta(q, \lambda, F) \ni (q, 0)$ & $\lambda,\ F/0$ \\
+10 & $\delta(q, \lambda, F) \ni (q, SE)$ & $\lambda,\ F/SE$ \\
+11 & $\delta(q, 1, 1) \ni (q, \lambda)$ & $1,\ 1/\lambda$ \\
+12 & $\delta(q, 0, 0) \ni (q, \lambda)$ & $0,\ 0/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+La producción $S \to S0$ es recursiva por la izquierda: la transición $\lambda, S/S0$ puede aplicarse sin leer nada
+y hacer crecer la pila. El AP sigue aceptando exactamente $L(G)$ (cada aplicación agrega un 0 que después se debe leer),
+pero un simulador que no acote la pila puede no terminar con una palabra rechazada.
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 8$ y acepta exactamente las del lenguaje.
+\jflap{lista6-380}{AP de 380 (en JFLAP sólo se corren palabras aceptadas: con una rechazada la recursión izquierda hace crecer la pila sin fin).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{11}, \texttt{11000}, \texttt{10111101}; rechazadas ninguna.}}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{0, 1\}$ de longitud $\le 8$: coinciden.
+\jflap{lista6-380-gic}{Gramática de 380.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{11}, \texttt{11000}, \texttt{10111101}; no generadas \texttt{0}, \texttt{01110}, \texttt{10000101}.}}
+\resp El AP anterior.
+\seccion{Propiedades de los lenguajes independientes del contexto (381--386)}
+\textbf{Lema de bombeo para LIC} (Hopcroft et al., 2007, teorema 7.18). Si $L$ es independiente del contexto,
+existe $p$ tal que toda $z \in L$ con $|z| \ge p$ se escribe $z = uvwxy$ con $|vwx| \le p$, $|vx| \ge 1$ y
+$uv^iwx^iy \in L$ para todo $i \ge 0$. Para probar que $L$ \emph{no} es LIC se elige $z$ en función de $p$ y se muestra
+que \emph{toda} partición válida se sale de $L$ para algún $i$.
+
+\begin{ejercicio}{381}{*}
+Verifique si el lenguaje $L = \{a^mb^mc^n : m \le n \le 2m\}$ es libre de contexto.
+\end{ejercicio}
+\proc Se supone que es LIC con constante $p$ y se toma $z = a^pb^pc^p \in L$ ($m = n = p$). Como $|vwx| \le p$, la
+ventana $vwx$ toca a lo más dos bloques vecinos. Casos:
+\begin{itemize}
+\item $v$ o $x$ contiene dos letras distintas: $uv^2wx^2y$ tiene las letras fuera de orden; no está en $a^*b^*c^*$.
+\item $vx$ sólo tiene $a$ o sólo $b$: con $i = 2$ cambia una de las dos cuentas y $|z|_a \ne |z|_b$.
+\item $v$ en las $a$ y $x$ en las $b$: con $i = 2$, si $|v| \ne |x|$ se rompe $|z|_a = |z|_b$; si $|v| = |x| = k \ge 1$
+se obtiene $a^{p+k}b^{p+k}c^p$ con $n = p < m = p + k$: viola $m \le n$.
+\item $vx$ toca las $b$ y las $c$ con alguna $b$: cambian las $b$ pero no las $a$.
+\item $vx$ sólo tiene $c$: con $i = 0$ queda $a^pb^pc^{p-k}$ con $n < m$.
+\end{itemize}
+En todos los casos algún $uv^iwx^iy \notin L$, contradicción.
+\resp $L$ no es libre de contexto. (Es intuitivo: hay que comparar las $a$ con las $b$ \emph{y} las $c$ con $m$, y una pila sólo guarda un contador útil.)
+
+\begin{ejercicio}{382}{*}
+Demuestre el teorema: ``Si $L$ es regular y $L \subseteq \Sigma^*$, entonces $\Sigma^* - L$ también es un conjunto regular''.
+\end{ejercicio}
+\proc Como $L$ es regular, existe un AFD $M = (Q, \Sigma, \delta, q_0, F)$ con $L(M) = L$. Se puede suponer $\delta$ total
+(si no, se agrega un estado sumidero no final al que van las transiciones faltantes; eso no cambia el lenguaje). Sea
+$M' = (Q, \Sigma, \delta, q_0, Q - F)$. Para toda $w \in \Sigma^*$, como $M$ es determinista y total, existe exactamente
+un estado $\hat\delta(q_0, w)$, y
+\[ w \in L(M') \iff \hat\delta(q_0, w) \in Q - F \iff \hat\delta(q_0, w) \notin F \iff w \notin L. \]
+Así $L(M') = \Sigma^* - L$, que es regular por ser aceptado por un AFD. Ambas hipótesis se usan: con un AFN, intercambiar
+los finales no da el complemento, porque una palabra puede tener a la vez caminos que aceptan y que no.
+\resp Queda demostrado: los lenguajes regulares son cerrados bajo complemento.
+
+\begin{ejercicio}{383}{*}
+Demuestre que el lenguaje $L = \{a^nb^n \mid n \ge 0, n \ne 1000\}$ es libre de contexto.
+\end{ejercicio}
+\proc $L = L_1 \cap R$ con $L_1 = \{a^nb^n : n \ge 0\}$, que es LIC ($S \to aSb \mid \lambda$), y
+$R = \Sigma^* - \{a^{1000}b^{1000}\}$, que es regular por ser el complemento de un lenguaje finito (ejercicio 382). La
+intersección de un LIC con un regular es LIC (Hopcroft et al., 2007, teorema 7.27): el AP producto simula en paralelo
+el AP de $L_1$ y el AFD de $R$, guardando el estado del AFD en su control finito. Construcción directa: un AP que cuenta
+en su estado las $a$ leídas hasta 1001 (para saber si fueron exactamente 1000) y, en paralelo, las empareja con las $b$
+en la pila; rechaza si fueron exactamente 1000.
+\resp $L$ es LIC por la cerradura bajo intersección con regulares.
+
+\begin{ejercicio}{384}{*}
+Demuestre que el lenguaje $L = \{w \in \{a, b, c\}^* \mid n_a(w) = n_b(w) = n_c(w)\}$ no es libre de contexto.
+\end{ejercicio}
+\proc Si $L$ fuera LIC, también lo sería $L \cap a^*b^*c^* = \{a^nb^nc^n : n \ge 0\}$ (intersección con un regular).
+Pero $\{a^nb^nc^n\}$ no es LIC: con $z = a^pb^pc^p$, la ventana $vwx$ ($|vwx| \le p$) no toca los tres bloques, así
+que $uv^2wx^2y$ aumenta a lo más dos de las tres cuentas (o desordena las letras si $v$ o $x$ mezclan símbolos) y se
+sale del lenguaje. Contradicción.
+\resp $L$ no es libre de contexto.
+
+\begin{ejercicio}{385}{*}
+Determine si el lenguaje $L = \{a^{n^2} \mid n \ge 1\}$ es libre de contexto.
+\end{ejercicio}
+\proc Sea $p$ la constante del lema y $z = a^{p^2}$. Toda partición tiene $1 \le |vx| = k \le |vwx| \le p$. Con $i = 2$:
+\[ p^2 < p^2 + k \le p^2 + p < p^2 + 2p + 1 = (p + 1)^2, \]
+así que $|uv^2wx^2y|$ está estrictamente entre dos cuadrados consecutivos y no es un cuadrado. Contradicción.
+(Otra vía: todo LIC sobre un alfabeto de un símbolo es regular, y $\{a^{n^2}\}$ no es regular.)
+\resp $L$ no es libre de contexto (ni regular).
+
+\begin{ejercicio}{386}{*}
+Determine si el lenguaje $L = \{a^p \mid p \text{ es un número primo}\}$ es regular y si es libre de contexto.
+\end{ejercicio}
+\proc \textbf{No es LIC} (y por tanto tampoco regular). Sea $n$ la constante del lema y $z = a^q$ con $q \ge n + 2$ primo.
+Sea $k = |vx| \ge 1$. Con $i = q + 1$: $|uv^{q+1}wx^{q+1}y| = q + qk = q(1 + k)$, que es compuesto porque $q > 1$ y $1 + k > 1$.
+Contradicción. \textbf{No es regular:} con el lema de bombeo para regulares y $z = a^q$, $y = a^k$, el mismo $i = q + 1$ da
+$q(1 + k)$; o bien, se sigue de que no es LIC, porque todo regular es LIC.
+\resp $L$ no es regular ni libre de contexto.
+\seccion{Aplicaciones y algoritmos de decisión (387--389)}
+
+\begin{ejercicio}{387}{*}
+Demuestre que existe un algoritmo para determinar si dos autómatas finitos $M_1$ y $M_2$ aceptan el mismo lenguaje.
+\end{ejercicio}
+\proc Algoritmo (Hopcroft et al., 2007, §4.4):
+\begin{enumerate}
+\item Si $M_1$ o $M_2$ son AFN o AFN-$\lambda$, se convierten a AFD con la construcción de subconjuntos (termina: hay a lo
+más $2^{|Q|}$ subconjuntos). Se completan con un estado sumidero.
+\item Se construye el AFD producto $P$ con estados $(p, q)$, transición $((p, q), a) \mapsto (\delta_1(p, a), \delta_2(q, a))$ y
+finales $\{(p, q) : p \in F_1 \text{ xor } q \in F_2\}$. Entonces $L(P) = L(M_1) \,\triangle\, L(M_2)$ (diferencia simétrica).
+\item Se recorre $P$ en anchura desde $(q_1, q_2)$. Si se alcanza un estado final, la palabra del camino distingue a los
+autómatas: responder ``no''. Si el recorrido termina sin alcanzarlos, responder ``sí''.
+\end{enumerate}
+\textbf{Termina siempre:} $P$ tiene a lo más $|Q_1|\cdot|Q_2|$ estados y el recorrido visita cada uno una vez.
+\textbf{Es correcto:} $L(M_1) = L(M_2) \iff L(M_1) \triangle L(M_2) = \varnothing \iff$ ningún final de $P$ es alcanzable.
+Alternativa equivalente: minimizar ambos AFD y comprobar que son isomorfos (el AFD mínimo es único salvo nombres de estados).
+JFLAP implementa esta prueba en \textit{Test} $\to$ \textit{Compare Equivalence}.
+\resp Sí existe: la equivalencia de autómatas finitos es decidible.
+
+\begin{ejercicio}{388}{*}
+Diseñe una máquina que calcule la posición de un número en la sucesión de Fibonacci.
+\end{ejercicio}
+\proc \textbf{Qué máquina.} El lenguaje $\{1^n : n \text{ es de Fibonacci}\}$ no es LIC (los números de Fibonacci crecen
+exponencialmente; el argumento de 385 se adapta con $i = 2$), así que un autómata con pila no basta: se usa una máquina de
+Turing de tres cintas. Convención: $F_1 = F_2 = 1$, $F_{k} = F_{k-1} + F_{k-2}$, y la entrada es $n$ en unario ($1^n$).
+\textbf{Cintas.} 1: la entrada $1^n$; 2: $F_{k-1}$ en unario; 3: $F_k$ en unario; el índice $k$ se escribe en binario al
+final de la cinta 2 (o en una cuarta cinta).
+\textbf{Algoritmo.}
+\begin{enumerate}
+\item Escribir $1$ en las cintas 2 y 3 y $k = 2$. Si $n = 1$, la respuesta es $1$ (y también $2$; se reporta la primera).
+\item Comparar las cintas 1 y 3 recorriéndolas en paralelo. Si tienen la misma longitud, escribir $k$ y aceptar. Si la
+cinta 3 es más larga que la entrada, $n$ no es de Fibonacci: rechazar.
+\item Si es más corta: copiar la cinta 3 al final de la cinta 2 (así la cinta 2 queda con $F_{k-1} + F_k = F_{k+1}$),
+intercambiar los papeles de las cintas 2 y 3 (en el control finito) y sumar 1 a $k$ en binario. Volver al paso 2.
+\end{enumerate}
+\textbf{Siempre se detiene:} $F_k$ crece estrictamente desde $k = 3$, así que en a lo más $n + 2$ vueltas la cinta 3 alcanza o
+rebasa $|1^n|$. Cada vuelta cuesta $O(n)$ pasos, en total $O(n^2)$. Resultados (verificados con una simulación en Python):
+\begin{center}\small\begin{tabular}{rl}\toprule $n$ & posición\\\midrule 1 & 1 \\ 2 & 3 \\ 3 & 4 \\ 4 & no es de Fibonacci \\ 5 & 5 \\ 8 & 6 \\ 13 & 7 \\ 20 & no es de Fibonacci \\ 21 & 8\\\bottomrule\end{tabular}\end{center}
+\resp La máquina de Turing de tres cintas descrita; por ejemplo, con $1^{13}$ deja $7$, porque $F_7 = 13$.
+
+\begin{ejercicio}{389}{*}
+Diseñe una máquina que calcule la posición de un número en la sucesión de números primos.
+\end{ejercicio}
+\proc Por 386, $\{a^p : p \text{ primo}\}$ no es LIC: hace falta una máquina de Turing. Se usa una MT de cuatro cintas
+con la entrada $1^n$ en la cinta 1.
+\begin{enumerate}
+\item \textbf{Prueba de primalidad} de $m$ (en la cinta 2, en unario) por división de prueba: para $d = 2, 3, \ldots$ mientras
+$d \cdot d \le m$ (cinta 3), restar $d$ de una copia de $m$ repetidamente (cinta 4) hasta que queden menos de $d$ unos;
+si queda 0, $d$ divide a $m$ y $m$ es compuesto.
+\item Recorrer $m = 2, 3, \ldots, n$; cada vez que $m$ es primo, sumar 1 a un contador $c$ en binario.
+\item Al terminar, si $n$ es primo, escribir $c$ (su posición) y aceptar; si no, rechazar.
+\end{enumerate}
+\textbf{Siempre se detiene:} el ciclo externo da $n - 1$ vueltas y la prueba de cada $m$ prueba a lo más $\sqrt m$ divisores,
+cada uno con a lo más $m$ restas; el total es $O(n^{2.5})$ movimientos por cinta (polinomial en $n$, pero exponencial en el
+número de bits de $n$). Resultados (verificados en Python):
+\begin{center}\small\begin{tabular}{rl}\toprule $n$ & posición\\\midrule 2 & 1 \\ 3 & 2 \\ 4 & no es primo \\ 5 & 3 \\ 7 & 4 \\ 9 & no es primo \\ 11 & 5 \\ 13 & 6 \\ 29 & 10\\\bottomrule\end{tabular}\end{center}
+\resp La máquina de Turing descrita; por ejemplo, con $1^{13}$ deja $6$ (2, 3, 5, 7, 11, 13).
+
+\end{document}

@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<structure>
+  <type>pda</type>
+  <automaton>
+    <state id="0" name="q">
+      <x>147.5</x>
+      <y>194.8</y>
+      <initial />
+    </state>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read />
+      <pop>Z</pop>
+      <push>S</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read />
+      <pop>S</pop>
+      <push>aEE</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read />
+      <pop>E</pop>
+      <push>aE</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read />
+      <pop>E</pop>
+      <push>bE</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read />
+      <pop>E</pop>
+      <push>a</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>a</read>
+      <pop>a</pop>
+      <push />
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>b</read>
+      <pop>b</pop>
+      <push />
+    </transition>
+  </automaton>
+</structure>
