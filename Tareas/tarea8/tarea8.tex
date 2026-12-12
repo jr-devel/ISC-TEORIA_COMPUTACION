@@ -1,0 +1,450 @@
+\documentclass[11pt]{article}
+\newcommand{\NombreTarea}{Tarea 8}
+\input{preambulo}
+\begin{document}
+\thispagestyle{fancy}
+\begin{center}
+\includegraphics[height=1.6cm]{img/logo-ipn.png}\hfill
+\begin{minipage}[b]{0.62\linewidth}\centering
+{\large\bfseries Instituto Politécnico Nacional}\\
+{\bfseries Escuela Superior de Cómputo}\\[2pt]
+Ingeniería en Sistemas Computacionales · Teoría de la Computación\\
+Docente: Gabriel Hurtado Avilés
+\end{minipage}\hfill
+\includegraphics[height=1.6cm]{img/logo-escom.png}\\[6pt]
+{\color{guinda}\rule{\linewidth}{1.2pt}}\\[4pt]
+{\LARGE\bfseries\color{guinda} Tarea 8. Máquinas de Turing, decidibilidad, complejidad y conceptos de computabilidad}\\[4pt]
+{\large Rico Espluga Juan Diego \quad·\quad Boleta 2025630474 \quad·\quad Grupo 4CV4}\\[2pt]
+{\color{guinda}\rule{\linewidth}{1.2pt}}
+\end{center}
+
+\tableofcontents
+
+\textbf{Instrucciones.} Se resuelven los ejercicios 409--463 de la Lista 8 con su justificación. Se usa la notación de
+Hopcroft, Motwani y Ullman (2007): $M = (Q, \Sigma, \Gamma, \delta, q_0, B, F)$, con $\delta$ parcial (si no está definida,
+la máquina se detiene) y aceptación al detenerse en un estado final. Algunas afirmaciones de la sección 1 están tomadas de la
+definición de Sipser (2012), que usa un único estado de aceptación y uno de rechazo; cuando la respuesta depende de la
+definición se dan las dos.
+
+\seccion{Máquinas de Turing y lenguajes decidibles (409--439)}
+
+\begin{ejercicio}{409}{*}
+Construya una máquina de Turing que duplique cada carácter de su cadena de entrada. Por ejemplo, si la entrada es $0100$, la máquina debe cambiar su cinta para contener $00110000$.
+\end{ejercicio}
+\proc \textbf{Idea.} Se recorre la entrada de izquierda a derecha. Cada símbolo se marca ($0 \to A$, $1 \to C$) y se escribe
+\emph{dos veces} al final de la cinta con marcas de copia ($x$ por 0, $y$ por 1): $q_2$/$q_8$ o $q_3$/$q_9$. $q_4$ regresa a la
+última marca y $q_0$ toma el siguiente símbolo. Cuando $q_0$ encuentra una marca de copia, ya se procesó toda la entrada: $q_5$
+va al inicio, $q_6$ borra los originales y convierte $x, y$ en $0, 1$, y $q_7$ deja la cabeza al inicio del resultado.
+$M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q2, q3, q5, qf, q8, q4, q9, q6, q7\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, A, C, x, y, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccccccc}\toprule $\delta$ & $0$ & $1$ & $A$ & $C$ & $x$ & $y$ & $\square$\\\midrule
+$\to$$q0$ & $(q2, A, R)$ & $(q3, C, R)$ & -- & -- & $(q5, x, L)$ & $(q5, y, L)$ & $(qf, \square, S)$\\
+$q2$ & $(q2, 0, R)$ & $(q2, 1, R)$ & -- & -- & $(q2, x, R)$ & $(q2, y, R)$ & $(q8, x, R)$\\
+$q3$ & $(q3, 0, R)$ & $(q3, 1, R)$ & -- & -- & $(q3, x, R)$ & $(q3, y, R)$ & $(q9, y, R)$\\
+$q5$ & -- & -- & $(q5, A, L)$ & $(q5, C, L)$ & -- & -- & $(q6, \square, R)$\\
+$*$$qf$ & -- & -- & -- & -- & -- & -- & --\\
+$q8$ & -- & -- & -- & -- & -- & -- & $(q4, x, L)$\\
+$q4$ & $(q4, 0, L)$ & $(q4, 1, L)$ & $(q0, A, R)$ & $(q0, C, R)$ & $(q4, x, L)$ & $(q4, y, L)$ & --\\
+$q9$ & -- & -- & -- & -- & -- & -- & $(q4, y, L)$\\
+$q6$ & -- & -- & $(q6, \square, R)$ & $(q6, \square, R)$ & $(q6, 0, R)$ & $(q6, 1, R)$ & $(q7, \square, L)$\\
+$q7$ & $(q7, 0, L)$ & $(q7, 1, L)$ & -- & -- & -- & -- & $(qf, \square, R)$\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista8-409}{MT de 409.\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas $\lambda$, \texttt{0}, \texttt{01}, \texttt{0100}, \texttt{110}, \texttt{10011}; rechazadas ninguna.}}
+\jflap{lista8-409-0100}{La misma máquina con la entrada $0100$, simulada paso a paso hasta detenerse: la cinta termina con $00110000$.\\ {\footnotesize\upshape Simulación paso a paso en JFLAP después de 84 pasos.}}
+Cinta antes y después (verificada con las 511 entradas de longitud $\le 8$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+$\lambda$ & acepta & $\lambda$ & 1\\
+\texttt{0} & acepta & \texttt{00} & 15\\
+\texttt{01} & acepta & \texttt{0011} & 32\\
+\texttt{0100} & acepta & \texttt{00110000} & 84\\
+\texttt{110} & acepta & \texttt{111100} & 55\\
+\texttt{10011} & acepta & \texttt{1100001111} & 119\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $01$:
+\begin{gather*}\small \mathtt{\,q0\,01} \vdash \mathtt{A\,q2\,1} \vdash \mathtt{A1\,q2\,\square{}} \vdash \mathtt{A1x\,q8\,\square{}} \vdash \\ \vdash \mathtt{A1\,q4\,xx} \vdash \mathtt{A\,q4\,1xx} \vdash \mathtt{\,q4\,A1xx} \vdash \mathtt{A\,q0\,1xx} \vdash \\ \vdash \mathtt{AC\,q3\,xx} \vdash \mathtt{ACx\,q3\,x} \vdash \mathtt{ACxx\,q3\,\square{}} \vdash \mathtt{ACxxy\,q9\,\square{}} \vdash \\ \vdash \mathtt{ACxx\,q4\,yy} \vdash \mathtt{ACx\,q4\,xyy} \vdash \mathtt{AC\,q4\,xxyy} \vdash \mathtt{A\,q4\,Cxxyy} \vdash \\ \vdash \mathtt{AC\,q0\,xxyy} \vdash \mathtt{A\,q5\,Cxxyy} \vdash \mathtt{\,q5\,ACxxyy} \vdash \mathtt{\,q5\,\square{}ACxxyy} \vdash \\ \vdash \mathtt{\,q6\,ACxxyy} \vdash \mathtt{\,q6\,Cxxyy} \vdash \mathtt{\,q6\,xxyy} \vdash \mathtt{0\,q6\,xyy} \vdash \\ \vdash \mathtt{00\,q6\,yy} \vdash \mathtt{001\,q6\,y} \vdash \mathtt{0011\,q6\,\square{}} \vdash \mathtt{001\,q7\,1} \vdash \\ \vdash \mathtt{00\,q7\,11} \vdash \mathtt{0\,q7\,011} \vdash \mathtt{\,q7\,0011} \vdash \mathtt{\,q7\,\square{}0011} \vdash \\ \vdash \mathtt{\,qf\,0011}\end{gather*}
+\resp La máquina anterior: con $0100$ deja $00110000$.
+
+\begin{ejercicio}{410}{*}
+Determine si las siguientes afirmaciones sobre la definición formal de una máquina de Turing son verdaderas o falsas:
+(a) El alfabeto de entrada ($\Sigma$) siempre contiene el símbolo de espacio en blanco. (b) Las máquinas de Turing pueden tener más de un
+estado de aceptación. (c) Las máquinas de Turing deben tener exactamente un estado de rechazo. (d) Si la cabeza de la cinta comienza en un
+lugar distinto del extremo izquierdo, debe moverse a la izquierda o a la derecha después de cada transición. (e) No es necesario definir una
+salida en la función de transición para cada combinación distinta de estado de entrada y símbolo del alfabeto de cinta.
+\end{ejercicio}
+\proc \begin{enumerate}[label=(\alph*)]
+\item \textbf{Falsa.} El blanco pertenece al alfabeto de cinta $\Gamma$ pero \emph{nunca} a $\Sigma$; así la máquina distingue dónde
+termina la entrada.
+\item \textbf{Verdadera} con la definición del curso ($F \subseteq Q$ puede tener varios estados). En la de Sipser hay un único
+$q_{\mathit{accept}}$, pero ambas definiciones son equivalentes: varios estados finales se juntan en uno.
+\item \textbf{Falsa} con la definición del curso: no hay estado de rechazo; se rechaza al detenerse en un estado no final (o la
+máquina no se detiene). Con la definición de Sipser sí hay exactamente un $q_{\mathit{reject}}$, distinto de $q_{\mathit{accept}}$.
+\item \textbf{Verdadera}, pero la condición sobre el inicio es irrelevante: en el modelo estándar $\delta: Q \times \Gamma \to Q \times
+\Gamma \times \{L, R\}$, la cabeza se mueve a la izquierda o a la derecha en \emph{todo} paso, empiece donde empiece. (JFLAP admite
+además $S$, que se simula con un movimiento a la derecha y otro a la izquierda.)
+\item \textbf{Verdadera} con la definición del curso: $\delta$ es parcial y, donde no está definida, la máquina se detiene. En Sipser
+$\delta$ es total sobre los estados que no son de aceptación ni de rechazo, pero cualquier hueco equivale a ir a $q_{\mathit{reject}}$.
+\end{enumerate}
+\resp (a) F; (b) V; (c) F (V en la definición de Sipser); (d) V; (e) V (con $\delta$ parcial).
+
+\begin{ejercicio}{411}{*}
+Describa, a alto nivel, cómo construir un enumerador para los números primos. ¿Su enumerador repetirá valores? Justifique su respuesta.
+\end{ejercicio}
+\proc Un enumerador es una MT con una impresora (cinta de salida). Descripción:
+\begin{enumerate}
+\item Para $n = 2, 3, 4, \ldots$ (un contador en la cinta de trabajo):
+\item\quad decidir si $n$ es primo probando los divisores $d = 2, \ldots, \lfloor\sqrt n\rfloor$ (cada prueba es una división en la
+cinta, que siempre termina);
+\item\quad si ningún $d$ divide a $n$, imprimir $n$.
+\end{enumerate}
+La prueba de primalidad es un \emph{decisor}: termina para cada $n$, así que el ciclo externo nunca se atasca y todo primo $p$ se
+imprime después de un número finito de pasos (al llegar a $n = p$).
+\resp No repite valores: $n$ crece estrictamente y cada $n$ se examina una sola vez, así que cada primo se imprime exactamente una vez y en orden creciente.
+\par\textbf{Instrucciones (412--434).} Para cada afirmación, determine si es Verdadera o Falsa y justifique.
+\begin{ejercicio}{412}{*}
+Una Máquina de Turing puede calcular cualquier cosa que una computadora de escritorio pueda, aunque le tome más tiempo.
+\end{ejercicio}
+\resp \textbf{Verdadera.} Una computadora real es una máquina de estados finitos muy grande con memoria de acceso aleatorio; una MT simula cada instrucción con un número polinomial de pasos. Por la tesis de Church-Turing, todo lo efectivamente calculable lo calcula una MT.
+
+\begin{ejercicio}{413}{*}
+Un autómata con pila (PDA) puede calcular cosas que una Máquina de Turing no puede calcular.
+\end{ejercicio}
+\resp \textbf{Falsa.} Una MT simula un AP usando su cinta como pila; además reconoce lenguajes como $\{a^nb^nc^n\}$ que ningún AP reconoce.
+
+\begin{ejercicio}{414}{*}
+Todo lenguaje decidible también es reconocible por una Máquina de Turing.
+\end{ejercicio}
+\resp \textbf{Verdadera.} Un decisor es en particular un reconocedor: acepta exactamente las palabras del lenguaje (y además se detiene en las demás).
+
+\begin{ejercicio}{415}{*}
+El problema del paro (Halting Problem) es decidible.
+\end{ejercicio}
+\resp \textbf{Falsa.} $\mathit{HALT}_{TM}$ es indecidible (Turing, 1936); se reduce desde $A_{TM}$, que es indecidible por diagonalización (ejercicio 462).
+
+\begin{ejercicio}{416}{*}
+Todos los problemas tienen un algoritmo que los resuelve o decide.
+\end{ejercicio}
+\resp \textbf{Falsa.} Hay una cantidad numerable de MT y una cantidad no numerable de lenguajes; además $A_{TM}$ y $\mathit{HALT}_{TM}$ son ejemplos concretos sin decisor.
+
+\begin{ejercicio}{417}{*}
+$4n^2 = O(n)$.
+\end{ejercicio}
+\resp \textbf{Falsa.} $4n^2/n = 4n \to \infty$; no existe $c$ con $4n^2 \le cn$ para todo $n$ grande.
+
+\begin{ejercicio}{418}{*}
+$3n^3 = O(n^3)$.
+\end{ejercicio}
+\resp \textbf{Verdadera.} Con $c = 3$ y $n_0 = 1$: $3n^3 \le 3n^3$.
+
+\begin{ejercicio}{419}{*}
+$n \log n = o(n^2)$.
+\end{ejercicio}
+\resp \textbf{Verdadera.} $\lim_{n\to\infty} \frac{n\log n}{n^2} = \lim \frac{\log n}{n} = 0$.
+
+\begin{ejercicio}{420}{*}
+$2^n = O(n^{20})$.
+\end{ejercicio}
+\resp \textbf{Falsa.} Toda exponencial con base mayor que 1 crece más que cualquier polinomio: $2^n/n^{20} \to \infty$.
+
+\begin{ejercicio}{421}{*}
+No se puede construir un DFA que reconozca el lenguaje $\{0^{500}1^{10000}, 1^{10000}0^{200}\}$.
+\end{ejercicio}
+\resp \textbf{Falsa.} Es un lenguaje \emph{finito} (dos palabras); todo lenguaje finito es regular y tiene un AFD (enorme, pero finito).
+
+\begin{ejercicio}{422}{*}
+NP es la clase de lenguajes con verificadores en tiempo polinomial.
+\end{ejercicio}
+\resp \textbf{Verdadera.} Es una de las dos definiciones equivalentes de NP (Sipser, 2012, def. 7.19).
+
+\begin{ejercicio}{423}{*}
+Los algoritmos de ordenamiento como bubblesort y heapsort están en NP.
+\end{ejercicio}
+\resp \textbf{Verdadera.} En rigor NP contiene lenguajes (problemas de decisión), no algoritmos. La versión de decisión de ordenar se resuelve en tiempo polinomial con esos algoritmos ($O(n^2)$ y $O(n\log n)$), así que está en P $\subseteq$ NP.
+
+\begin{ejercicio}{424}{*}
+La mayoría de los científicos creen que P = NP.
+\end{ejercicio}
+\resp \textbf{Falsa.} La mayoría cree que P $\ne$ NP, aunque no está demostrado.
+
+\begin{ejercicio}{425}{*}
+Todos los lenguajes son reconocibles por una Máquina de Turing.
+\end{ejercicio}
+\resp \textbf{Falsa.} Por conteo hay lenguajes no reconocibles; un ejemplo concreto es $\overline{A_{TM}}$ (si fuera reconocible, $A_{TM}$ sería decidible).
+
+\begin{ejercicio}{426}{*}
+La clase de lenguajes regulares es cerrada bajo la operación de unión.
+\end{ejercicio}
+\resp \textbf{Verdadera.} Si $L_1 = L(r_1)$ y $L_2 = L(r_2)$, entonces $L_1 \cup L_2 = L(r_1 + r_2)$; también con el AFD producto.
+
+\begin{ejercicio}{427}{*}
+Todos los lenguajes son decidibles.
+\end{ejercicio}
+\resp \textbf{Falsa.} $A_{TM}$ no es decidible (ejercicio 462).
+
+\begin{ejercicio}{428}{*}
+Un lenguaje regular $L$ puede no ser un lenguaje libre de contexto.
+\end{ejercicio}
+\resp \textbf{Falsa.} Todo lenguaje regular es libre de contexto: una gramática lineal por la derecha es una GIC (o: un AFD es un AP que no usa su pila).
+
+\begin{ejercicio}{429}{*}
+El lenguaje $A_{DFA} = \{\langle B, w\rangle \mid B \text{ es un DFA}, w \in L(B)\}$ es decidible.
+\end{ejercicio}
+\resp \textbf{Verdadera.} Se simula $B$ sobre $w$ durante $|w|$ pasos y se acepta si termina en un estado final; siempre termina.
+
+\begin{ejercicio}{430}{*}
+Los autómatas con pila deterministas y no deterministas tienen el mismo poder expresivo.
+\end{ejercicio}
+\resp \textbf{Falsa.} $\{ww^R : w \in \{a, b\}^*\}$ lo reconoce un APND, pero ningún APD: el autómata no puede saber dónde está la mitad.
+
+\begin{ejercicio}{431}{*}
+Si un problema $A$ es reducible a un problema $B$, entonces $A$ no es más difícil que $B$.
+\end{ejercicio}
+\resp \textbf{Verdadera.} Con $A \le B$, un decisor de $B$ más la reducción da un decisor de $A$; por eso si $A$ es indecidible, $B$ también.
+
+\begin{ejercicio}{432}{*}
+Un algoritmo implementado en una Máquina de Turing de una cinta siempre tendrá el mismo tiempo de ejecución (Big-O) en una Máquina de Turing de dos cintas.
+\end{ejercicio}
+\resp \textbf{Falsa.} Reconocer palíndromos cuesta $\Theta(n^2)$ en una cinta y $O(n)$ en dos (se copia y se compara). La simulación de varias cintas en una puede elevar el tiempo al cuadrado.
+
+\begin{ejercicio}{433}{*}
+NP es la clase de lenguajes decididos por alguna Máquina de Turing no determinista en tiempo polinomial.
+\end{ejercicio}
+\resp \textbf{Verdadera.} Es la definición original de NP; equivale a la de verificadores (422).
+
+\begin{ejercicio}{434}{*}
+Desde una perspectiva de computabilidad, toda Máquina de Turing multicinta tiene una Máquina de Turing equivalente de una sola cinta.
+\end{ejercicio}
+\resp \textbf{Verdadera.} Se guardan las $k$ cintas en una, separadas por $\#$, con las posiciones de las cabezas marcadas (Hopcroft et al., 2007, teorema 8.9).
+\par\textbf{Instrucciones (435--439).} Dado un lenguaje $L$ aceptado por una máquina de Turing no determinista (NDTM) con
+espacio acotado por $3^n$, responda y explique. Observación: en esta máquina el número de configuraciones con entrada de longitud
+$n$ está acotado por $c^{3^n}$ para alguna constante $c$ (estados $\times$ posiciones de la cabeza $\times$ contenidos de la cinta).
+\begin{ejercicio}{435}{*}
+Terminación de la NDTM: dado el lenguaje $L$, ¿la máquina siempre termina o sólo en entradas particulares?
+\end{ejercicio}
+\resp No necesariamente termina siempre. Que acepte $L$ sólo garantiza que, si $w \in L$, \emph{alguna} rama se detiene en un
+estado final; otras ramas (y todas, si $w \notin L$) pueden ciclar dentro del espacio permitido, repitiendo configuraciones. Pero como
+el número de configuraciones es finito, se puede construir otra NDTM equivalente que cuente sus pasos y se detenga al pasar de
+$c^{3^n}$, porque una rama más larga repite configuraciones y no aporta nada nuevo.
+
+\begin{ejercicio}{436}{*}
+Aceptación por una DTM: ¿puede $L$ ser aceptado también por una máquina de Turing determinista (DTM)?
+\end{ejercicio}
+\resp Sí. Toda NDTM se simula con una DTM que recorre en anchura el árbol de configuraciones (Hopcroft et al., 2007, teorema
+8.11). Más aún, por el teorema de Savitch, $\mathrm{NSPACE}(s(n)) \subseteq \mathrm{DSPACE}(s(n)^2)$, así que basta espacio
+determinista $9^n$.
+
+\begin{ejercicio}{437}{*}
+Terminación garantizada: ¿puede $L$ ser aceptado por una DTM que siempre termina?
+\end{ejercicio}
+\resp Sí. La DTM explora todas las configuraciones alcanzables (son a lo más $c^{3^n}$) marcando las ya vistas, o simula cada rama
+con un contador de pasos; en cualquier caso termina: acepta si alguna configuración alcanzable es de aceptación y rechaza al agotarlas.
+Por lo tanto $L$ es decidible (recursivo).
+
+\begin{ejercicio}{438}{*}
+Decidibilidad del complemento: ¿es decidible el complemento de $L$?
+\end{ejercicio}
+\resp Sí. Por 437, $L$ tiene un decisor $D$; intercambiando sus respuestas (aceptar donde $D$ rechaza y viceversa) se obtiene un
+decisor de $\overline{L}$. Los lenguajes decidibles son cerrados bajo complemento.
+
+\begin{ejercicio}{439}{*}
+Relación con NP: suponga que no existe ninguna NDTM con espacio polinomialmente acotado que acepte $L$. Demuestre que $L \notin \mathrm{NP}$.
+\end{ejercicio}
+\resp Por contradicción: si $L \in \mathrm{NP}$, existe una NDTM $N$ que decide $L$ en tiempo $O(n^k)$. En $t$ pasos una
+cabeza visita a lo más $t + 1$ celdas, así que $N$ usa espacio $O(n^k)$: es una NDTM con espacio polinomialmente acotado que acepta
+$L$, en contra de la hipótesis. Por lo tanto $L \notin \mathrm{NP}$. (En símbolos: $\mathrm{NP} \subseteq \mathrm{NPSPACE}$.)
+\seccion{Conceptos de computabilidad y teoría de la computación (440--460)}
+
+\begin{ejercicio}{440}{*}
+Defina: Unión, intersección, concatenación de conjuntos, cerradura de Kleene, resta de conjuntos y complemento.
+\end{ejercicio}
+\resp Para lenguajes $A, B \subseteq \Sigma^*$: \textbf{unión} $A \cup B = \{w : w \in A \text{ o } w \in B\}$; \textbf{intersección}
+$A \cap B = \{w : w \in A \text{ y } w \in B\}$; \textbf{concatenación} $AB = \{xy : x \in A,\ y \in B\}$; \textbf{cerradura de Kleene}
+$A^* = \bigcup_{k \ge 0} A^k$ con $A^0 = \{\lambda\}$ (todas las concatenaciones de cero o más palabras de $A$); \textbf{resta}
+$A - B = \{w \in A : w \notin B\}$; \textbf{complemento} $\overline{A} = \Sigma^* - A$.
+
+\begin{ejercicio}{441}{*}
+Defina: Un conjunto $S$ es cerrado bajo una operación $f$.
+\end{ejercicio}
+\resp $S$ es cerrado bajo $f$ si aplicar $f$ a elementos de $S$ siempre da un elemento de $S$: para $f$ binaria,
+$a, b \in S \Rightarrow f(a, b) \in S$. Ejemplo: la clase de lenguajes regulares es cerrada bajo unión, concatenación, estrella, intersección y complemento; la de LIC no lo es bajo intersección.
+
+\begin{ejercicio}{442}{*}
+Defina: Lenguaje regular.
+\end{ejercicio}
+\resp Un lenguaje es regular si lo acepta algún autómata finito (determinista o no) o, equivalentemente, si lo describe una expresión regular o lo genera una gramática lineal por la derecha (tipo 3).
+
+\begin{ejercicio}{443}{*}
+Defina: Teorema de Kleene.
+\end{ejercicio}
+\resp Un lenguaje es aceptado por un autómata finito si y sólo si es descrito por una expresión regular (Kleene, 1956). La
+construcción de Thompson da un AFN-$\lambda$ para cada expresión; la eliminación de estados da una expresión para cada autómata.
+
+\begin{ejercicio}{444}{*}
+Defina: Lenguaje libre de contexto.
+\end{ejercicio}
+\resp Es el lenguaje generado por una gramática independiente del contexto (todas sus producciones tienen la forma $A \to \alpha$, con una sola variable a la izquierda) o, equivalentemente, el aceptado por un autómata con pila no determinista.
+
+\begin{ejercicio}{445}{*}
+Defina: Forma de Backus-Naur.
+\end{ejercicio}
+\resp Notación para escribir gramáticas independientes del contexto: los no terminales van entre \texttt{< >}, \texttt{::=} significa
+``se define como'', la barra separa alternativas y los terminales se escriben entre comillas. Se usa para definir la sintaxis de los
+lenguajes de programación (empezó con ALGOL 60). Ejemplo: \texttt{<E> ::= <E> "+" <T> | <T>}.
+
+\begin{ejercicio}{446}{*}
+Defina: Forma normal de Greibach.
+\end{ejercicio}
+\resp Una GIC está en FNG si toda producción es $A \to a\alpha$, con $a$ terminal y $\alpha$ una cadena (posiblemente vacía) de
+variables. Toda GIC sin $\lambda$ en su lenguaje tiene una FNG equivalente; una palabra de longitud $n$ se deriva en exactamente $n$ pasos.
+
+\begin{ejercicio}{447}{*}
+Defina: Forma normal de Chomsky.
+\end{ejercicio}
+\resp Una GIC está en FNC si toda producción es $A \to BC$ (dos variables) o $A \to a$ (un terminal). Toda GIC sin $\lambda$ en su
+lenguaje tiene una FNC equivalente; una palabra de longitud $n \ge 1$ se deriva en $2n - 1$ pasos, y el algoritmo CYK la usa.
+
+\begin{ejercicio}{448}{*}
+Defina: Tesis de Church-Turing.
+\end{ejercicio}
+\resp Afirma que toda función efectivamente calculable (por un procedimiento mecánico finito) es calculable por una máquina de Turing.
+No es un teorema porque ``efectivamente calculable'' es una noción intuitiva; se apoya en que todos los modelos propuestos
+(cálculo $\lambda$, funciones recursivas, máquinas de registros, lenguajes de programación) resultaron equivalentes.
+
+\begin{ejercicio}{449}{*}
+Defina: Máquina de Turing universal.
+\end{ejercicio}
+\resp Es una MT $U$ que recibe la codificación $\langle M, w\rangle$ de cualquier MT $M$ y una entrada $w$, y simula a $M$ sobre $w$:
+acepta si $M$ acepta, rechaza si $M$ rechaza y no se detiene si $M$ no se detiene. Es el modelo teórico de una computadora de programa almacenado.
+
+\begin{ejercicio}{450}{*}
+Defina: Lenguaje decidible por una Máquina de Turing.
+\end{ejercicio}
+\resp $L$ es decidible (recursivo) si existe una MT que se detiene con toda entrada, acepta las palabras de $L$ y rechaza las demás (un decisor).
+
+\begin{ejercicio}{451}{*}
+Defina: Lenguaje reconocible por una Máquina de Turing.
+\end{ejercicio}
+\resp $L$ es reconocible (recursivamente enumerable) si existe una MT que acepta exactamente las palabras de $L$; con las palabras que no están en $L$ puede rechazar o no detenerse.
+
+\begin{ejercicio}{452}{*}
+Defina: Lenguaje co-reconocible.
+\end{ejercicio}
+\resp $L$ es co-reconocible si su complemento $\overline{L}$ es reconocible. Un lenguaje es decidible si y sólo si es reconocible y co-reconocible.
+
+\begin{ejercicio}{453}{*}
+Defina: Conjuntos contables e incontables.
+\end{ejercicio}
+\resp Un conjunto es contable (numerable) si es finito o existe una biyección con $\mathbb{N}$. Es incontable si no lo es. $\Sigma^*$ y el
+conjunto de las MT son numerables; el conjunto de todos los lenguajes sobre $\Sigma$ ($\mathcal{P}(\Sigma^*)$) y $\mathbb{R}$ son incontables (diagonalización de Cantor).
+
+\begin{ejercicio}{454}{*}
+Defina: Un lenguaje $A$ es reducible mediante mapeo a un lenguaje $B$, $A \le_m B$.
+\end{ejercicio}
+\resp $A \le_m B$ si existe una función computable $f: \Sigma^* \to \Sigma^*$ tal que para toda $w$: $w \in A \iff f(w) \in B$. Si $B$ es decidible, $A$ también; si $A$ es indecidible, $B$ también.
+
+\begin{ejercicio}{455}{*}
+Defina: La función $f(n)$ es $O(g(n))$.
+\end{ejercicio}
+\resp $f(n) = O(g(n))$ si existen constantes $c > 0$ y $n_0$ tales que $f(n) \le c\,g(n)$ para todo $n \ge n_0$: $g$ es una cota superior asintótica de $f$.
+
+\begin{ejercicio}{456}{*}
+Defina: Clases P y NP.
+\end{ejercicio}
+\resp P es la clase de lenguajes decidibles por una MT determinista en tiempo polinomial: $\mathrm{P} = \bigcup_k \mathrm{TIME}(n^k)$.
+NP es la clase de lenguajes decidibles por una MT no determinista en tiempo polinomial, o equivalentemente, con verificadores en
+tiempo polinomial: $\mathrm{NP} = \bigcup_k \mathrm{NTIME}(n^k)$. Se cumple $\mathrm{P} \subseteq \mathrm{NP}$; no se sabe si son iguales.
+
+\begin{ejercicio}{457}{*}
+Defina: Un lenguaje $A$ es reducible mediante mapeo en tiempo polinomial a un lenguaje $B$, $A \le_P B$.
+\end{ejercicio}
+\resp $A \le_P B$ si existe una función $f$ computable en tiempo polinomial tal que $w \in A \iff f(w) \in B$. Si $B \in \mathrm{P}$ y $A \le_P B$, entonces $A \in \mathrm{P}$.
+
+\begin{ejercicio}{458}{*}
+Explique el concepto de NP-completo. Proporcione un ejemplo de un problema NP-completo.
+\end{ejercicio}
+\resp $B$ es NP-completo si (1) $B \in \mathrm{NP}$ y (2) todo $A \in \mathrm{NP}$ cumple $A \le_P B$. Son los problemas más difíciles de NP:
+si uno estuviera en P, entonces P = NP. Ejemplo: SAT, la satisfacibilidad de fórmulas booleanas (teorema de Cook-Levin); también 3SAT,
+CLIQUE, el ciclo hamiltoniano y la versión de decisión de la mochila.
+
+\begin{ejercicio}{459}{*}
+Defina el concepto de NP-difícil (NP-hard). Proporcione un ejemplo de un problema NP-difícil.
+\end{ejercicio}
+\resp $B$ es NP-difícil si todo $A \in \mathrm{NP}$ cumple $A \le_P B$ (la condición 2 anterior), sin exigir que $B \in \mathrm{NP}$.
+Ejemplos: todo problema NP-completo; la versión de optimización del agente viajero (no es un problema de decisión); y el problema del
+paro $\mathit{HALT}_{TM}$, que es NP-difícil pero ni siquiera es decidible.
+
+\begin{ejercicio}{460}{*}
+Dé las funciones de transición $\delta$, especificando sus dominios y rangos, para: DFA, NFA, DPDA, NPDA, máquina de Turing y máquina de Turing no determinista.
+\end{ejercicio}
+\resp Con $Q$ estados, $\Sigma$ alfabeto de entrada, $\Gamma$ alfabeto de pila o de cinta, $\Sigma_\lambda = \Sigma \cup \{\lambda\}$
+y $\mathcal{P}(X)$ el conjunto potencia:
+\begin{center}\begin{tabular}{ll}\toprule Modelo & Función de transición\\\midrule
+DFA & $\delta: Q \times \Sigma \to Q$\\
+NFA & $\delta: Q \times \Sigma_\lambda \to \mathcal{P}(Q)$\\
+DPDA & $\delta: Q \times \Sigma_\lambda \times \Gamma \to (Q \times \Gamma^*) \cup \{\varnothing\}$, con a lo más una opción y, si $\delta(q, \lambda, X)$ está definida, $\delta(q, a, X)$ no lo está\\
+NPDA & $\delta: Q \times \Sigma_\lambda \times \Gamma \to \mathcal{P}_{\text{fin}}(Q \times \Gamma^*)$ (subconjuntos finitos)\\
+MT & $\delta: Q \times \Gamma \to Q \times \Gamma \times \{L, R\}$ (parcial)\\
+MT no determinista & $\delta: Q \times \Gamma \to \mathcal{P}(Q \times \Gamma \times \{L, R\})$\\\bottomrule\end{tabular}\end{center}
+En el DPDA y el NPDA, $(p, \gamma) \in \delta(q, a, X)$ significa: leer $a$ (o nada), retirar la cima $X$ y apilar $\gamma$. En la MT,
+$\delta(q, X) = (p, Y, D)$ significa: escribir $Y$ sobre $X$, mover la cabeza en la dirección $D$ y pasar a $p$.
+\seccion{Decidibilidad (461--463)}
+
+\begin{ejercicio}{461}{*}
+Demuestre que el lenguaje $L_1 = \{\langle M, x\rangle \mid M \text{ es un DFA y } M \text{ se detiene en } x\}$ es recursivo. Justifique por qué puede ser decidido por una máquina de Turing.
+\end{ejercicio}
+\proc \textbf{Observación clave.} Un AFD lee un símbolo por paso y no tiene transiciones $\lambda$: sobre $x$ da exactamente $|x|$
+pasos y se detiene. (Si la función de transición no está definida para algún par, se detiene antes, al quedarse sin transición.) Así,
+\emph{todo} AFD se detiene con \emph{toda} entrada, y $L_1$ es el conjunto de las codificaciones bien formadas $\langle M, x\rangle$ con $M$ un AFD.
+
+\textbf{Decisor $D$} con entrada $s$:
+\begin{enumerate}
+\item Verificar que $s$ tiene la forma $\langle M, x\rangle$: que $M$ codifica una quíntupla $(Q, \Sigma, \delta, q_0, F)$ con
+$q_0 \in Q$, $F \subseteq Q$, y a lo más una transición por par $(q, a)$, y que $x \in \Sigma^*$. Si no, rechazar.
+\item Simular $M$ sobre $x$ con un contador: en cada paso buscar en la codificación la transición del estado actual con el siguiente
+símbolo. Detenerse a lo más tras $|x|$ pasos.
+\item Aceptar.
+\end{enumerate}
+\textbf{$D$ siempre se detiene:} el paso 1 recorre una cadena finita; el paso 2 da a lo más $|x|$ pasos y cada uno busca en una
+codificación finita. \textbf{$D$ es correcto:} acepta exactamente las codificaciones de un AFD con una cadena, y ésas son las de $L_1$.
+\resp $L_1$ es recursivo: el decisor anterior lo decide.
+
+\begin{ejercicio}{462}{*}
+Sea $A_{TM} = \{\langle M, w\rangle \mid M \text{ es una MT que acepta } w\}$. (a) Demuestre que $A_{TM}$ es indecidible sin usar
+corolarios ni citar teoremas. (b) Demuestre que $A_{TM}$ es Turing-reconocible sin usar corolarios ni citar teoremas.
+\end{ejercicio}
+\proc \textbf{(a)} Supongamos, por contradicción, que existe una MT $H$ que decide $A_{TM}$: para toda MT $M$ y toda $w$, $H$ se
+detiene y acepta $\langle M, w\rangle$ si $M$ acepta $w$, y la rechaza si no. Se construye $D$ que, con entrada $\langle M\rangle$
+(la codificación de una MT):
+\begin{enumerate}
+\item ejecuta $H$ con la entrada $\langle M, \langle M\rangle\rangle$ (siempre termina, porque $H$ es un decisor);
+\item si $H$ acepta, $D$ rechaza; si $H$ rechaza, $D$ acepta.
+\end{enumerate}
+$D$ es una MT, así que tiene una codificación $\langle D\rangle$. ¿Qué hace $D$ con $\langle D\rangle$?
+\begin{itemize}
+\item Si $D$ acepta $\langle D\rangle$, entonces $H$ rechazó $\langle D, \langle D\rangle\rangle$, o sea, $D$ \emph{no} acepta $\langle D\rangle$.
+\item Si $D$ no acepta $\langle D\rangle$ (rechaza; $D$ siempre se detiene), entonces $H$ aceptó $\langle D, \langle D\rangle\rangle$, o sea, $D$ \emph{sí} acepta $\langle D\rangle$.
+\end{itemize}
+Ambos casos son contradictorios, así que $H$ no existe y $A_{TM}$ es indecidible. Es una diagonalización: en la tabla con filas
+$M_1, M_2, \ldots$ y columnas $\langle M_1\rangle, \langle M_2\rangle, \ldots$, $D$ invierte la diagonal y no puede ser ninguna fila.
+
+\textbf{(b)} Sea $U$ la MT que, con entrada $\langle M, w\rangle$, simula a $M$ sobre $w$ paso a paso (guarda en su cinta la
+descripción de $M$, el estado actual y el contenido de la cinta de $M$, y en cada paso busca la transición aplicable):
+si $M$ entra a un estado de aceptación, $U$ acepta; si $M$ se detiene sin aceptar, $U$ rechaza. Entonces:
+si $\langle M, w\rangle \in A_{TM}$, la computación de $M$ sobre $w$ es finita y termina aceptando, así que $U$ la reproduce en un número
+finito de pasos y acepta; si $\langle M, w\rangle \notin A_{TM}$, $M$ rechaza o no se detiene, y $U$ rechaza o no se detiene, pero nunca
+acepta. Así $L(U) = A_{TM}$ y $A_{TM}$ es Turing-reconocible (aunque $U$ no es un decisor).
+\resp (a) $A_{TM}$ es indecidible. (b) $A_{TM}$ es Turing-reconocible: lo reconoce la máquina universal $U$.
+
+\begin{ejercicio}{463}{*}
+Sea $L_2$ el lenguaje que contiene únicamente la cadena $s$, donde $s = 0$ si Dios no existe y $s = 1$ si Dios existe.
+(a) ¿Es $L_2$ decidible? Justifique su respuesta (independientemente de sus creencias religiosas). (b) Explique por qué $L_2$ es recursivo,
+independientemente de la naturaleza de $s$.
+\end{ejercicio}
+\proc \textbf{(a)} Sí. $L_2$ es $\{0\}$ o $\{1\}$, aunque no sepamos cuál. Ambos son decidibles: $M_0$ acepta sólo la cadena
+$0$ (lee un 0, verifica que sigue el blanco y acepta; en cualquier otro caso rechaza), y $M_1$ hace lo mismo con $1$. Ambas se
+detienen siempre. Uno de los dos lenguajes es $L_2$, así que existe un decisor de $L_2$.
+
+\textbf{(b)} La decidibilidad pide que \emph{exista} una MT que decida el lenguaje, no que sepamos cuál es. Todo lenguaje finito es
+decidible (y regular), y $L_2$ tiene una sola palabra, sea $0$ o $1$. Ser recursivo es una propiedad del conjunto, no de nuestro
+conocimiento sobre él.
+\resp (a) Sí, es decidible. (b) Es finito; uno de los dos decisores $M_0$ o $M_1$ lo decide.
+
+\end{document}
