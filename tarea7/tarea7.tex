@@ -1,0 +1,536 @@
+\documentclass[11pt]{article}
+\newcommand{\NombreTarea}{Tarea 7}
+\input{preambulo}
+\begin{document}
+\thispagestyle{fancy}
+\begin{center}
+\includegraphics[height=1.6cm]{img/logo-ipn.png}\hfill
+\begin{minipage}[b]{0.62\linewidth}\centering
+{\large\bfseries Instituto Politécnico Nacional}\\
+{\bfseries Escuela Superior de Cómputo}\\[2pt]
+Ingeniería en Sistemas Computacionales · Teoría de la Computación\\
+Docente: Gabriel Hurtado Avilés
+\end{minipage}\hfill
+\includegraphics[height=1.6cm]{img/logo-escom.png}\\[6pt]
+{\color{guinda}\rule{\linewidth}{1.2pt}}\\[4pt]
+{\LARGE\bfseries\color{guinda} Tarea 7. Máquinas de Turing de una cinta y multicinta}\\[4pt]
+{\large Rico Espluga Juan Diego \quad·\quad Boleta 2025630474 \quad·\quad Grupo 4CV4}\\[2pt]
+{\color{guinda}\rule{\linewidth}{1.2pt}}
+\end{center}
+
+\tableofcontents
+
+\textbf{Instrucciones.} Se resuelven los ejercicios 393--408 de la Lista 7. Se sigue la notación de Hopcroft, Motwani
+y Ullman (2007, cap. 8): $M = (Q, \Sigma, \Gamma, \delta, q_0, B, F)$, el blanco ($B$, que JFLAP dibuja $\square$)
+pertenece a $\Gamma$ pero no a $\Sigma$, y la cabeza empieza sobre el primer símbolo de la entrada. $\delta(q, X) = (p, Y, D)$
+significa: en el estado $q$ leyendo $X$, escribir $Y$, mover la cabeza en la dirección $D$ (L izquierda, R derecha, S sin
+moverse) y pasar a $p$. La máquina \emph{acepta} si se detiene en un estado final y \emph{rechaza} si se detiene en uno que no
+lo es. Las descripciones instantáneas se escriben $X_1\cdots X_{i-1}\,q\,X_i\cdots X_n$. Cada máquina tiene su \texttt{.jff}
+y su captura de JFLAP, y se verificó por simulación con todas las entradas cortas.
+
+\seccion{Máquinas de Turing de una cinta (393--406)}
+
+\begin{ejercicio}{393}{*}
+Diseñe una máquina de Turing que detecte los números binarios con la misma cantidad de 0's que de 1's.
+\end{ejercicio}
+\proc \textbf{Idea.} En cada pasada se tacha (con $X$) el primer símbolo sin tachar y, más a la derecha, un
+símbolo del otro tipo; después se regresa al inicio. Si al buscar la pareja se llega al blanco, sobran símbolos de un tipo
+y la máquina se detiene en $q_1$ o $q_2$ (no finales): rechaza. Si en $q_0$ ya no queda nada sin tachar, acepta.
+$q_1$ busca un 1 (se tachó un 0), $q_2$ busca un 0 y $q_3$ regresa al inicio.
+$M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q1, q2, qf, q3\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, X, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lcccc}\toprule $\delta$ & $0$ & $1$ & $X$ & $\square$\\\midrule
+$\to$$q0$ & $(q1, X, R)$ & $(q2, X, R)$ & $(q0, X, R)$ & $(qf, \square, S)$\\
+$q1$ & $(q1, 0, R)$ & $(q3, X, L)$ & $(q1, X, R)$ & --\\
+$q2$ & $(q3, X, L)$ & $(q2, 1, R)$ & $(q2, X, R)$ & --\\
+$*$$qf$ & -- & -- & -- & --\\
+$q3$ & $(q3, 0, L)$ & $(q3, 1, L)$ & $(q3, X, L)$ & $(q0, \square, R)$\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-393}{MT de 393.\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas $\lambda$, \texttt{01}, \texttt{1100}, \texttt{0110}; rechazadas \texttt{0}, \texttt{011}, \texttt{11010}.}}
+Resultados (la máquina se simuló además con las 2047 palabras de longitud $\le 10$, siempre con la respuesta correcta):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado &  & Pasos\\\midrule
+$\lambda$ & acepta &  & 1\\
+\texttt{01} & acepta &  & 7\\
+\texttt{1100} & acepta &  & 19\\
+\texttt{0110} & acepta &  & 17\\
+\texttt{0} & rechaza &  & 1\\
+\texttt{011} & rechaza &  & 7\\
+\texttt{11010} & rechaza &  & 21\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $01$ (aceptada):
+\begin{gather*}\small \mathtt{\,q0\,01} \vdash \mathtt{X\,q1\,1} \vdash \mathtt{\,q3\,XX} \vdash \mathtt{\,q3\,\square{}XX} \vdash \\ \vdash \mathtt{\,q0\,XX} \vdash \mathtt{X\,q0\,X} \vdash \mathtt{XX\,q0\,\square{}} \vdash \mathtt{XX\,qf\,\square{}}\end{gather*}
+Descripciones instantáneas de $011$ (rechazada: en $q_2$ no hay transición con el blanco):
+\begin{gather*}\small \mathtt{\,q0\,011} \vdash \mathtt{X\,q1\,11} \vdash \mathtt{\,q3\,XX1} \vdash \mathtt{\,q3\,\square{}XX1} \vdash \\ \vdash \mathtt{\,q0\,XX1} \vdash \mathtt{X\,q0\,X1} \vdash \mathtt{XX\,q0\,1} \vdash \mathtt{XXX\,q2\,\square{}}\end{gather*}
+\resp La máquina anterior. Se detiene con toda entrada: cada pasada tacha dos símbolos o termina, así que hay a lo
+más $|w|/2 + 1$ pasadas de $O(|w|)$ pasos; el lenguaje es recursivo.
+
+\begin{ejercicio}{394}{*}
+Diseñe una máquina de Turing que detecte los números binarios con $n$ 0's y $n + 1$ 1's, para algún número natural $n$.
+\end{ejercicio}
+\proc \textbf{Idea.} Se reduce a 393: el estado $q_a$ busca el primer 1 y lo tacha (si no hay ningún 1, se detiene en el
+blanco y rechaza); después regresa al inicio y la máquina de 393 comprueba que lo que queda tiene tantos 0 como 1.
+$M = (Q, \Sigma, \Gamma, \delta, qa, \square, F)$ con $Q = \{qa, q3, q0, q1, q2, qf\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, X, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lcccc}\toprule $\delta$ & $0$ & $1$ & $X$ & $\square$\\\midrule
+$\to$$qa$ & $(qa, 0, R)$ & $(q3, X, L)$ & -- & --\\
+$q3$ & $(q3, 0, L)$ & $(q3, 1, L)$ & $(q3, X, L)$ & $(q0, \square, R)$\\
+$q0$ & $(q1, X, R)$ & $(q2, X, R)$ & $(q0, X, R)$ & $(qf, \square, S)$\\
+$q1$ & $(q1, 0, R)$ & $(q3, X, L)$ & $(q1, X, R)$ & --\\
+$q2$ & $(q3, X, L)$ & $(q2, 1, R)$ & $(q2, X, R)$ & --\\
+$*$$qf$ & -- & -- & -- & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-394}{MT de 394.\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas \texttt{1}, \texttt{011}; rechazadas \texttt{1101}, $\lambda$, \texttt{01}, \texttt{0011}.}}
+Resultados (verificada con las 2047 palabras de longitud $\le 10$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado &  & Pasos\\\midrule
+\texttt{1} & acepta &  & 4\\
+\texttt{011} & acepta &  & 14\\
+\texttt{1101} & rechaza &  & 12\\
+$\lambda$ & rechaza &  & 0\\
+\texttt{01} & rechaza &  & 6\\
+\texttt{0011} & rechaza &  & 18\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $011$ (aceptada):
+\begin{gather*}\small \mathtt{\,qa\,011} \vdash \mathtt{0\,qa\,11} \vdash \mathtt{\,q3\,0X1} \vdash \mathtt{\,q3\,\square{}0X1} \vdash \\ \vdash \mathtt{\,q0\,0X1} \vdash \mathtt{X\,q1\,X1} \vdash \mathtt{XX\,q1\,1} \vdash \mathtt{X\,q3\,XX} \vdash \\ \vdash \mathtt{\,q3\,XXX} \vdash \mathtt{\,q3\,\square{}XXX} \vdash \mathtt{\,q0\,XXX} \vdash \mathtt{X\,q0\,XX} \vdash \\ \vdash \mathtt{XX\,q0\,X} \vdash \mathtt{XXX\,q0\,\square{}} \vdash \mathtt{XXX\,qf\,\square{}}\end{gather*}
+\resp La máquina anterior (siempre se detiene).
+
+\begin{ejercicio}{395}{*}
+Diseñe una máquina de Turing que detecte las palabras de la forma $a^nb^nc^n$ para algún número natural $n$.
+\end{ejercicio}
+\proc \textbf{Idea.} En cada pasada se tacha la primera $a$ ($X$), la primera $b$ ($Y$) y la primera $c$ ($Z$), y se
+regresa a la última $X$. Cuando en $q_0$ aparece una $Y$, ya no quedan $a$: $q_4$ comprueba que a la derecha sólo hay $Y$ y
+$Z$ (no sobran $b$ ni $c$). El orden $a\ldots b\ldots c$ se garantiza porque $q_1$ sólo cruza $a$ y $Y$, y $q_2$ sólo $b$ y $Z$.
+$\lambda$ se acepta ($n = 0$).
+$M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q1, q4, qf, q2, q3\}$, $\Sigma = \{a, b, c\}$, $\Gamma = \{a, b, c, X, Y, Z, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccccccc}\toprule $\delta$ & $a$ & $b$ & $c$ & $X$ & $Y$ & $Z$ & $\square$\\\midrule
+$\to$$q0$ & $(q1, X, R)$ & -- & -- & -- & $(q4, Y, R)$ & -- & $(qf, \square, S)$\\
+$q1$ & $(q1, a, R)$ & $(q2, Y, R)$ & -- & -- & $(q1, Y, R)$ & -- & --\\
+$q4$ & -- & -- & -- & -- & $(q4, Y, R)$ & $(q4, Z, R)$ & $(qf, \square, S)$\\
+$*$$qf$ & -- & -- & -- & -- & -- & -- & --\\
+$q2$ & -- & $(q2, b, R)$ & $(q3, Z, L)$ & -- & -- & $(q2, Z, R)$ & --\\
+$q3$ & $(q3, a, L)$ & $(q3, b, L)$ & -- & $(q0, X, R)$ & $(q3, Y, L)$ & $(q3, Z, L)$ & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-395}{MT de 395.\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas $\lambda$, \texttt{abc}, \texttt{aabbcc}; rechazadas \texttt{aabbc}, \texttt{abcabc}, \texttt{acb}.}}
+Resultados (verificada con las 3280 palabras de longitud $\le 7$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado &  & Pasos\\\midrule
+$\lambda$ & acepta &  & 1\\
+\texttt{abc} & acepta &  & 8\\
+\texttt{aabbcc} & acepta &  & 23\\
+\texttt{aabbc} & rechaza &  & 13\\
+\texttt{abcabc} & rechaza &  & 7\\
+\texttt{acb} & rechaza &  & 1\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $abc$ (aceptada):
+\begin{gather*}\small \mathtt{\,q0\,abc} \vdash \mathtt{X\,q1\,bc} \vdash \mathtt{XY\,q2\,c} \vdash \mathtt{X\,q3\,YZ} \vdash \\ \vdash \mathtt{\,q3\,XYZ} \vdash \mathtt{X\,q0\,YZ} \vdash \mathtt{XY\,q4\,Z} \vdash \mathtt{XYZ\,q4\,\square{}} \vdash \\ \vdash \mathtt{XYZ\,qf\,\square{}}\end{gather*}
+Descripciones instantáneas de $aabbc$ (rechazada):
+\begin{gather*}\small \mathtt{\,q0\,aabbc} \vdash \mathtt{X\,q1\,abbc} \vdash \mathtt{Xa\,q1\,bbc} \vdash \mathtt{XaY\,q2\,bc} \vdash \\ \vdash \mathtt{XaYb\,q2\,c} \vdash \mathtt{XaY\,q3\,bZ} \vdash \mathtt{Xa\,q3\,YbZ} \vdash \mathtt{X\,q3\,aYbZ} \vdash \\ \vdash \mathtt{\,q3\,XaYbZ} \vdash \mathtt{X\,q0\,aYbZ} \vdash \mathtt{XX\,q1\,YbZ} \vdash \mathtt{XXY\,q1\,bZ} \vdash \\ \vdash \mathtt{XXYY\,q2\,Z} \vdash \mathtt{XXYYZ\,q2\,\square{}}\end{gather*}
+\resp La máquina anterior. $\{a^nb^nc^n\}$ no es independiente del contexto, pero sí recursivo.
+
+\begin{ejercicio}{396}{*}
+Diseñe una máquina de Turing que tome como entrada la representación binaria de un número natural $n$ y deje en la cinta $n + 100$ (el 100 binario es el 4 decimal).
+\end{ejercicio}
+\proc \textbf{Idea.} Sumar $100_2$ es sumar 1 a partir del tercer bit menos significativo. $q_0$ va al final de la
+entrada; $q_1$ y $q_2$ saltan los dos últimos bits (si el número tiene menos de tres bits, escriben 0 en los blancos);
+$q_3$ suma 1 con acarreo: cada 1 se vuelve 0 y sigue a la izquierda, el primer 0 (o blanco) se vuelve 1. $q_4$ regresa al
+inicio para dejar la cabeza sobre el resultado.
+$M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q1, q2, q3, q4, qf\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccc}\toprule $\delta$ & $0$ & $1$ & $\square$\\\midrule
+$\to$$q0$ & $(q0, 0, R)$ & $(q0, 1, R)$ & $(q1, \square, L)$\\
+$q1$ & $(q2, 0, L)$ & $(q2, 1, L)$ & $(q2, 0, L)$\\
+$q2$ & $(q3, 0, L)$ & $(q3, 1, L)$ & $(q3, 0, L)$\\
+$q3$ & $(q4, 1, L)$ & $(q3, 0, L)$ & $(q4, 1, L)$\\
+$q4$ & $(q4, 0, L)$ & $(q4, 1, L)$ & $(qf, \square, R)$\\
+$*$$qf$ & -- & -- & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-396}{MT de 396 ($n + 100$).\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas \texttt{0}, \texttt{1}, \texttt{11}, \texttt{101}, \texttt{1100}, \texttt{11111}; rechazadas ninguna.}}
+Cinta antes y después (verificada con las 1023 entradas de longitud $\le 9$: el valor final siempre es $n + 4$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+\texttt{0} & acepta & \texttt{100} & 6\\
+\texttt{1} & acepta & \texttt{101} & 6\\
+\texttt{11} & acepta & \texttt{111} & 7\\
+\texttt{101} & acepta & \texttt{1001} & 9\\
+\texttt{1100} & acepta & \texttt{10000} & 11\\
+\texttt{11111} & acepta & \texttt{100011} & 13\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $101$ ($5 + 4 = 9 = 1001_2$):
+\begin{gather*}\small \mathtt{\,q0\,101} \vdash \mathtt{1\,q0\,01} \vdash \mathtt{10\,q0\,1} \vdash \mathtt{101\,q0\,\square{}} \vdash \\ \vdash \mathtt{10\,q1\,1} \vdash \mathtt{1\,q2\,01} \vdash \mathtt{\,q3\,101} \vdash \mathtt{\,q3\,\square{}001} \vdash \\ \vdash \mathtt{\,q4\,\square{}1001} \vdash \mathtt{\,qf\,1001}\end{gather*}
+\resp La máquina anterior.
+
+\begin{ejercicio}{397}{*}
+Diseñe una máquina de Turing que a un número binario le sume 11 (equivalente a 3 en decimal).
+\end{ejercicio}
+\proc \textbf{Idea.} $n + 3 = (n + 1) + 2$. Primero se suma 1 en el bit menos significativo ($q_1$, con acarreo); luego
+se regresa al final ($q_2$), se salta el último bit ($q_3$) y se suma 1 en el segundo bit ($q_4$), que equivale a sumar 2.
+$q_5$ regresa al inicio.
+$M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q1, q2, q3, q4, q5, qf\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccc}\toprule $\delta$ & $0$ & $1$ & $\square$\\\midrule
+$\to$$q0$ & $(q0, 0, R)$ & $(q0, 1, R)$ & $(q1, \square, L)$\\
+$q1$ & $(q2, 1, R)$ & $(q1, 0, L)$ & $(q2, 1, R)$\\
+$q2$ & $(q2, 0, R)$ & $(q2, 1, R)$ & $(q3, \square, L)$\\
+$q3$ & $(q4, 0, L)$ & $(q4, 1, L)$ & --\\
+$q4$ & $(q5, 1, L)$ & $(q4, 0, L)$ & $(q5, 1, L)$\\
+$q5$ & $(q5, 0, L)$ & $(q5, 1, L)$ & $(qf, \square, R)$\\
+$*$$qf$ & -- & -- & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-397}{MT de 397 ($n + 11$).\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas \texttt{0}, \texttt{1}, \texttt{10}, \texttt{101}, \texttt{111}, \texttt{1101}; rechazadas ninguna.}}
+Cinta antes y después (verificada con las 1023 entradas de longitud $\le 9$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+\texttt{0} & acepta & \texttt{11} & 7\\
+\texttt{1} & acepta & \texttt{100} & 10\\
+\texttt{10} & acepta & \texttt{101} & 9\\
+\texttt{101} & acepta & \texttt{1000} & 13\\
+\texttt{111} & acepta & \texttt{1010} & 17\\
+\texttt{1101} & acepta & \texttt{10000} & 15\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $101$ ($5 + 3 = 8 = 1000_2$):
+\begin{gather*}\small \mathtt{\,q0\,101} \vdash \mathtt{1\,q0\,01} \vdash \mathtt{10\,q0\,1} \vdash \mathtt{101\,q0\,\square{}} \vdash \\ \vdash \mathtt{10\,q1\,1} \vdash \mathtt{1\,q1\,00} \vdash \mathtt{11\,q2\,0} \vdash \mathtt{110\,q2\,\square{}} \vdash \\ \vdash \mathtt{11\,q3\,0} \vdash \mathtt{1\,q4\,10} \vdash \mathtt{\,q4\,100} \vdash \mathtt{\,q4\,\square{}000} \vdash \\ \vdash \mathtt{\,q5\,\square{}1000} \vdash \mathtt{\,qf\,1000}\end{gather*}
+\resp La máquina anterior.
+
+\begin{ejercicio}{398}{*}
+Diseñe una máquina de Turing que reciba una cadena binaria $w$ y, al terminar el procedimiento, devuelva $ww'$, donde $w'$ es la palabra $w$ escrita al revés.
+\end{ejercicio}
+\proc \textbf{Idea.} Se copian los símbolos de $w$ de derecha a izquierda al final de la cinta: en cada vuelta, $q_1$
+busca hacia la izquierda el último símbolo sin marcar de $w$, lo marca ($0 \to A$, $1 \to C$) y $q_2$ o $q_3$ lo escriben al final
+con una marca distinta ($x$ por 0, $y$ por 1). Como se toman de derecha a izquierda, lo copiado es $w'$. Cuando $q_1$ llega al
+blanco izquierdo ya no quedan símbolos sin marcar y $q_5$ cambia las marcas por los dígitos originales.
+$M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q1, q2, q3, q5, q6, qf\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, A, C, x, y, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccccccc}\toprule $\delta$ & $0$ & $1$ & $A$ & $C$ & $x$ & $y$ & $\square$\\\midrule
+$\to$$q0$ & $(q0, 0, R)$ & $(q0, 1, R)$ & -- & -- & -- & -- & $(q1, \square, L)$\\
+$q1$ & $(q2, A, R)$ & $(q3, C, R)$ & $(q1, A, L)$ & $(q1, C, L)$ & $(q1, x, L)$ & $(q1, y, L)$ & $(q5, \square, R)$\\
+$q2$ & -- & -- & $(q2, A, R)$ & $(q2, C, R)$ & $(q2, x, R)$ & $(q2, y, R)$ & $(q1, x, L)$\\
+$q3$ & -- & -- & $(q3, A, R)$ & $(q3, C, R)$ & $(q3, x, R)$ & $(q3, y, R)$ & $(q1, y, L)$\\
+$q5$ & -- & -- & $(q5, 0, R)$ & $(q5, 1, R)$ & $(q5, 0, R)$ & $(q5, 1, R)$ & $(q6, \square, L)$\\
+$q6$ & $(q6, 0, L)$ & $(q6, 1, L)$ & -- & -- & -- & -- & $(qf, \square, R)$\\
+$*$$qf$ & -- & -- & -- & -- & -- & -- & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-398}{MT de 398 ($ww'$).\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas $\lambda$, \texttt{0}, \texttt{01}, \texttt{011}, \texttt{1101}, \texttt{10010}; rechazadas ninguna.}}
+Cinta antes y después (verificada con las 511 entradas de longitud $\le 8$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+$\lambda$ & acepta & $\lambda$ & 4\\
+\texttt{0} & acepta & \texttt{00} & 12\\
+\texttt{01} & acepta & \texttt{0110} & 24\\
+\texttt{011} & acepta & \texttt{011110} & 40\\
+\texttt{1101} & acepta & \texttt{11011011} & 60\\
+\texttt{10010} & acepta & \texttt{1001001001} & 84\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $01$:
+\begin{gather*}\small \mathtt{\,q0\,01} \vdash \mathtt{0\,q0\,1} \vdash \mathtt{01\,q0\,\square{}} \vdash \mathtt{0\,q1\,1} \vdash \\ \vdash \mathtt{0C\,q3\,\square{}} \vdash \mathtt{0\,q1\,Cy} \vdash \mathtt{\,q1\,0Cy} \vdash \mathtt{A\,q2\,Cy} \vdash \\ \vdash \mathtt{AC\,q2\,y} \vdash \mathtt{ACy\,q2\,\square{}} \vdash \mathtt{AC\,q1\,yx} \vdash \mathtt{A\,q1\,Cyx} \vdash \\ \vdash \mathtt{\,q1\,ACyx} \vdash \mathtt{\,q1\,\square{}ACyx} \vdash \mathtt{\,q5\,ACyx} \vdash \mathtt{0\,q5\,Cyx} \vdash \\ \vdash \mathtt{01\,q5\,yx} \vdash \mathtt{011\,q5\,x} \vdash \mathtt{0110\,q5\,\square{}} \vdash \mathtt{011\,q6\,0} \vdash \\ \vdash \mathtt{01\,q6\,10} \vdash \mathtt{0\,q6\,110} \vdash \mathtt{\,q6\,0110} \vdash \mathtt{\,q6\,\square{}0110} \vdash \\ \vdash \mathtt{\,qf\,0110}\end{gather*}
+\resp La máquina anterior.
+
+\begin{ejercicio}{399}{*}
+Diseñe una máquina de Turing que convierta un número en notación unaria a notación binaria.
+\end{ejercicio}
+\proc \textbf{Idea.} A la izquierda de la entrada se coloca un contador binario en 0 separado por $\#$ ($s_1$, $s_2$). En
+cada vuelta, $s_3$ busca el primer 1 de la entrada y lo tacha ($X$), $s_4$ regresa al $\#$ y $s_5$ suma 1 al contador (acarreo
+hacia la izquierda); $s_6$ vuelve al $\#$. Cuando ya no quedan unos, $s_7$ borra las $X$ y el $\#$, y $s_8$ regresa al inicio del
+contador, que contiene $n$ en binario. Con la entrada vacía escribe 0.
+$M = (Q, \Sigma, \Gamma, \delta, s0, \square, F)$ con $Q = \{s0, qf, s1, s2, s3, s4, s7, s5, s6, s8\}$, $\Sigma = \{1\}$, $\Gamma = \{1, 0, \#, X, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccccc}\toprule $\delta$ & $1$ & $0$ & $\#$ & $X$ & $\square$\\\midrule
+$\to$$s0$ & $(s1, 1, L)$ & -- & -- & -- & $(qf, 0, S)$\\
+$*$$qf$ & -- & -- & -- & -- & --\\
+$s1$ & -- & -- & -- & -- & $(s2, \#, L)$\\
+$s2$ & -- & -- & -- & -- & $(s3, 0, R)$\\
+$s3$ & $(s4, X, L)$ & $(s3, 0, R)$ & $(s3, \#, R)$ & $(s3, X, R)$ & $(s7, \square, L)$\\
+$s4$ & -- & -- & $(s5, \#, L)$ & $(s4, X, L)$ & --\\
+$s7$ & -- & -- & $(s8, \square, L)$ & $(s7, \square, L)$ & --\\
+$s5$ & $(s5, 0, L)$ & $(s6, 1, R)$ & -- & -- & $(s6, 1, R)$\\
+$s6$ & $(s6, 1, R)$ & $(s6, 0, R)$ & $(s3, \#, R)$ & -- & --\\
+$s8$ & $(s8, 1, L)$ & $(s8, 0, L)$ & -- & -- & $(qf, \square, R)$\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-399}{MT de 399 (unario a binario).\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas $\lambda$, \texttt{1}, \texttt{11}, \texttt{111}, \texttt{11111}, \texttt{11111111}; rechazadas ninguna.}}
+Cinta antes y después (verificada con $1^n$, $0 \le n \le 14$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+$\lambda$ & acepta & \texttt{0} & 1\\
+\texttt{1} & acepta & \texttt{1} & 14\\
+\texttt{11} & acepta & \texttt{10} & 25\\
+\texttt{111} & acepta & \texttt{11} & 35\\
+\texttt{11111} & acepta & \texttt{101} & 66\\
+\texttt{11111111} & acepta & \texttt{1000} & 129\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $11$:
+\begin{gather*}\small \mathtt{\,s0\,11} \vdash \mathtt{\,s1\,\square{}11} \vdash \mathtt{\,s2\,\square{}\#11} \vdash \mathtt{0\,s3\,\#11} \vdash \\ \vdash \mathtt{0\#\,s3\,11} \vdash \mathtt{0\,s4\,\#X1} \vdash \mathtt{\,s5\,0\#X1} \vdash \mathtt{1\,s6\,\#X1} \vdash \\ \vdash \mathtt{1\#\,s3\,X1} \vdash \mathtt{1\#X\,s3\,1} \vdash \mathtt{1\#\,s4\,XX} \vdash \mathtt{1\,s4\,\#XX} \vdash \\ \vdash \mathtt{\,s5\,1\#XX} \vdash \mathtt{\,s5\,\square{}0\#XX} \vdash \mathtt{1\,s6\,0\#XX} \vdash \mathtt{10\,s6\,\#XX} \vdash \\ \vdash \mathtt{10\#\,s3\,XX} \vdash \mathtt{10\#X\,s3\,X} \vdash \mathtt{10\#XX\,s3\,\square{}} \vdash \mathtt{10\#X\,s7\,X} \vdash \\ \vdash \mathtt{10\#\,s7\,X} \vdash \mathtt{10\,s7\,\#} \vdash \mathtt{1\,s8\,0} \vdash \mathtt{\,s8\,10} \vdash \\ \vdash \mathtt{\,s8\,\square{}10} \vdash \mathtt{\,qf\,10}\end{gather*}
+\resp La máquina anterior.
+
+\begin{ejercicio}{400}{*}
+Construya una máquina de Turing que, dada una cadena $w \in \{a, b\}^*$, calcule $w^R$, es decir, invierta la cadena.
+a) Describa la idea del funcionamiento de la máquina que propone. b) Escriba todos los elementos de la tupla y la función de transición.
+c) Muestre con un ejemplo pequeño el funcionamiento de su máquina.
+\end{ejercicio}
+\proc \textbf{a) Idea.} Igual que en 398: se copia $w$ al revés a la derecha de la entrada, marcando cada símbolo de $w$
+($a \to A$, $b \to C$) y escribiendo la copia con marcas $x$ ($a$) y $y$ ($b$). Al terminar, $q_5$ borra los símbolos originales
+(los vuelve blancos) y cambia $x, y$ por $a, b$. Lo que queda en la cinta es exactamente $w^R$, y $q_6$ lleva la cabeza a su
+primer símbolo.
+\textbf{b) Tupla y función de transición.} $M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q1, q2, q3, q5, q6, qf\}$, $\Sigma = \{a, b\}$, $\Gamma = \{a, b, A, C, x, y, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccccccc}\toprule $\delta$ & $a$ & $b$ & $A$ & $C$ & $x$ & $y$ & $\square$\\\midrule
+$\to$$q0$ & $(q0, a, R)$ & $(q0, b, R)$ & -- & -- & -- & -- & $(q1, \square, L)$\\
+$q1$ & $(q2, A, R)$ & $(q3, C, R)$ & $(q1, A, L)$ & $(q1, C, L)$ & $(q1, x, L)$ & $(q1, y, L)$ & $(q5, \square, R)$\\
+$q2$ & -- & -- & $(q2, A, R)$ & $(q2, C, R)$ & $(q2, x, R)$ & $(q2, y, R)$ & $(q1, x, L)$\\
+$q3$ & -- & -- & $(q3, A, R)$ & $(q3, C, R)$ & $(q3, x, R)$ & $(q3, y, R)$ & $(q1, y, L)$\\
+$q5$ & -- & -- & $(q5, \square, R)$ & $(q5, \square, R)$ & $(q5, a, R)$ & $(q5, b, R)$ & $(q6, \square, L)$\\
+$q6$ & $(q6, a, L)$ & $(q6, b, L)$ & -- & -- & -- & -- & $(qf, \square, R)$\\
+$*$$qf$ & -- & -- & -- & -- & -- & -- & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-400}{MT de 400 ($w^R$).\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas $\lambda$, \texttt{a}, \texttt{ab}, \texttt{abb}, \texttt{aabab}, \texttt{babba}; rechazadas ninguna.}}
+Cinta antes y después (verificada con las 511 entradas de longitud $\le 8$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+$\lambda$ & acepta & $\lambda$ & 4\\
+\texttt{a} & acepta & \texttt{a} & 11\\
+\texttt{ab} & acepta & \texttt{ba} & 22\\
+\texttt{abb} & acepta & \texttt{bba} & 37\\
+\texttt{aabab} & acepta & \texttt{babaa} & 79\\
+\texttt{babba} & acepta & \texttt{abbab} & 79\\
+\bottomrule\end{longtable}\end{center}
+\textbf{c) Ejemplo} con $ab$:
+\begin{gather*}\small \mathtt{\,q0\,ab} \vdash \mathtt{a\,q0\,b} \vdash \mathtt{ab\,q0\,\square{}} \vdash \mathtt{a\,q1\,b} \vdash \\ \vdash \mathtt{aC\,q3\,\square{}} \vdash \mathtt{a\,q1\,Cy} \vdash \mathtt{\,q1\,aCy} \vdash \mathtt{A\,q2\,Cy} \vdash \\ \vdash \mathtt{AC\,q2\,y} \vdash \mathtt{ACy\,q2\,\square{}} \vdash \mathtt{AC\,q1\,yx} \vdash \mathtt{A\,q1\,Cyx} \vdash \\ \vdash \mathtt{\,q1\,ACyx} \vdash \mathtt{\,q1\,\square{}ACyx} \vdash \mathtt{\,q5\,ACyx} \vdash \mathtt{\,q5\,Cyx} \vdash \\ \vdash \mathtt{\,q5\,yx} \vdash \mathtt{b\,q5\,x} \vdash \mathtt{ba\,q5\,\square{}} \vdash \mathtt{b\,q6\,a} \vdash \\ \vdash \mathtt{\,q6\,ba} \vdash \mathtt{\,q6\,\square{}ba} \vdash \mathtt{\,qf\,ba}\end{gather*}
+\resp La máquina anterior: con $ab$ termina con $ba$ en la cinta.
+
+\begin{ejercicio}{401}{*}
+Diseñe una máquina de Turing que calcule el residuo de la división de $n$ por 3, para cualquier número natural $n \ge 1$, escrito en el sistema de numeración unario ($n$ se representa como una secuencia de $n$ unos).
+\end{ejercicio}
+\proc \textbf{Idea.} Los estados $r_0$, $r_1$, $r_2$ recuerdan cuántos unos se han leído módulo 3; cada 1 se borra al leerlo.
+Al llegar al blanco se escribe el residuo en binario ($0$, $1$ o $10$) y la cabeza queda sobre su primer dígito.
+$M = (Q, \Sigma, \Gamma, \delta, r0, \square, F)$ con $Q = \{r0, r1, r2, qf, t\}$, $\Sigma = \{1\}$, $\Gamma = \{1, 0, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccc}\toprule $\delta$ & $1$ & $0$ & $\square$\\\midrule
+$\to$$r0$ & $(r1, \square, R)$ & -- & $(qf, 0, S)$\\
+$r1$ & $(r2, \square, R)$ & -- & $(qf, 1, S)$\\
+$r2$ & $(r0, \square, R)$ & -- & $(t, 1, R)$\\
+$*$$qf$ & -- & -- & --\\
+$t$ & -- & -- & $(qf, 0, L)$\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-401}{MT de 401 ($n \bmod 3$).\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas \texttt{1}, \texttt{11}, \texttt{111}, \texttt{1111}, \texttt{11111}, \texttt{1111111}; rechazadas ninguna.}}
+Cinta antes y después (verificada con $1 \le n \le 15$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+\texttt{1} & acepta & \texttt{1} & 2\\
+\texttt{11} & acepta & \texttt{10} & 4\\
+\texttt{111} & acepta & \texttt{0} & 4\\
+\texttt{1111} & acepta & \texttt{1} & 5\\
+\texttt{11111} & acepta & \texttt{10} & 7\\
+\texttt{1111111} & acepta & \texttt{1} & 8\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $11111$ ($5 \bmod 3 = 2 = 10_2$):
+\begin{gather*}\small \mathtt{\,r0\,11111} \vdash \mathtt{\,r1\,1111} \vdash \mathtt{\,r2\,111} \vdash \mathtt{\,r0\,11} \vdash \\ \vdash \mathtt{\,r1\,1} \vdash \mathtt{\,r2\,\square{}} \vdash \mathtt{1\,t\,\square{}} \vdash \mathtt{\,qf\,10}\end{gather*}
+\resp La máquina anterior.
+
+\begin{ejercicio}{402}{*}
+Diseñe una máquina de Turing que genere cadenas con un número par positivo de $a$'s sobre $\Sigma = \{a\}$, es decir, el lenguaje $L = \{a^{2i} \mid i \ge 1\}$.
+\end{ejercicio}
+\proc \textbf{Idea.} La máquina escribe en la cinta las palabras de $L$ en orden, separadas por $\#$:
+$aa\#aaaa\#aaaaaa\#\cdots$. Empieza con la cinta vacía y escribe $aa\#$ ($s_0$--$s_2$). En cada vuelta copia el último bloque al
+final de la cinta: $s_4$ marca la siguiente $a$ del bloque con $b$, $s_5$ escribe una $a$ al final y $s_6$ regresa a la marca.
+Cuando el bloque está copiado, $s_7$--$s_9$ agregan $aa\#$ (así el bloque nuevo tiene dos $a$ más), $s_{11}$ restaura las
+$b$ a $a$ y $s_{12}$, $s_{13}$ y $s_3$ se colocan al inicio del último bloque. Como genera un lenguaje infinito, no tiene estados
+finales y nunca se detiene; es un enumerador.
+$M = (Q, \Sigma, \Gamma, \delta, s0, \square, F)$ con $Q = \{s0, s1, s2, s3, s4, s5, s7, s6, s8, s9, s10, s11, s12, s13\}$, $\Sigma = \{a\}$, $\Gamma = \{a, \#, b, \square\}$ y $F = \varnothing$ (nunca se detiene). El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lcccc}\toprule $\delta$ & $a$ & $\#$ & $b$ & $\square$\\\midrule
+$\to$$s0$ & -- & -- & -- & $(s1, a, R)$\\
+$s1$ & -- & -- & -- & $(s2, a, R)$\\
+$s2$ & -- & -- & -- & $(s3, \#, L)$\\
+$s3$ & $(s3, a, L)$ & $(s4, \#, R)$ & -- & $(s4, \square, R)$\\
+$s4$ & $(s5, b, R)$ & $(s7, \#, R)$ & -- & --\\
+$s5$ & $(s5, a, R)$ & $(s5, \#, R)$ & $(s5, b, R)$ & $(s6, a, L)$\\
+$s7$ & $(s7, a, R)$ & -- & -- & $(s8, a, R)$\\
+$s6$ & $(s6, a, L)$ & $(s6, \#, L)$ & $(s4, b, R)$ & --\\
+$s8$ & -- & -- & -- & $(s9, a, R)$\\
+$s9$ & -- & -- & -- & $(s10, \#, L)$\\
+$s10$ & $(s10, a, L)$ & $(s11, \#, L)$ & -- & --\\
+$s11$ & -- & $(s12, \#, R)$ & $(s11, a, L)$ & $(s12, \square, R)$\\
+$s12$ & $(s12, a, R)$ & $(s12, \#, R)$ & -- & $(s13, \square, L)$\\
+$s13$ & -- & $(s3, \#, L)$ & -- & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-402}{MT generadora de 402.\\ {\footnotesize\upshape Simulación paso a paso en JFLAP después de 483 pasos.}}
+Cinta después de 483 pasos (ya se ven las cinco primeras palabras): \texttt{aa\#aaaa\#aaaaaa\#aaaaaaaa\#aaaaaaaaaa\#}.
+\resp La máquina anterior genera $aa, aaaa, aaaaaa, aaaaaaaa, aaaaaaaaaa, \ldots$
+
+\begin{ejercicio}{403}{*}
+Diseñe una máquina de Turing que genere todas las cadenas de ceros y unos en orden lexicográfico: ordenadas por longitud y, entre las de la misma longitud, lexicográficamente (con $0 < 1$).
+\end{ejercicio}
+\proc \textbf{Idea.} La cinta guarda las cadenas generadas, cada una precedida por $\#$: $\#\,\#0\#1\#00\#01\#\cdots$ (la
+primera es $\lambda$). Para obtener la siguiente se copia la última al final ($i_2$--$i_6$, marcando con $x$ y $y$ como en 398) y se
+le suma 1 en ``orden de longitud'': desde la derecha, cada 1 se vuelve 0 ($i_7$); el primer 0 se vuelve 1 y termina; si todos eran 1,
+se llega al $\#$ y se agrega un 0 al final ($i_9$), de modo que $1\cdots1$ pasa a $0\cdots00$, la primera cadena de la longitud
+siguiente. $i_{10}$ restaura las marcas y $i_{11}$ abre el siguiente bloque. Nunca se detiene.
+$M = (Q, \Sigma, \Gamma, \delta, s, \square, F)$ con $Q = \{s, s2, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, \#, x, y, \square\}$ y $F = \varnothing$ (nunca se detiene). El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lcccccc}\toprule $\delta$ & $0$ & $1$ & $\#$ & $x$ & $y$ & $\square$\\\midrule
+$\to$$s$ & -- & -- & -- & -- & -- & $(s2, \#, R)$\\
+$s2$ & -- & -- & -- & -- & -- & $(i1, \#, L)$\\
+$i1$ & $(i1, 0, L)$ & $(i1, 1, L)$ & $(i2, \#, R)$ & -- & -- & --\\
+$i2$ & $(i3, x, R)$ & $(i4, y, R)$ & $(i5, \#, R)$ & -- & -- & --\\
+$i3$ & $(i3, 0, R)$ & $(i3, 1, R)$ & $(i3, \#, R)$ & -- & -- & $(i6, 0, L)$\\
+$i4$ & $(i4, 0, R)$ & $(i4, 1, R)$ & $(i4, \#, R)$ & -- & -- & $(i6, 1, L)$\\
+$i5$ & $(i5, 0, R)$ & $(i5, 1, R)$ & -- & -- & -- & $(i7, \square, L)$\\
+$i6$ & $(i6, 0, L)$ & $(i6, 1, L)$ & $(i6, \#, L)$ & $(i2, x, R)$ & $(i2, y, R)$ & --\\
+$i7$ & $(i8, 1, L)$ & $(i7, 0, L)$ & $(i9, \#, R)$ & -- & -- & --\\
+$i8$ & $(i8, 0, L)$ & $(i8, 1, L)$ & $(i10, \#, L)$ & -- & -- & --\\
+$i9$ & $(i9, 0, R)$ & -- & -- & -- & -- & $(i8, 0, L)$\\
+$i10$ & -- & -- & $(i11, \#, R)$ & $(i10, 0, L)$ & $(i10, 1, L)$ & --\\
+$i11$ & $(i11, 0, R)$ & $(i11, 1, R)$ & $(i11, \#, R)$ & -- & -- & $(i1, \#, L)$\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-403}{MT generadora de 403.\\ {\footnotesize\upshape Simulación paso a paso en JFLAP después de 192 pasos.}}
+Cinta después de 192 pasos (bloques $\lambda, 0, 1, 00, 01, 10, 11, 000$): \texttt{\#\#0\#1\#00\#01\#10\#11\#000\#}.
+\resp La máquina anterior genera $\lambda, 0, 1, 00, 01, 10, 11, 000, 001, \ldots$
+
+\begin{ejercicio}{404}{*}
+Analice el comportamiento de la máquina de Turing descrita por las quíntuplas $(q_0, 0, q_0, 0, R)$, $(q_0, 1, q_1, 0, R)$,
+$(q_0, B, q_2, B, R)$, $(q_1, 0, q_1, 0, R)$, $(q_1, 1, q_0, 1, R)$, $(q_1, B, q_2, B, R)$. ¿Qué realiza esta máquina cuando recibe una cadena binaria como entrada?
+\end{ejercicio}
+\proc Cada quíntupla es $(q, \text{lee}, p, \text{escribe}, \text{mueve})$. La máquina recorre la entrada una vez de izquierda a
+derecha y siempre se detiene en $q_2$ al llegar al blanco. Los 0 nunca cambian. El estado indica la paridad de los 1 leídos: en
+$q_0$ (cantidad par) un 1 se cambia por 0 y pasa a $q_1$; en $q_1$ (impar) un 1 se deja igual y vuelve a $q_0$. Por lo tanto
+\textbf{borra (cambia a 0) el primero, el tercero, el quinto\ldots\ de los unos} y conserva los de posición par entre los unos.
+$M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q1, q2\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, \square\}$ y $F = \{q2\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccc}\toprule $\delta$ & $0$ & $1$ & $\square$\\\midrule
+$\to$$q0$ & $(q0, 0, R)$ & $(q1, 0, R)$ & $(q2, \square, R)$\\
+$q1$ & $(q1, 0, R)$ & $(q0, 1, R)$ & $(q2, \square, R)$\\
+$*$$q2$ & -- & -- & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-404}{MT de 404.\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas \texttt{1}, \texttt{11}, \texttt{101}, \texttt{1101}, \texttt{0111}, \texttt{111111}; rechazadas ninguna.}}
+Cinta antes y después (se tomó $q_2$ como estado final, porque es donde siempre se detiene; verificada con las 2047 entradas de longitud $\le 10$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+\texttt{1} & acepta & \texttt{0} & 2\\
+\texttt{11} & acepta & \texttt{01} & 3\\
+\texttt{101} & acepta & \texttt{001} & 4\\
+\texttt{1101} & acepta & \texttt{0100} & 5\\
+\texttt{0111} & acepta & \texttt{0010} & 5\\
+\texttt{111111} & acepta & \texttt{010101} & 7\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $1101$:
+\begin{gather*}\small \mathtt{\,q0\,1101} \vdash \mathtt{0\,q1\,101} \vdash \mathtt{01\,q0\,01} \vdash \mathtt{010\,q0\,1} \vdash \\ \vdash \mathtt{0100\,q1\,\square{}} \vdash \mathtt{0100\square{}\,q2\,\square{}}\end{gather*}
+\resp Transforma $w$ en la palabra que resulta de cambiar por 0 los unos que ocupan un lugar impar entre los unos de $w$
+(1.º, 3.º, \ldots); la cantidad de unos que quedan es $\lfloor |w|_1/2 \rfloor$. Si se lee el estado desde el que llega a $q_2$, también
+decide la paridad de $|w|_1$: llega desde $q_0$ si es par y desde $q_1$ si es impar.
+
+\begin{ejercicio}{405}{*}
+Diseñe una máquina de Turing que sume dos enteros representados en notación unaria.
+\end{ejercicio}
+\proc La entrada es $1^m + 1^n$ (los sumandos separados por $+$). \textbf{Idea.} Se cambia el $+$ por 1, con lo que hay
+$m + n + 1$ unos seguidos, y se borra el último 1. Si la entrada no tiene exactamente un $+$, la máquina se detiene en un estado
+no final (rechaza la entrada mal formada).
+$M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q1, q2, q3, qf\}$, $\Sigma = \{1, +\}$, $\Gamma = \{1, +, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lccc}\toprule $\delta$ & $1$ & $+$ & $\square$\\\midrule
+$\to$$q0$ & $(q0, 1, R)$ & $(q1, 1, R)$ & --\\
+$q1$ & $(q1, 1, R)$ & -- & $(q2, \square, L)$\\
+$q2$ & $(q3, \square, L)$ & -- & --\\
+$q3$ & $(q3, 1, L)$ & -- & $(qf, \square, R)$\\
+$*$$qf$ & -- & -- & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-405}{MT de 405 (suma en unario).\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas \texttt{11+111}, \texttt{+11}, \texttt{1+}, \texttt{+}; rechazadas \texttt{111}, \texttt{1+1+1}.}}
+Cinta antes y después (verificada con las 1023 entradas sobre $\{1, +\}$ de longitud $\le 9$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+\texttt{11+111} & acepta & \texttt{11111} & 14\\
+\texttt{+11} & acepta & \texttt{11} & 8\\
+\texttt{1+} & acepta & \texttt{1} & 6\\
+\texttt{+} & acepta & $\lambda$ & 4\\
+\texttt{111} & rechaza & \texttt{111} & 3\\
+\texttt{1+1+1} & rechaza & \texttt{111+1} & 3\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $11+1$:
+\begin{gather*}\small \mathtt{\,q0\,11+1} \vdash \mathtt{1\,q0\,1+1} \vdash \mathtt{11\,q0\,+1} \vdash \mathtt{111\,q1\,1} \vdash \\ \vdash \mathtt{1111\,q1\,\square{}} \vdash \mathtt{111\,q2\,1} \vdash \mathtt{11\,q3\,1} \vdash \mathtt{1\,q3\,11} \vdash \\ \vdash \mathtt{\,q3\,111} \vdash \mathtt{\,q3\,\square{}111} \vdash \mathtt{\,qf\,111}\end{gather*}
+\resp La máquina anterior: con $1^m + 1^n$ termina con $1^{m+n}$.
+
+\begin{ejercicio}{406}{*}
+Diseñe una máquina de Turing que permita comprobar si una cadena está conformada por paréntesis balanceados. Por ejemplo,
+$()((()))$ es válida, pero $(()$ o $())()$ no lo son. a) Escriba una breve explicación de cómo funciona la máquina. b) Escriba la tupla correspondiente.
+\end{ejercicio}
+\proc \textbf{a)} $q_0$ avanza hasta el primer ``)'' sin tachar y lo tacha ($X$); $q_1$ retrocede hasta el ``('' sin tachar
+más cercano y lo tacha: ésa es su pareja. Si $q_1$ llega al blanco, el ``)'' no tiene pareja y la máquina se detiene sin aceptar. Cuando
+$q_0$ llega al final, $q_2$ revisa hacia la izquierda que no quede ningún ``('' sin tachar; si llega al blanco, acepta.
+\textbf{b)} $M = (Q, \Sigma, \Gamma, \delta, q0, \square, F)$ con $Q = \{q0, q1, q2, qf\}$, $\Sigma = \{(, )\}$, $\Gamma = \{(, ), X, \square\}$ y $F = \{qf\}$. El blanco $\square$ (B en la notación del libro) está en $\Gamma$ pero no en $\Sigma$.
+\begin{center}\small\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lcccc}\toprule $\delta$ & $($ & $)$ & $X$ & $\square$\\\midrule
+$\to$$q0$ & $(q0, (, R)$ & $(q1, X, L)$ & $(q0, X, R)$ & $(q2, \square, L)$\\
+$q1$ & $(q0, X, R)$ & -- & $(q1, X, L)$ & --\\
+$q2$ & -- & -- & $(q2, X, L)$ & $(qf, \square, R)$\\
+$*$$qf$ & -- & -- & -- & --\\
+\bottomrule\end{tabular}\end{adjustbox}\end{center}{\footnotesize $\to$ estado inicial, $*$ estado final; -- sin transición (la máquina se detiene).}
+\jflap{lista7-406}{MT de 406.\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas $\lambda$, \texttt{()}, \texttt{()((()))}; rechazadas \texttt{(()}, \texttt{())()}, \texttt{)(}.}}
+Resultados (verificada con las 8191 palabras de longitud $\le 12$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado &  & Pasos\\\midrule
+$\lambda$ & acepta &  & 2\\
+\texttt{()} & acepta &  & 8\\
+\texttt{()((()))} & acepta &  & 38\\
+\texttt{(()} & rechaza &  & 8\\
+\texttt{())()} & rechaza &  & 7\\
+\texttt{)(} & rechaza &  & 1\\
+\bottomrule\end{longtable}\end{center}
+Descripciones instantáneas de $(())$:
+\begin{gather*}\small \mathtt{\,q0\,(())} \vdash \mathtt{(\,q0\,())} \vdash \mathtt{((\,q0\,))} \vdash \mathtt{(\,q1\,(X)} \vdash \\ \vdash \mathtt{(X\,q0\,X)} \vdash \mathtt{(XX\,q0\,)} \vdash \mathtt{(X\,q1\,XX} \vdash \mathtt{(\,q1\,XXX} \vdash \\ \vdash \mathtt{\,q1\,(XXX} \vdash \mathtt{X\,q0\,XXX} \vdash \mathtt{XX\,q0\,XX} \vdash \mathtt{XXX\,q0\,X} \vdash \\ \vdash \mathtt{XXXX\,q0\,\square{}} \vdash \mathtt{XXX\,q2\,X} \vdash \mathtt{XX\,q2\,XX} \vdash \mathtt{X\,q2\,XXX} \vdash \\ \vdash \mathtt{\,q2\,XXXX} \vdash \mathtt{\,q2\,\square{}XXXX} \vdash \mathtt{\,qf\,XXXX}\end{gather*}
+Descripciones instantáneas de $())$ (rechazada):
+\begin{gather*}\small \mathtt{\,q0\,())} \vdash \mathtt{(\,q0\,))} \vdash \mathtt{\,q1\,(X)} \vdash \mathtt{X\,q0\,X)} \vdash \\ \vdash \mathtt{XX\,q0\,)} \vdash \mathtt{X\,q1\,XX} \vdash \mathtt{\,q1\,XXX} \vdash \mathtt{\,q1\,\square{}XXX}\end{gather*}
+\resp La máquina y la tupla anteriores.
+\seccion{Máquinas de Turing multicinta (407--408)}
+
+\begin{ejercicio}{407}{*}
+Diseñe una máquina de Turing multicinta que permita multiplicar dos números naturales representados en notación unaria. Ilustre su funcionamiento con un ejemplo de entrada válida y otro de entrada mal formada, que la máquina debe rechazar.
+\end{ejercicio}
+\proc \textbf{Formato.} La cinta 1 contiene $1^m * 1^n$; el resultado $1^{mn}$ queda en la cinta 2. \textbf{Idea.} Por cada 1 del
+primer factor (que se tacha con $X$ en $q_0$), $q_1$ cruza hasta el $*$ y $q_2$ recorre el segundo factor escribiendo un 1 en la cinta 2
+por cada 1 que lee; $q_3$ regresa a la última $X$. Cuando $q_0$ encuentra el $*$, ya se procesó todo el primer factor; $q_5$ comprueba
+que el resto sólo tenga unos y acepta. Una entrada sin $*$ o con más de uno hace que la máquina se detenga en un estado no final.
+$M = (Q, \Sigma, \Gamma, \delta, q_0, \square, F)$ con $Q = \{q_0, q_1, q_2, q_3, q_5, q_f\}$, $\Sigma = \{1, *\}$,
+$\Gamma = \{1, *, X, \square\}$ y $F = \{q_f\}$; $\delta: Q \times \Gamma^2 \to Q \times \Gamma^2 \times \{L, R, S\}^2$.
+\begin{center}\small\begin{longtable}{lllll}\toprule Estado & Lee (cinta 1, 2, …) & Va a & Escribe & Mueve\\\midrule
+$q0$ & $(1, \square)$ & $q1$ & $(X, \square)$ & $(R, S)$\\
+$q0$ & $(*, \square)$ & $q5$ & $(*, \square)$ & $(R, S)$\\
+$q1$ & $(1, \square)$ & $q1$ & $(1, \square)$ & $(R, S)$\\
+$q1$ & $(*, \square)$ & $q2$ & $(*, \square)$ & $(R, S)$\\
+$q2$ & $(1, \square)$ & $q2$ & $(1, 1)$ & $(R, R)$\\
+$q2$ & $(\square, \square)$ & $q3$ & $(\square, \square)$ & $(L, S)$\\
+$q3$ & $(1, \square)$ & $q3$ & $(1, \square)$ & $(L, S)$\\
+$q3$ & $(*, \square)$ & $q3$ & $(*, \square)$ & $(L, S)$\\
+$q3$ & $(X, \square)$ & $q0$ & $(X, \square)$ & $(R, S)$\\
+$q5$ & $(1, \square)$ & $q5$ & $(1, \square)$ & $(R, S)$\\
+$q5$ & $(\square, \square)$ & $qf$ & $(\square, \square)$ & $(S, S)$\\
+\bottomrule\end{longtable}\end{center}
+\jflap{lista7-407}{MT de dos cintas de 407 con $11*111$ hasta detenerse en $q_f$: la cinta 2 queda con $1^6$.\\ {\footnotesize\upshape Simulación paso a paso en JFLAP después de 29 pasos.}}
+\jflap{lista7-407-mal}{La misma máquina con la entrada mal formada $1*1*1$: se detiene en $q_2$, que no es final.\\ {\footnotesize\upshape Simulación paso a paso en JFLAP después de 3 pasos.}}
+Resultados (cinta 2 al terminar; verificada con las 1023 entradas sobre $\{1, *\}$ de longitud $\le 9$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado & Cinta al terminar & Pasos\\\midrule
+\texttt{11*111} & acepta & \texttt{111111} & 29\\
+\texttt{*11} & acepta & $\lambda$ & 4\\
+\texttt{111*1} & acepta & \texttt{111} & 30\\
+\texttt{11} & rechaza & $\lambda$ & 2\\
+\texttt{1*1*1} & rechaza & \texttt{1} & 3\\
+\texttt{**} & rechaza & $\lambda$ & 1\\
+\bottomrule\end{longtable}\end{center}
+Algunas configuraciones con $11*11$ (entre corchetes, el símbolo bajo cada cabeza):
+\begin{center}\small\begin{tabular}{lll}\toprule Estado & Cinta 1 & Cinta 2\\\midrule $q0$ & \texttt{[1]1*11} & \texttt{[□]}\\
+$q1$ & \texttt{X1[*]11} & \texttt{[□]}\\
+$q2$ & \texttt{X1*1[1]} & \texttt{1[□]}\\
+$q3$ & \texttt{X1*1[1]} & \texttt{11[□]}\\
+$q3$ & \texttt{X1[*]11} & \texttt{11[□]}\\
+$q3$ & \texttt{[X]1*11} & \texttt{11[□]}\\
+$q1$ & \texttt{XX[*]11} & \texttt{11[□]}\\
+$q2$ & \texttt{XX*1[1]} & \texttt{111[□]}\\
+$q3$ & \texttt{XX*1[1]} & \texttt{1111[□]}\\
+$q3$ & \texttt{XX[*]11} & \texttt{1111[□]}\\
+$q0$ & \texttt{XX[*]11} & \texttt{1111[□]}\\
+$q5$ & \texttt{XX*1[1]} & \texttt{1111[□]}\\
+$qf$ & \texttt{XX*11[□]} & \texttt{1111[□]}\\
+$qf$ & \texttt{XX*11[□]} & \texttt{1111[□]}\\\bottomrule\end{tabular}\end{center}
+\textbf{Entrada mal formada} $1*1*1$: después de copiar el segundo factor, $q_2$ encuentra un $*$ y no tiene transición; se detiene en $q_2$, que no es final.
+\resp La máquina de dos cintas anterior: con $11*111$ deja $1^6$ en la cinta 2 y rechaza $1*1*1$.
+
+\begin{ejercicio}{408}{*}
+Diseñe una máquina de Turing multicinta que acepte el lenguaje $\{a^iba^i \mid i \ge 0\}$. Describa su funcionamiento y represente el diseño mediante un diagrama de estados. Ilustre su funcionamiento con una cadena aceptada y otra rechazada.
+\end{ejercicio}
+\proc \textbf{Idea.} En $q_0$ cada $a$ de la cinta 1 se copia en la cinta 2 (las dos cabezas avanzan). Al leer la $b$, la
+cabeza de la cinta 2 regresa una posición ($q_1$). En $q_1$, por cada $a$ de la cinta 1 la cabeza de la cinta 2 retrocede sobre una
+$a$ copiada. Se acepta si las dos cintas llegan al blanco al mismo tiempo: hubo tantas $a$ después de la $b$ como antes.
+$M = (\{q_0, q_1, q_f\}, \{a, b\}, \{a, b, \square\}, \delta, q_0, \square, \{q_f\})$. El diagrama de estados es la captura de JFLAP.
+\begin{center}\small\begin{longtable}{lllll}\toprule Estado & Lee (cinta 1, 2, …) & Va a & Escribe & Mueve\\\midrule
+$q0$ & $(a, \square)$ & $q0$ & $(a, a)$ & $(R, R)$\\
+$q0$ & $(b, \square)$ & $q1$ & $(b, \square)$ & $(R, L)$\\
+$q1$ & $(a, a)$ & $q1$ & $(a, a)$ & $(R, L)$\\
+$q1$ & $(\square, \square)$ & $qf$ & $(\square, \square)$ & $(S, S)$\\
+\bottomrule\end{longtable}\end{center}
+\jflap{lista7-408}{MT de dos cintas de 408.\\ {\footnotesize\upshape Multiple Run en JFLAP: aceptadas \texttt{b}, \texttt{aba}, \texttt{aaabaaa}; rechazadas $\lambda$, \texttt{abaa}, \texttt{aabab}.}}
+Resultados (verificada con las 4095 palabras de longitud $\le 11$):
+\begin{center}\small\begin{longtable}{llll}\toprule Entrada & Resultado &  & Pasos\\\midrule
+\texttt{b} & acepta &  & 2\\
+\texttt{aba} & acepta &  & 4\\
+\texttt{aaabaaa} & acepta &  & 8\\
+$\lambda$ & rechaza &  & 0\\
+\texttt{abaa} & rechaza &  & 3\\
+\texttt{aabab} & rechaza &  & 4\\
+\bottomrule\end{longtable}\end{center}
+\textbf{Aceptada} $aba$: $(q_0, [a]ba, [\square]) \vdash (q_0, a[b]a, a[\square]) \vdash (q_1, ab[a], [a]) \vdash (q_1, aba[\square], [\square]a) \vdash (q_f, \ldots)$.
+\textbf{Rechazada} $abaa$: tras leer $ab$ y la primera $a$ final, la cinta 2 está en el blanco pero la cinta 1 tiene otra $a$; no hay transición con $(a, \square)$ en $q_1$.
+\resp La máquina de dos cintas anterior.
+
+\end{document}
