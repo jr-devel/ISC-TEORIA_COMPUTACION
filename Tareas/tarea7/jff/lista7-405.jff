@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<structure>
+  <type>turing</type>
+  <automaton>
+    <block id="0" name="q0">
+      <tag>Machine0</tag>
+      <x>592.1</x>
+      <y>246.3</y>
+      <initial />
+    </block>
+    <block id="1" name="q1">
+      <tag>Machine0</tag>
+      <x>480.0</x>
+      <y>127.8</y>
+    </block>
+    <block id="2" name="q2">
+      <tag>Machine0</tag>
+      <x>315.1</x>
+      <y>112.2</y>
+    </block>
+    <block id="3" name="q3">
+      <tag>Machine0</tag>
+      <x>169.1</x>
+      <y>190.8</y>
+    </block>
+    <block id="4" name="qf">
+      <tag>Machine0</tag>
+      <x>112.2</x>
+      <y>343.8</y>
+      <final />
+    </block>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>1</read>
+      <write>1</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>1</to>
+      <read>+</read>
+      <write>1</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>1</to>
+      <read>1</read>
+      <write>1</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>2</to>
+      <read />
+      <write />
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>2</from>
+      <to>3</to>
+      <read>1</read>
+      <write />
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>3</from>
+      <to>3</to>
+      <read>1</read>
+      <write>1</write>
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>3</from>
+      <to>4</to>
+      <read />
+      <write />
+      <move>R</move>
+    </transition>
+  </automaton>
+</structure>
