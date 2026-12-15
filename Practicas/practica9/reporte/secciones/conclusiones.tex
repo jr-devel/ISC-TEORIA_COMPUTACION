@@ -26,6 +26,8 @@ Con las pocas pruebas de su informe, todos esos bordes pasan inadvertidos: el ej
 
 \textbf{Importar la MTU en lugar de reescribirla.} En la Práctica 8, la «MTU» del software era un programa en Python que simulaba M. En esta práctica, el software importa la misma máquina de JFLAP (50 estados, 4 cintas) y la corre con el simulador de máquinas de Turing; sólo hubo que agregarle el comodín \texttt{\textasciitilde{}}. La consecuencia es que el software y JFLAP dan el mismo número de pasos en las 18 simulaciones, y una prueba lo verifica. No hay una segunda implementación de la MTU que pueda diferir de la de JFLAP.
 
+\textbf{Las Listas 7 y 8 lo confirman.} Las 14 máquinas de una cinta de la Lista 7 y la 409 de la Lista 8, codificadas para la MTU corregida, dieron el mismo veredicto y la misma cinta final que M en las 84 corridas, con el software y con JFLAP 7.1. Las máquinas de cálculo no tienen entradas que rechazar, y los generadores no se detienen: con ellos no se compara un veredicto sino la cinta después de N pasos de M. Las dos multicinta (407 y 408) no caben en el esquema de cinco campos; habría que convertirlas antes a una cinta.
+
 \textbf{Limitaciones.}
 
 \begin{itemize}

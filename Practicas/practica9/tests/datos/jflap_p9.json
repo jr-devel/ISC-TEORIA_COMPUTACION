@@ -509,5 +509,1116 @@
   "palindromos": "Accept\u001fAccept\u001fAccept\u001fReject\u001fReject\u001fReject",
   "ceros-unos": "Accept\u001fAccept\u001fAccept\u001fReject\u001fReject\u001fReject",
   "suma-binaria": "Accept\u001fAccept\u001fAccept\u001fReject\u001fReject\u001fReject"
+ },
+ "listas": {
+  "corridas": {
+   "393:01": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 3428,
+     "estado": "ACEPTA",
+     "cinta": "XX"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 7,
+     "estado": "qf",
+     "cinta": "XX"
+    }
+   },
+   "393:1100": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 10753,
+     "estado": "ACEPTA",
+     "cinta": "XXXX"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 19,
+     "estado": "qf",
+     "cinta": "XXXX"
+    }
+   },
+   "393:0110": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 8984,
+     "estado": "ACEPTA",
+     "cinta": "XXXX"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 17,
+     "estado": "qf",
+     "cinta": "XXXX"
+    }
+   },
+   "393:0": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 1103,
+     "estado": "C6",
+     "cinta": "X"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 1,
+     "estado": "q1",
+     "cinta": "X"
+    }
+   },
+   "393:011": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 3885,
+     "estado": "C6",
+     "cinta": "XXX"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 7,
+     "estado": "q2",
+     "cinta": "XXX"
+    }
+   },
+   "393:11010": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 13056,
+     "estado": "C6",
+     "cinta": "XXXXX"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 21,
+     "estado": "q2",
+     "cinta": "XXXXX"
+    }
+   },
+   "394:1": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 2460,
+     "estado": "ACEPTA",
+     "cinta": "X"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 4,
+     "estado": "qf",
+     "cinta": "X"
+    }
+   },
+   "394:011": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 8420,
+     "estado": "ACEPTA",
+     "cinta": "XXX"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 14,
+     "estado": "qf",
+     "cinta": "XXX"
+    }
+   },
+   "394:10101": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 15698,
+     "estado": "ACEPTA",
+     "cinta": "XXXXX"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 24,
+     "estado": "qf",
+     "cinta": "XXXXX"
+    }
+   },
+   "394:1101": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 8248,
+     "estado": "C6",
+     "cinta": "XXXX"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 12,
+     "estado": "q2",
+     "cinta": "XXXX"
+    }
+   },
+   "394:01": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 3869,
+     "estado": "C6",
+     "cinta": "XX"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 6,
+     "estado": "q1",
+     "cinta": "XX"
+    }
+   },
+   "394:0011": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 11456,
+     "estado": "C6",
+     "cinta": "XXXX"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 18,
+     "estado": "q1",
+     "cinta": "XXXX"
+    }
+   },
+   "395:": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 1034,
+     "estado": "ACEPTA",
+     "cinta": ""
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 1,
+     "estado": "qf",
+     "cinta": ""
+    }
+   },
+   "395:abc": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 6570,
+     "estado": "ACEPTA",
+     "cinta": "XYZ"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 8,
+     "estado": "qf",
+     "cinta": "XYZ"
+    }
+   },
+   "395:aabbcc": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 18878,
+     "estado": "ACEPTA",
+     "cinta": "XXYYZZ"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 23,
+     "estado": "qf",
+     "cinta": "XXYYZZ"
+    }
+   },
+   "395:aabbc": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 8959,
+     "estado": "C6",
+     "cinta": "XXYYZ"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 13,
+     "estado": "q2",
+     "cinta": "XXYYZ"
+    }
+   },
+   "395:abcabc": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 6291,
+     "estado": "C6",
+     "cinta": "XYZabc"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 7,
+     "estado": "q4",
+     "cinta": "XYZabc"
+    }
+   },
+   "395:acb": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 1617,
+     "estado": "C6",
+     "cinta": "Xcb"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 1,
+     "estado": "q1",
+     "cinta": "Xcb"
+    }
+   },
+   "396:0": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 3032,
+     "estado": "ACEPTA",
+     "cinta": "100"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 6,
+     "estado": "qf",
+     "cinta": "100"
+    }
+   },
+   "396:1": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 3157,
+     "estado": "ACEPTA",
+     "cinta": "101"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 6,
+     "estado": "qf",
+     "cinta": "101"
+    }
+   },
+   "396:11": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 3265,
+     "estado": "ACEPTA",
+     "cinta": "111"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 7,
+     "estado": "qf",
+     "cinta": "111"
+    }
+   },
+   "396:101": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 3896,
+     "estado": "ACEPTA",
+     "cinta": "1001"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 9,
+     "estado": "qf",
+     "cinta": "1001"
+    }
+   },
+   "396:111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 4042,
+     "estado": "ACEPTA",
+     "cinta": "1011"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 9,
+     "estado": "qf",
+     "cinta": "1011"
+    }
+   },
+   "396:1011": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 4396,
+     "estado": "ACEPTA",
+     "cinta": "1111"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 10,
+     "estado": "qf",
+     "cinta": "1111"
+    }
+   },
+   "397:0": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 4087,
+     "estado": "ACEPTA",
+     "cinta": "11"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 7,
+     "estado": "qf",
+     "cinta": "11"
+    }
+   },
+   "397:1": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 5431,
+     "estado": "ACEPTA",
+     "cinta": "100"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 10,
+     "estado": "qf",
+     "cinta": "100"
+    }
+   },
+   "397:10": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 4961,
+     "estado": "ACEPTA",
+     "cinta": "101"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 9,
+     "estado": "qf",
+     "cinta": "101"
+    }
+   },
+   "397:101": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 6419,
+     "estado": "ACEPTA",
+     "cinta": "1000"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 13,
+     "estado": "qf",
+     "cinta": "1000"
+    }
+   },
+   "397:111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 8231,
+     "estado": "ACEPTA",
+     "cinta": "1010"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 17,
+     "estado": "qf",
+     "cinta": "1010"
+    }
+   },
+   "397:1011": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 7829,
+     "estado": "ACEPTA",
+     "cinta": "1110"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 16,
+     "estado": "qf",
+     "cinta": "1110"
+    }
+   },
+   "398:": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 5645,
+     "estado": "ACEPTA",
+     "cinta": ""
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 4,
+     "estado": "qf",
+     "cinta": ""
+    }
+   },
+   "398:0": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 13843,
+     "estado": "ACEPTA",
+     "cinta": "00"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 12,
+     "estado": "qf",
+     "cinta": "00"
+    }
+   },
+   "398:01": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 26145,
+     "estado": "ACEPTA",
+     "cinta": "0110"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 24,
+     "estado": "qf",
+     "cinta": "0110"
+    }
+   },
+   "398:011": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 43021,
+     "estado": "ACEPTA",
+     "cinta": "011110"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 40,
+     "estado": "qf",
+     "cinta": "011110"
+    }
+   },
+   "398:10": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 26529,
+     "estado": "ACEPTA",
+     "cinta": "1001"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 24,
+     "estado": "qf",
+     "cinta": "1001"
+    }
+   },
+   "398:110": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 43773,
+     "estado": "ACEPTA",
+     "cinta": "110011"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 40,
+     "estado": "qf",
+     "cinta": "110011"
+    }
+   },
+   "399:": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 1222,
+     "estado": "ACEPTA",
+     "cinta": "0"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 1,
+     "estado": "qf",
+     "cinta": "0"
+    }
+   },
+   "399:1": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 12483,
+     "estado": "ACEPTA",
+     "cinta": "1"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 14,
+     "estado": "qf",
+     "cinta": "1"
+    }
+   },
+   "399:11": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 22796,
+     "estado": "ACEPTA",
+     "cinta": "10"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 25,
+     "estado": "qf",
+     "cinta": "10"
+    }
+   },
+   "399:111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 31238,
+     "estado": "ACEPTA",
+     "cinta": "11"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 35,
+     "estado": "qf",
+     "cinta": "11"
+    }
+   },
+   "399:1111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 47374,
+     "estado": "ACEPTA",
+     "cinta": "100"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 52,
+     "estado": "qf",
+     "cinta": "100"
+    }
+   },
+   "399:11111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 59758,
+     "estado": "ACEPTA",
+     "cinta": "101"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 66,
+     "estado": "qf",
+     "cinta": "101"
+    }
+   },
+   "400:": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 5663,
+     "estado": "ACEPTA",
+     "cinta": ""
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 4,
+     "estado": "qf",
+     "cinta": ""
+    }
+   },
+   "400:a": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 12198,
+     "estado": "ACEPTA",
+     "cinta": "a"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 11,
+     "estado": "qf",
+     "cinta": "a"
+    }
+   },
+   "400:ab": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 22744,
+     "estado": "ACEPTA",
+     "cinta": "ba"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 22,
+     "estado": "qf",
+     "cinta": "ba"
+    }
+   },
+   "400:abb": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 37840,
+     "estado": "ACEPTA",
+     "cinta": "bba"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 37,
+     "estado": "qf",
+     "cinta": "bba"
+    }
+   },
+   "400:ba": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 23120,
+     "estado": "ACEPTA",
+     "cinta": "ab"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 22,
+     "estado": "qf",
+     "cinta": "ab"
+    }
+   },
+   "400:aab": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 35792,
+     "estado": "ACEPTA",
+     "cinta": "baa"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 37,
+     "estado": "qf",
+     "cinta": "baa"
+    }
+   },
+   "401:1": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 615,
+     "estado": "ACEPTA",
+     "cinta": "1"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 2,
+     "estado": "qf",
+     "cinta": "1"
+    }
+   },
+   "401:11": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 1305,
+     "estado": "ACEPTA",
+     "cinta": "10"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 4,
+     "estado": "qf",
+     "cinta": "10"
+    }
+   },
+   "401:111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 988,
+     "estado": "ACEPTA",
+     "cinta": "0"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 4,
+     "estado": "qf",
+     "cinta": "0"
+    }
+   },
+   "401:1111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 1238,
+     "estado": "ACEPTA",
+     "cinta": "1"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 5,
+     "estado": "qf",
+     "cinta": "1"
+    }
+   },
+   "401:11111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 2096,
+     "estado": "ACEPTA",
+     "cinta": "10"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 7,
+     "estado": "qf",
+     "cinta": "10"
+    }
+   },
+   "401:111111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 1803,
+     "estado": "ACEPTA",
+     "cinta": "0"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 7,
+     "estado": "qf",
+     "cinta": "0"
+    }
+   },
+   "404:1": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 622,
+     "estado": "ACEPTA",
+     "cinta": "0"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 2,
+     "estado": "q2",
+     "cinta": "0"
+    }
+   },
+   "404:11": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 757,
+     "estado": "ACEPTA",
+     "cinta": "01"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 3,
+     "estado": "q2",
+     "cinta": "01"
+    }
+   },
+   "404:101": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 1003,
+     "estado": "ACEPTA",
+     "cinta": "001"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 4,
+     "estado": "q2",
+     "cinta": "001"
+    }
+   },
+   "404:1101": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 1207,
+     "estado": "ACEPTA",
+     "cinta": "0100"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 5,
+     "estado": "q2",
+     "cinta": "0100"
+    }
+   },
+   "404:0110": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 995,
+     "estado": "ACEPTA",
+     "cinta": "0010"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 5,
+     "estado": "q2",
+     "cinta": "0010"
+    }
+   },
+   "404:1011": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 1345,
+     "estado": "ACEPTA",
+     "cinta": "0010"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 5,
+     "estado": "q2",
+     "cinta": "0010"
+    }
+   },
+   "405:11+111": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 4160,
+     "estado": "ACEPTA",
+     "cinta": "11111"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 14,
+     "estado": "qf",
+     "cinta": "11111"
+    }
+   },
+   "405:+11": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 2378,
+     "estado": "ACEPTA",
+     "cinta": "11"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 8,
+     "estado": "qf",
+     "cinta": "11"
+    }
+   },
+   "405:1+": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 1714,
+     "estado": "ACEPTA",
+     "cinta": "1"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 6,
+     "estado": "qf",
+     "cinta": "1"
+    }
+   },
+   "405:": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 439,
+     "estado": "C6",
+     "cinta": ""
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 0,
+     "estado": "q0",
+     "cinta": ""
+    }
+   },
+   "405:111": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 654,
+     "estado": "C6",
+     "cinta": "111"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 3,
+     "estado": "q0",
+     "cinta": "111"
+    }
+   },
+   "405:1+1+1": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 894,
+     "estado": "C6",
+     "cinta": "111+1"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 3,
+     "estado": "q1",
+     "cinta": "111+1"
+    }
+   },
+   "406:": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 959,
+     "estado": "ACEPTA",
+     "cinta": ""
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 2,
+     "estado": "qf",
+     "cinta": ""
+    }
+   },
+   "406:()": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 2604,
+     "estado": "ACEPTA",
+     "cinta": "XX"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 8,
+     "estado": "qf",
+     "cinta": "XX"
+    }
+   },
+   "406:(())": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 5731,
+     "estado": "ACEPTA",
+     "cinta": "XXXX"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 18,
+     "estado": "qf",
+     "cinta": "XXXX"
+    }
+   },
+   "406:(()": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 2501,
+     "estado": "C6",
+     "cinta": "(XX"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 8,
+     "estado": "q2",
+     "cinta": "(XX"
+    }
+   },
+   "406:())()": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 2296,
+     "estado": "C6",
+     "cinta": "XXX()"
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 7,
+     "estado": "q1",
+     "cinta": "XXX()"
+    }
+   },
+   "406:)(": {
+    "mtu": {
+     "resultado": "rechaza",
+     "pasos": 716,
+     "estado": "C6",
+     "cinta": "X("
+    },
+    "directa": {
+     "resultado": "rechaza",
+     "pasos": 1,
+     "estado": "q1",
+     "cinta": "X("
+    }
+   },
+   "409:": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 2121,
+     "estado": "ACEPTA",
+     "cinta": ""
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 1,
+     "estado": "qf",
+     "cinta": ""
+    }
+   },
+   "409:0": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 25373,
+     "estado": "ACEPTA",
+     "cinta": "00"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 15,
+     "estado": "qf",
+     "cinta": "00"
+    }
+   },
+   "409:1": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 27193,
+     "estado": "ACEPTA",
+     "cinta": "11"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 15,
+     "estado": "qf",
+     "cinta": "11"
+    }
+   },
+   "409:01": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 52178,
+     "estado": "ACEPTA",
+     "cinta": "0011"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 32,
+     "estado": "qf",
+     "cinta": "0011"
+    }
+   },
+   "409:10": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 52182,
+     "estado": "ACEPTA",
+     "cinta": "1100"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 32,
+     "estado": "qf",
+     "cinta": "1100"
+    }
+   },
+   "409:0100": {
+    "mtu": {
+     "resultado": "acepta",
+     "pasos": 127707,
+     "estado": "ACEPTA",
+     "cinta": "00110000"
+    },
+    "directa": {
+     "resultado": "acepta",
+     "pasos": 84,
+     "estado": "qf",
+     "cinta": "00110000"
+    }
+   }
+  },
+  "multiples": {
+   "lista7-393": "Accept\u001fAccept\u001fAccept\u001fReject\u001fReject\u001fReject",
+   "lista7-394": "Accept\u001fAccept\u001fAccept\u001fReject\u001fReject\u001fReject",
+   "lista7-395": "Accept\u001fAccept\u001fAccept\u001fReject\u001fReject\u001fReject",
+   "lista7-396": "Accept\u001fAccept\u001fAccept\u001fAccept\u001fAccept\u001fAccept",
+   "lista7-397": "Accept\u001fAccept\u001fAccept\u001fAccept\u001fAccept\u001fAccept",
+   "lista7-398": "Accept\u001fAccept\u001fAccept\u001fAccept\u001fAccept\u001fAccept",
+   "lista7-399": "Accept\u001fAccept\u001fAccept\u001fAccept\u001fAccept\u001fAccept",
+   "lista7-400": "Accept\u001fAccept\u001fAccept\u001fAccept\u001fAccept\u001fAccept",
+   "lista7-401": "Accept\u001fAccept\u001fAccept\u001fAccept\u001fAccept\u001fAccept",
+   "lista7-404": "Accept\u001fAccept\u001fAccept\u001fAccept\u001fAccept\u001fAccept",
+   "lista7-405": "Accept\u001fAccept\u001fAccept\u001fReject\u001fReject\u001fReject",
+   "lista7-406": "Accept\u001fAccept\u001fAccept\u001fReject\u001fReject\u001fReject",
+   "lista8-409": "Accept\u001fAccept\u001fAccept\u001fAccept\u001fAccept\u001fAccept"
+  }
  }
 }

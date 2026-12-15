@@ -18,9 +18,10 @@ Reporte en PDF: [`reporte/main.pdf`](reporte/main.pdf) (fuente LaTeX en `reporte
 
 1. [Análisis de implementaciones existentes](docs/practica9/01-analisis-repositorios.md): los dos simuladores de AFD del curso CS 154 (cómo representan y procesan el AFD, resultados con sus casos de prueba en JFLAP 7.1, por qué no son universales) y el ejercicio 461 de la Lista 8.
 2. [Máquina de Turing universal en JFLAP](docs/practica9/02-mtu-jflap.md): las dos MTU probadas y la elegida, el esquema de codificación, cómo la MTU lee ⟨M⟩, localiza la regla y simula un paso, y las 18 simulaciones (palíndromos, 0\*1\* y suma en binario) en la MTU corregida, en la original y en la de lyhng.
-3. [Correcciones a la MTU de Copstein y Melo](docs/practica9/03-correcciones-mtu.md): qué se corrigió, cómo y por qué; los casos de la lámina 225.
-4. [La máquina universal en el software](docs/practica9/04-software.md): sección *Máquina universal*, decodificación con errores, la MTU de cuatro cintas paso a paso, comparación con M directa y pruebas.
-5. [Conclusiones](docs/practica9/conclusiones.md) · [Bibliografía](docs/practica9/bibliografia.md)
+3. [Las Listas 7 y 8 en la MTU](docs/practica9/02b-listas-7-8.md): las 14 máquinas de una cinta de la Lista 7 y la 409 de la Lista 8 codificadas para la MTU corregida, con 3 entradas aceptadas y 3 no aceptadas (o 6 aceptadas con el resultado comprobado en las de cálculo), los generadores comparados después de N pasos y por qué 407 y 408 (multicinta) quedan fuera.
+4. [Correcciones a la MTU de Copstein y Melo](docs/practica9/03-correcciones-mtu.md): qué se corrigió, cómo y por qué; los casos de la lámina 225.
+5. [La máquina universal en el software](docs/practica9/04-software.md): sección *Máquina universal*, decodificación con errores, la MTU de cuatro cintas paso a paso, comparación con M directa y pruebas.
+6. [Conclusiones](docs/practica9/conclusiones.md) · [Bibliografía](docs/practica9/bibliografia.md)
 
 ### Evidencias
 
@@ -28,15 +29,18 @@ Reporte en PDF: [`reporte/main.pdf`](reporte/main.pdf) (fuente LaTeX en `reporte
 listas/Tarea8_Lista8.pdf                      # la Lista 8 resuelta (incluye el ejercicio 461)
 automatas/practica9/mtu/mtu-corregida.jff     # la MTU elegida, corregida (4 cintas, JFLAP 7.1)
 automatas/practica9/mtu/copstein-melo-*.jff   # la original (JFLAP 6.4) y su copia para JFLAP 7.1, sin cambios de comportamiento
-automatas/practica9/maquinas/                 # palindromos.jff, ceros-unos.jff, suma-binaria.jff
+automatas/practica9/maquinas/                 # palindromos.jff, ceros-unos.jff, suma-binaria.jff y lista8-409.jff
+automatas/practica8/lista7-*.jff              # las máquinas de la Lista 7 que se codifican para la MTU
 automatas/practica9/codificaciones.txt        # las 18 cadenas <M, w> del Ejercicio 2
 evidencias/practica9/jflap/                   # Multiple Run de cada M, la MTU al detenerse (Step) y las correcciones
+evidencias/practica9/jflap/listas-*.png       # las Listas 7 y 8: Multiple Run de M y la MTU al detenerse
 evidencias/practica9/app/                     # capturas de la sección «Máquina universal»
 tests/test_universal.py                       # comodín, esquema, mal formadas, las 18 simulaciones, correcciones
 tests/datos/jflap_p9.json                     # lo que respondió JFLAP 7.1 en cada corrida (lo usan las pruebas)
 herramientas/p9_corregir_mtu.py               # genera la MTU corregida a partir de la original
 herramientas/p9_mtu.py                        # codificaciones, corridas y capturas de JFLAP y el documento 02
 herramientas/p9_maquinas.py                   # las tres máquinas y sus seis entradas
+herramientas/p9_listas.py                     # las Listas 7 y 8 en la MTU: corridas, capturas de JFLAP y el documento 02b
 herramientas/capturas-jflap/CorrerTM.java     # corre máquinas de Turing con el simulador de JFLAP 7.1 sin ventanas
 ```
 
@@ -53,7 +57,7 @@ herramientas/capturas-jflap/CorrerTM.java     # corre máquinas de Turing con el
 cd entorno
 docker compose build                              # construye las tres imágenes
 docker compose run --rm py311 python --version    # 3.11.x (igual con py312 y py313)
-docker compose run --rm py311 pytest -q          # 744 pruebas
+docker compose run --rm py311 pytest -q          # 825 pruebas
 docker compose run --rm py312 pytest -q
 docker compose run --rm py313 pytest -q
 docker compose up py312                           # interfaz en http://localhost:8550

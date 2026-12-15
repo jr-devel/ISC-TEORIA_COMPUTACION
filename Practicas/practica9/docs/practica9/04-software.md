@@ -64,7 +64,7 @@ La tarjeta **3** importa la MTU desde un `.jff`. Por omisión es `automatas/prac
 
 ## 3.4. Pruebas automatizadas
 
-`tests/test_universal.py` (54 casos) se suma a las pruebas de las prácticas anteriores. El repositorio pasa 744 pruebas en Python 3.11, 3.12 y 3.13.
+`tests/test_universal.py` (135 casos) se suma a las pruebas de las prácticas anteriores. El repositorio pasa 825 pruebas en Python 3.11, 3.12 y 3.13.
 
 | Grupo | Qué comprueba |
 |---|---|
@@ -74,5 +74,6 @@ La tarjeta **3** importa la MTU desde un `.jff`. Por omisión es `automatas/prac
 | **Las 18 simulaciones** | Para cada máquina y entrada del Ejercicio 2: la MTU importada, corrida por el software, da el resultado esperado, el mismo que M directa y la misma cinta (en la suma, x + y en binario). Además coincide con **lo que respondió JFLAP 7.1** (`tests/datos/jflap_p9.json`): el mismo resultado, **el mismo número de pasos** y la misma cinta de la MTU, y la letra de la MTU de lyhng. También se revisa que `codificaciones.txt` tenga exactamente esas 18 cadenas. |
 | Correcciones | Los casos C1, C2, C4, C5, C6 y C9 del documento de correcciones, en la MTU original y en la corregida, con el estado final y los pasos del documento; los cuatro casos de la lámina 225 con la cadena del informe (419, 525, 160 y 477 pasos) y la versión renumerada, que coincide. |
 | Lista 7 | Cuatro máquinas de la Práctica 8 (393, 398, 405 y 406) en la MTU contra la ejecución directa, con todas las entradas de longitud 3 o 4. |
+| Listas 7 y 8 | Las 78 corridas de las 13 máquinas que se detienen (393 a 401, 404, 405, 406 y 409) en la MTU: el mismo veredicto que M y que lo esperado, la cinta de cálculo comprobada y los mismos pasos que JFLAP 7.1; las de cálculo no rechazan ninguna palabra de longitud ≤ 5; los generadores 402 y 403 dan la misma cinta después de N pasos de M. |
 | Configuración de M | `leer_m` entre pasos da la sucesión de descripciones instantáneas de M (`0 q1 011`, `00 q1 11`, …); con una máquina que no se detiene, la MTU y M dan inconcluso. |
 | Interfaz | La sección carga los 18 ejemplos, decodifica, avanza y retrocede, avanza un paso de M, compara, marca el error de una cadena mal formada sin cerrarse, da inconcluso con un límite bajo y trae la máquina de *Máquinas de Turing*. |

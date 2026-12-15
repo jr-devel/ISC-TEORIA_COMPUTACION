@@ -223,3 +223,43 @@ def test_maquina_que_no_se_detiene(mtu):
     c = codificar(m)
     r = ejecutar(c.con_entrada("a"), mtu, c.nombres(), limite_mtu=3000, limite_m=50, original=m, w="a")
     assert r.universal.resultado == INCONCLUSO and r.directa.resultado == INCONCLUSO
+
+
+# ---------------------------------------------------------------- las Listas 7 y 8 en la MTU (ampliación del Ejercicio 2)
+from p9_listas import MAQUINAS as LISTAS, NUMERICAS, PUNTOS, archivo, generador_m, generador_mtu  # noqa: E402
+
+CASOS_LISTAS = [(d, w) for d in LISTAS if d[3] != "generador" for w in d[5] + d[6]]
+
+
+@pytest.mark.parametrize("d, w", CASOS_LISTAS, ids=[f"{d[0]}:{w or 'λ'}" for d, w in CASOS_LISTAS])
+def test_listas_7_y_8_en_la_mtu(d, w, mtu):
+    clave, lista, sigma, tipo, _, acepta, _, esperado = d
+    m = MaquinaTuring.de_jff(archivo(clave, lista), list(sigma))
+    c = codificar(m)
+    r = ejecutar(c.con_entrada(w), mtu, c.nombres(), limite_mtu=20_000_000, original=m, w=w)
+    acepta_esp, salida = esperado(w)
+    assert r.coinciden and r.universal.resultado == r.directa.resultado == (ACEPTA if acepta_esp else RECHAZA)
+    if salida is not None:
+        cinta = r.cinta_universal
+        assert int(cinta, 2) == int(salida, 2) if clave in NUMERICAS else cinta == salida
+    j = JFLAP.get("listas", {}).get("corridas", {}).get(f"{clave}:{w}")
+    if j:                                                        # lo mismo que respondió JFLAP 7.1
+        assert j["mtu"]["resultado"] == r.universal.resultado and j["mtu"]["pasos"] == r.universal.pasos
+        assert j["mtu"]["cinta"] == r.cinta_universal and j["directa"]["resultado"] == r.directa.resultado
+
+
+def test_las_de_calculo_no_rechazan_nada(mtu):
+    for clave, lista, sigma, tipo, *_ in LISTAS:
+        if tipo == "calculo":
+            m = MaquinaTuring.de_jff(archivo(clave, lista), list(sigma))
+            assert all(m.acepta(w, 5000) for w in palabras(sigma, 5)), clave
+
+
+@pytest.mark.parametrize("clave", ["402", "403"])
+def test_generadores_despues_de_n_pasos(clave, mtu):
+    m = MaquinaTuring.de_jff(archivo(clave, 7), list("a" if clave == "402" else "01"))
+    c = codificar(m)
+    for objetivo in PUNTOS[clave]:
+        n, _ = generador_m(m, objetivo)
+        _, cinta = generador_mtu(mtu, c.con_entrada(""), n, c.nombres())
+        assert cinta == objetivo
