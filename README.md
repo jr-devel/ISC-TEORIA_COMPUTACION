@@ -8,18 +8,20 @@
 | **Profesor** | Gabriel Hurtado Avilés |
 | **Escuela** | ESCOM-IPN |
 
-Aquí están las cuatro prácticas y las tareas de las Listas 1 a 4. Las prácticas son un solo programa en Python que crece de una práctica a otra: cada una agrega funciones a la anterior. Las tareas resuelven los ejercicios de las listas en LaTeX, con un archivo de JFLAP para cada autómata, expresión regular y gramática.
+Aquí están las diez prácticas y las tareas de las Listas 1 a 8. Las prácticas son un solo programa en Python que crece de una práctica a otra: cada una agrega funciones a la anterior. Las tareas resuelven los ejercicios de las listas en LaTeX, con un archivo de JFLAP para cada autómata, expresión regular y gramática.
 
 ## Contenido
 
 ```
-entrega/
-├── practicas/          Las 4 prácticas (código, pruebas, autómatas, reporte y evidencias)
-├── tareas/             Listas 1–4 resueltas en LaTeX, con sus .jff y capturas de JFLAP
-├── capturas-jflap/     Programas que generaron automáticamente las capturas de JFLAP
-├── Practica1..4_Reporte.pdf
-└── Tarea1..4_Lista1..4.pdf
+Practicas/
+├── practica1 … practica10/   Código, pruebas, autómatas, reporte (LaTeX y PDF), evidencias y docs de cada práctica
+Tareas/
+├── tarea1 … tarea8/          Listas 1–8 resueltas en LaTeX, con sus .jff y capturas de JFLAP
+└── LEEME.md
+Paquetes/, Portada/           Preámbulo y portada de LaTeX de la tarea 1
 ```
+
+Cada entrega de práctica, de la 5 a la 10, está marcada con la etiqueta de Git `practicaN` (por ejemplo, `practica10`), como piden los enunciados.
 
 ## Prácticas
 
@@ -29,6 +31,12 @@ entrega/
 | **2. AFND y simulación de AFD** | Autómatas finitos | Editor y biblioteca de autómatas en 3 formatos (`.jff`, JSON y XML), simulador paso a paso de AFD, AFN y AFN-λ, y clasificación del tipo de autómata. Como aplicación, se modela con un AFD el fantasma de Pac-Man. |
 | **3. Conversión de AFD a expresiones regulares** | Teorema de Kleene (Parte II) | En JFLAP, conversión de 5 AFD a expresión regular eliminando estados y comprobación de equivalencia. En el programa se agregan la eliminación de λ, la construcción de subconjuntos, la minimización, la prueba de equivalencia entre autómatas y la validación de cadenas por lotes. |
 | **4. Uso de expresiones regulares** | Teorema de Kleene (ambas partes) | Analizador de expresiones regulares, construcción de Thompson (expresión → AFN-λ → AFD mínimo), conversión de AFD a expresión regular (eliminación de estados y lema de Arden) y validadores de correo, teléfono y URL, comparados con el módulo `re` de Python. |
+| **5. Forma Normal de Chomsky y visualización** | Gramáticas independientes del contexto | En JFLAP, transformación de gramáticas de la Lista 5 a la Forma Normal de Chomsky (eliminación de λ, unitarias e inútiles). En el programa, gramáticas (CYK, árbol y derivación) y un visualizador de autómatas con animación. |
+| **6. Autómatas de pila** | Autómatas de pila | 13 autómatas de pila de la Lista 5 en JFLAP (aceptación por estado final y por pila vacía). En el programa, simulación por transición con la pila dibujada, recorrido y ramas del no determinismo. |
+| **7. Equivalencia entre GIC y autómatas de pila** | Gramáticas ↔ autómatas de pila | Conversión de autómata de pila a gramática (construcción de ternas) y de gramática a autómata de pila, en JFLAP y en el programa, con la correspondencia numerada y la misma cadena en los dos modelos. |
+| **8. Máquinas de Turing** | Lenguajes recursivamente enumerables | Máquinas de Turing de la Lista 7 en JFLAP (una y varias cintas). En el programa, simulación paso a paso con la cinta, descripciones instantáneas, límite de pasos y lotes. |
+| **9. Máquina de Turing universal** | Máquina universal | Análisis de implementaciones existentes, corrección de la MTU de Copstein y Melo (documento de correcciones), codificación ⟨M, w⟩ y la MTU de cuatro cintas paso a paso en el programa, comparada con M directa. |
+| **10. Detención y modelado de problemas** | Decidibilidad, modelado, compiladores | Máquinas que deciden lenguajes en AUTECH con su argumento de detención y una variante que no se detiene; jarrones, hobbits y ogros, rompecabezas de 8, mochila y Hanói como lenguajes; relación con las fases de un compilador. |
 
 Cada carpeta `practicaN/` contiene:
 
@@ -44,7 +52,7 @@ Cada carpeta `practicaN/` contiene:
 ### Cómo ejecutar
 
 ```
-cd practicas/practica4
+cd Practicas/practica10
 python -m venv venv
 venv\Scripts\activate          # en Linux o macOS: source venv/bin/activate
 pip install -r requirements.txt
@@ -55,6 +63,8 @@ python src/app.py               # abre la aplicación
 Con Docker, desde `entorno/`: `docker compose run --rm py312 pytest -q` corre las pruebas, y `docker compose up py312` deja la interfaz en http://localhost:8550.
 
 ## Uso paso a paso
+
+Esta sección describe las prácticas 1 a 4. Desde la Práctica 5, el `README.md` de cada práctica tiene su propia tabla de secciones y cada sección de la aplicación explica sus pasos con el botón «¿Cómo se usa?».
 
 Al abrir la aplicación (`python src/app.py`), el menú de la izquierda muestra las secciones de esa práctica. Cada sección tiene el botón **«¿Cómo se usa?»** con sus pasos. Los resultados que se guardan van a la carpeta `salidas/`.
 
@@ -151,16 +161,20 @@ Incluye todo lo de la Práctica 3, más:
 
 | Tarea | Ejercicios | Tema | Páginas | `.jff` |
 |---|---|---|---|---|
-| 1 | Lista 1 (1–93) | Alfabetos, palabras, lenguajes y gramáticas (incluye gramáticas sin restricciones como aⁿbⁿcⁿ) | 27 | 25 |
+| 1 | Lista 1 (1–93) | Alfabetos, palabras, lenguajes y gramáticas (incluye gramáticas sin restricciones como aⁿbⁿcⁿ) | 34 | — |
 | 2 | Lista 2 (94–150) | Diseño de AFD | 67 | 62 |
 | 3 | Lista 3 (151–263) | AFN y AFN-λ, cerraduras, construcción de subconjuntos y minimización | 121 | 121 |
 | 4 | Lista 4 (264–308) | Expresiones regulares, teorema de Kleene, lema de bombeo, autómatas aplicados y gramáticas | 82 | 118 |
+| 5 | Lista 5 (309–361) | Gramáticas independientes del contexto, formas normales y autómatas de pila | 67 | 64 |
+| 6 | Lista 6 (362–389, C1–C3) | Autómatas de pila, equivalencia con gramáticas y propiedades | 42 | 30 |
+| 7 | Lista 7 (393–408) | Máquinas de Turing | 25 | 17 |
+| 8 | Lista 8 (409–463) | Máquina de Turing universal, decidibilidad y computabilidad | 12 | 1 |
 
-Cada ejercicio tiene su enunciado, su procedimiento y su respuesta. Cada autómata y cada gramática traen su captura de JFLAP con Multiple Run de 3 cadenas aceptadas y 3 rechazadas. Junto a cada `.jff` hay un archivo `-entradas.txt` con esas mismas cadenas, para repetir la corrida en JFLAP con *Load Inputs*. Los detalles están en `tareas/LEEME.md`.
+Cada ejercicio tiene su enunciado, su procedimiento y su respuesta. Cada autómata y cada gramática traen su captura de JFLAP con Multiple Run de cadenas aceptadas y rechazadas. Los detalles están en `Tareas/LEEME.md`.
 
 ## Capturas de JFLAP
 
-Todas las capturas se generaron con JFLAP 7.1 usando sus propias clases, sin hacer capturas de pantalla a mano. En cada una se comparó la respuesta de JFLAP con el resultado esperado, y todas coinciden. Los programas están en `capturas-jflap/` (ver su `LEEME.md`) y necesitan `JFLAP7.1.jar`, que no se incluye.
+Todas las capturas se generaron con JFLAP 7.1 usando sus propias clases, sin hacer capturas de pantalla a mano. En cada una se comparó la respuesta de JFLAP con el resultado esperado, y todas coinciden. Desde la Práctica 6, los programas están en `herramientas/capturas-jflap/` de cada práctica y necesitan `JFLAP7.1.jar`, que no se incluye.
 
 ## Pendiente
 
