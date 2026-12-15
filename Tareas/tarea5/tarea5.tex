@@ -1,0 +1,936 @@
+\documentclass[11pt]{article}
+\newcommand{\NombreTarea}{Tarea 5}
+\input{preambulo}
+\begin{document}
+\thispagestyle{fancy}
+\begin{center}
+\includegraphics[height=1.6cm]{img/logo-ipn.png}\hfill
+\begin{minipage}[b]{0.62\linewidth}\centering
+{\large\bfseries Instituto Politécnico Nacional}\\
+{\bfseries Escuela Superior de Cómputo}\\[2pt]
+Ingeniería en Sistemas Computacionales · Teoría de la Computación\\
+Docente: Gabriel Hurtado Avilés
+\end{minipage}\hfill
+\includegraphics[height=1.6cm]{img/logo-escom.png}\\[6pt]
+{\color{guinda}\rule{\linewidth}{1.2pt}}\\[4pt]
+{\LARGE\bfseries\color{guinda} Tarea 5. Gramáticas independientes del contexto, formas normales y autómatas con pila}\\[4pt]
+{\large Rico Espluga Juan Diego \quad·\quad Boleta 2025630474 \quad·\quad Grupo 4CV4}\\[2pt]
+{\color{guinda}\rule{\linewidth}{1.2pt}}
+\end{center}
+
+\tableofcontents
+
+\textbf{Instrucciones.} Se resuelven los ejercicios 309--361 de la Lista 5 con su procedimiento.
+Convenciones: $\lambda$ es la palabra vacía y $\mathbb{N} = \{0, 1, 2, \ldots\}$. En los autómatas con pila la etiqueta
+$a, X/\gamma$ lee $a$, retira la cima $X$ y apila $\gamma$ con su primer símbolo como nueva cima; el fondo de la pila
+es $Z$ (el $\alpha_0$ de la lista), como lo usa JFLAP. Cada gramática y cada autómata tiene su archivo \texttt{.jff} y
+su captura de JFLAP. Todas las gramáticas y autómatas se comprobaron por fuerza bruta contra la definición del lenguaje
+sobre todas las palabras cortas.
+
+\seccion{Gramáticas independientes de contexto (309--318)}
+Encuentre una gramática independiente del contexto que sea equivalente a cada una de las expresiones
+regulares de los ejercicios 309--315, donde $V = \{a, b, c\}$.
+
+\textbf{Método general.} Para una expresión regular se usa una variable por subexpresión: la unión $r + s$ da
+$A \to R \mid S$; la concatenación $rs$ da $A \to RS$; la cerradura $r^*$ da $A \to RA \mid \lambda$. Un símbolo
+terminal se escribe tal cual.
+
+\begin{ejercicio}{309}{*}
+Encuentre una gramática independiente del contexto equivalente a la expresión regular $a^* + b^*$, con $V = \{a, b, c\}$.
+\end{ejercicio}
+\proc $S$ elige el bloque; $A$ genera $a^*$ y $B$ genera $b^*$.
+\[\begin{aligned}S &\to A \mid B \\ A &\to aA \mid \lambda \\ B &\to bB \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 7$: coinciden.
+\jflap{lista5-309}{Gramática de 309.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{bbbb}, \texttt{bbbbbbb}; no generadas \texttt{c}, \texttt{bbcc}, \texttt{bbcbbcc}.}}
+\resp $L(G) = L(a^* + b^*)$ con las producciones anteriores.
+
+\begin{ejercicio}{310}{*}
+Encuentre una gramática independiente del contexto equivalente a la expresión regular $(a + b)^*c$, con $V = \{a, b, c\}$.
+\end{ejercicio}
+\proc Antes de la $c$ final se agrega cualquier número de $a$ o $b$: $S \to aS \mid bS$; se termina con $S \to c$.
+\[\begin{aligned}S &\to aS \mid bS \mid c\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 7$: coinciden.
+\jflap{lista5-310}{Gramática de 310.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{c}, \texttt{baac}, \texttt{baaabac}; no generadas \texttt{a}, \texttt{bcac}, \texttt{bbcccab}.}}
+\resp $L(G) = L((a + b)^*c)$ con las producciones anteriores.
+
+\begin{ejercicio}{311}{*}
+Encuentre una gramática independiente del contexto equivalente a la expresión regular $a^*b^*c^*$, con $V = \{a, b, c\}$.
+\end{ejercicio}
+\proc Concatenación de tres cerraduras: una variable para cada una.
+\[\begin{aligned}S &\to ABC \\ A &\to aA \mid \lambda \\ B &\to bB \mid \lambda \\ C &\to cC \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 7$: coinciden.
+\jflap{lista5-311}{Gramática de 311.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{abcc}, \texttt{aabcccc}; no generadas \texttt{ba}, \texttt{bcaba}, \texttt{bbccaba}.}}
+\resp $L(G) = L(a^*b^*c^*)$ con las producciones anteriores.
+
+\begin{ejercicio}{312}{*}
+Encuentre una gramática independiente del contexto equivalente a la expresión regular $(ab)^* + c^*$, con $V = \{a, b, c\}$.
+\end{ejercicio}
+\proc Unión de dos cerraduras: $A$ repite el bloque $ab$ y $C$ repite $c$.
+\[\begin{aligned}S &\to A \mid C \\ A &\to abA \mid \lambda \\ C &\to cC \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 7$: coinciden.
+\jflap{lista5-312}{Gramática de 312.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{c}, \texttt{cccc}, \texttt{ccccccc}; no generadas \texttt{a}, \texttt{bbcb}, \texttt{bbcbbcb}.}}
+\resp $L(G) = L((ab)^* + c^*)$ con las producciones anteriores.
+
+\begin{ejercicio}{313}{*}
+Encuentre una gramática independiente del contexto equivalente a la expresión regular $c(a + c)^*b + a(bc)^*a$, con $V = \{a, b, c\}$.
+\end{ejercicio}
+\proc Cada término de la unión es una alternativa de $S$; $A$ genera $(a + c)^*$ y $B$ genera $(bc)^*$.
+\[\begin{aligned}S &\to cAb \mid aBa \\ A &\to aA \mid cA \mid \lambda \\ B &\to bcB \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 7$: coinciden.
+\jflap{lista5-313}{Gramática de 313.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{aa}, \texttt{ccaab}, \texttt{ccaaacb}; no generadas \texttt{a}, \texttt{bbbc}, \texttt{bbcaccc}.}}
+\resp $L(G) = L(c(a + c)^*b + a(bc)^*a)$ con las producciones anteriores.
+
+\begin{ejercicio}{314}{*}
+Encuentre una gramática independiente del contexto equivalente a la expresión regular $(aab + bba)^*c^*$, con $V = \{a, b, c\}$.
+\end{ejercicio}
+\proc $X$ repite los bloques $aab$ o $bba$; $C$ genera $c^*$.
+\[\begin{aligned}S &\to XC \\ X &\to aabX \mid bbaX \mid \lambda \\ C &\to cC \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 7$: coinciden.
+\jflap{lista5-314}{Gramática de 314.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{c}, \texttt{bbac}, \texttt{bbaaabc}; no generadas \texttt{a}, \texttt{bbcc}, \texttt{bbcbcaa}.}}
+\resp $L(G) = L((aab + bba)^*c^*)$ con las producciones anteriores.
+
+\begin{ejercicio}{315}{*}
+Encuentre una gramática independiente del contexto equivalente a la expresión regular $(a + bc)(ca + b)^*(cac + b) + (aac)^*(ac + cc)^*$, con $V = \{a, b, c\}$.
+\end{ejercicio}
+\proc Primer término: $P$, $Q$ y $R$ para los tres factores. Segundo término: $U$ para $(aac)^*$ y $V$ para $(ac + cc)^*$.
+\[\begin{aligned}S &\to PQR \mid UV \\ P &\to a \mid bc \\ Q &\to caQ \mid bQ \mid \lambda \\ R &\to cac \mid b \\ U &\to aacU \mid \lambda \\ V &\to acV \mid ccV \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 7$: coinciden.
+\jflap{lista5-315}{Gramática de 315.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{abcac}, \texttt{acabbbb}; no generadas \texttt{a}, \texttt{bbcb}, \texttt{bbcbcab}.}}
+\resp $L(G) = L((a + bc)(ca + b)^*(cac + b) + (aac)^*(ac + cc)^*)$ con las producciones anteriores.
+
+\begin{ejercicio}{316}{*}
+Obtenga la gramática $G$ con las producciones $S \to a \mid b \mid cSS$ (su definición formal y el lenguaje que genera).
+\end{ejercicio}
+\proc La gramática es $G = (N, T, P, S)$ con $N = \{S\}$, $T = \{a, b, c\}$ y $P = \{S \to a,\ S \to b,\ S \to cSS\}$.
+Se lee $c$ como un operador binario escrito \emph{antes} de sus dos operandos y $a$, $b$ como operandos: cada
+$S \to cSS$ agrega un operador y un hueco más; cada $S \to a \mid b$ llena un hueco. Por ejemplo,
+$S \Rightarrow cSS \Rightarrow caS \Rightarrow cacSS \Rightarrow cacbS \Rightarrow cacba$:
+\begin{center}\begin{adjustbox}{max width=0.45\linewidth}\begin{forest} arbolito [{S} [{c}, terminal] [{S} [{a}, terminal]] [{S} [{c}, terminal] [{S} [{b}, terminal]] [{S} [{a}, terminal]]]]\end{forest}\end{adjustbox}\end{center}
+Invariante: si se cuenta cuántos operandos faltan (empieza en 1, cada $c$ suma 1 y cada $a$ o $b$ resta 1), la
+cuenta llega a 0 exactamente al final de la palabra y nunca antes.
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-316}{Gramática de 316.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{ccaaa}, \texttt{ccacabb}; no generadas \texttt{c}, \texttt{bbbbc}, \texttt{bbcbbcbb}.}}
+\resp $L(G)$ es el conjunto de expresiones en notación prefija (polaca) con el operador binario $c$ y los operandos
+$a$, $b$: las palabras $w$ con $|w|_c = |w|_a + |w|_b - 1$ en las que ningún prefijo propio cumple esa igualdad.
+Ejemplos: $a$, $cab$, $ccabb$, $cacba$.
+
+\begin{ejercicio}{317}{*}
+Encuentre el lenguaje generado $L(G)$ para la gramática $G = (N, T, P, S)$ con $N = \{S\}$, $T = \{a\}$ y las producciones $1.\ S \to SS$, $2.\ S \to a$.
+\end{ejercicio}
+\proc Ninguna producción borra símbolos, así que toda palabra tiene al menos una $a$. Por inducción, $a^n$ se genera
+para todo $n \ge 1$: $S \Rightarrow a$ y, si $S \Rightarrow^* a^n$, entonces $S \Rightarrow SS \Rightarrow^* a^n a$.
+Como el único terminal es $a$, no hay más palabras.
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a\}$ de longitud $\le 10$: coinciden.
+\jflap{lista5-317}{Gramática de 317.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{aaaa}, \texttt{aaaaaaa}; no generadas ninguna.}}
+\resp $L(G) = \{a^n : n \ge 1\} = a^+$; $\lambda \notin L(G)$. (La gramática es ambigua: $aaa$ tiene dos árboles, $(SS)S$ y $S(SS)$.)
+
+\begin{ejercicio}{318}{*}
+Describa el lenguaje generado por cada una de las siguientes producciones:
+(a) $A \to a,\ A \to aB,\ A \to \epsilon$; (b) $S \to aS,\ S \to \epsilon$; (c) $A \to a,\ A \to aB,\ A \to \epsilon$;
+(d) $A \to aS,\ S \to bS,\ S \to \epsilon$; (e) $S \to aS,\ S \to bS,\ S \to a$; (f) $S \to ab,\ S \to bs,\ S \to a,\ S \to b$.
+\end{ejercicio}
+\proc
+\textbf{(a)} $B$ no tiene producciones, así que no genera ninguna palabra terminal y la alternativa $A \to aB$ nunca termina. Sólo quedan $A \to a$ y $A \to \lambda$.
+\[\begin{aligned}A &\to a \mid aB \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-318a}{Gramática (a).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}; no generadas \texttt{aa}, \texttt{aaaaa}, \texttt{aaaaaaaa}.}}
+\textbf{(b)} Cada $S \to aS$ agrega una $a$ y $S \to \lambda$ termina.
+\[\begin{aligned}S &\to aS \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-318b}{Gramática (b).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{aaaaa}, \texttt{aaaaaaaa}; no generadas ninguna.}}
+\textbf{(c)} Es la misma gramática del inciso (a).
+\[\begin{aligned}A &\to a \mid aB \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-318c}{Gramática (c).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}; no generadas \texttt{aa}, \texttt{aaaaa}, \texttt{aaaaaaaa}.}}
+\textbf{(d)} El símbolo inicial es $A$: se escribe una $a$ y luego $S$ genera $b^*$.
+\[\begin{aligned}A &\to aS \\ S &\to bS \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-318d}{Gramática (d).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{abbbb}, \texttt{abbbbbbb}; no generadas \texttt{b}, \texttt{baaab}, \texttt{baaababa}.}}
+\textbf{(e)} $S \to aS \mid bS$ escribe cualquier prefijo y la única forma de terminar es con $S \to a$.
+\[\begin{aligned}S &\to aS \mid bS \mid a\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-318e}{Gramática (e).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{baaaa}, \texttt{baaabaaa}; no generadas \texttt{b}, \texttt{baaab}, \texttt{baaabaab}.}}
+\textbf{(f)} Tal como está escrita, $s$ (minúscula) es un terminal: ninguna producción tiene variables a la derecha y el lenguaje es finito.
+\[\begin{aligned}S &\to ab \mid bs \mid a \mid b\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, s\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-318f}{Gramática (f).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{bs}, \texttt{ab}; no generadas \texttt{s}, \texttt{bbsbb}, \texttt{bbsbbsbb}.}}
+\textbf{(f) corregida} Si $bs$ es una errata de $bS$ (lo más probable), $S \to bS$ antepone $b$ y se termina con $ab$, $a$ o $b$.
+\[\begin{aligned}S &\to ab \mid bS \mid a \mid b\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-318f2}{Gramática (f) corregida.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{bbbba}, \texttt{bbbbbbba}; no generadas \texttt{aa}, \texttt{abbbb}, \texttt{baaabaaa}.}}
+\resp (a) $L = \{\lambda, a\}$; (b) $L = a^* = \{a^n : n \ge 0\}$; (c) $L = \{\lambda, a\}$; (d) $L = ab^* = \{ab^n : n \ge 0\}$; (e) $L = (a + b)^*a$: las palabras sobre $\{a, b\}$ que terminan en $a$; (f) $L = \{ab, bs, a, b\}$; (f) corregida $L = b^*(ab + a + b) = b^*a + b^+ + b^*ab$.
+\seccion{Derivaciones de una gramática (319--322)}
+Considere la gramática $G = (\{0, 1, +, \times, (, )\}, \{P, S\}, P, S)$ con el conjunto de producciones
+$P \to PP \mid (P) \mid P + P \mid P \times P \mid 0 \mid 1$. Encuentre el árbol de derivación y una derivación más a la
+izquierda para las palabras de los ejercicios 319--322.
+
+\textbf{Observaciones.} Aunque la definición menciona $S$, la única variable con producciones es $P$, así que $P$ es el
+símbolo inicial. Los números binarios se forman con $P \to PP$: cada dígito es un $P \to 0$ o $P \to 1$. La gramática es
+ambigua (no fija la precedencia de $+$ y $\times$ ni cómo se agrupan los dígitos), así que cada palabra tiene varios
+árboles; se eligió el que respeta la precedencia usual (primero $\times$, luego $+$) y agrupa los dígitos de izquierda
+a derecha. El árbol se obtuvo con un analizador que prueba las producciones en el orden
+$P + P$, $P \times P$, $(P)$, $PP$.
+
+\begin{ejercicio}{319}{*}
+Encuentre el árbol de derivación y una derivación más a la izquierda para $(1101+101)\times 100$.
+\end{ejercicio}
+\proc Árbol de derivación:
+\begin{center}\begin{adjustbox}{max width=\linewidth}\begin{forest} arbolito [{P} [{P} [{(}, terminal] [{P} [{P} [{P} [{1}, terminal]] [{P} [{P} [{1}, terminal]] [{P} [{P} [{0}, terminal]] [{P} [{1}, terminal]]]]] [{+}, terminal] [{P} [{P} [{1}, terminal]] [{P} [{P} [{0}, terminal]] [{P} [{1}, terminal]]]]] [{)}, terminal]] [{$\times$}, terminal] [{P} [{P} [{1}, terminal]] [{P} [{P} [{0}, terminal]] [{P} [{0}, terminal]]]]]\end{forest}\end{adjustbox}\end{center}
+Derivación más a la izquierda (20 pasos; en cada paso se sustituye la variable de más a la izquierda):
+\begin{gather*}P \Rightarrow P\times P \Rightarrow (P)\times P \Rightarrow (P+P)\times P \\ \Rightarrow (PP+P)\times P \Rightarrow (1P+P)\times P \Rightarrow (1PP+P)\times P \Rightarrow (11P+P)\times P \\ \Rightarrow (11PP+P)\times P \Rightarrow (110P+P)\times P \Rightarrow (1101+P)\times P \Rightarrow (1101+PP)\times P \\ \Rightarrow (1101+1P)\times P \Rightarrow (1101+1PP)\times P \Rightarrow (1101+10P)\times P \Rightarrow (1101+101)\times P \\ \Rightarrow (1101+101)\times PP \Rightarrow (1101+101)\times 1P \Rightarrow (1101+101)\times 1PP \Rightarrow (1101+101)\times 10P \\ \Rightarrow (1101+101)\times 100\end{gather*}
+\resp $(1101+101)\times 100 \in L(G)$, con el árbol y la derivación anteriores.
+
+\begin{ejercicio}{320}{*}
+Encuentre el árbol de derivación y una derivación más a la izquierda para $1001+10\times (1+10)$.
+\end{ejercicio}
+\proc Árbol de derivación:
+\begin{center}\begin{adjustbox}{max width=\linewidth}\begin{forest} arbolito [{P} [{P} [{P} [{1}, terminal]] [{P} [{P} [{0}, terminal]] [{P} [{P} [{0}, terminal]] [{P} [{1}, terminal]]]]] [{+}, terminal] [{P} [{P} [{P} [{1}, terminal]] [{P} [{0}, terminal]]] [{$\times$}, terminal] [{P} [{(}, terminal] [{P} [{P} [{1}, terminal]] [{+}, terminal] [{P} [{P} [{1}, terminal]] [{P} [{0}, terminal]]]] [{)}, terminal]]]]\end{forest}\end{adjustbox}\end{center}
+Derivación más a la izquierda (18 pasos; en cada paso se sustituye la variable de más a la izquierda):
+\begin{gather*}P \Rightarrow P+P \Rightarrow PP+P \Rightarrow 1P+P \\ \Rightarrow 1PP+P \Rightarrow 10P+P \Rightarrow 10PP+P \Rightarrow 100P+P \\ \Rightarrow 1001+P \Rightarrow 1001+P\times P \Rightarrow 1001+PP\times P \Rightarrow 1001+1P\times P \\ \Rightarrow 1001+10\times P \Rightarrow 1001+10\times (P) \Rightarrow 1001+10\times (P+P) \Rightarrow 1001+10\times (1+P) \\ \Rightarrow 1001+10\times (1+PP) \Rightarrow 1001+10\times (1+1P) \Rightarrow 1001+10\times (1+10)\end{gather*}
+\resp $1001+10\times (1+10) \in L(G)$, con el árbol y la derivación anteriores.
+
+\begin{ejercicio}{321}{*}
+Encuentre el árbol de derivación y una derivación más a la izquierda para $(10\times 10)+1$.
+\end{ejercicio}
+\proc Árbol de derivación:
+\begin{center}\begin{adjustbox}{max width=\linewidth}\begin{forest} arbolito [{P} [{P} [{(}, terminal] [{P} [{P} [{P} [{1}, terminal]] [{P} [{0}, terminal]]] [{$\times$}, terminal] [{P} [{P} [{1}, terminal]] [{P} [{0}, terminal]]]] [{)}, terminal]] [{+}, terminal] [{P} [{1}, terminal]]]\end{forest}\end{adjustbox}\end{center}
+Derivación más a la izquierda (10 pasos; en cada paso se sustituye la variable de más a la izquierda):
+\begin{gather*}P \Rightarrow P+P \Rightarrow (P)+P \Rightarrow (P\times P)+P \\ \Rightarrow (PP\times P)+P \Rightarrow (1P\times P)+P \Rightarrow (10\times P)+P \Rightarrow (10\times PP)+P \\ \Rightarrow (10\times 1P)+P \Rightarrow (10\times 10)+P \Rightarrow (10\times 10)+1\end{gather*}
+\resp $(10\times 10)+1 \in L(G)$, con el árbol y la derivación anteriores.
+
+\begin{ejercicio}{322}{*}
+Encuentre el árbol de derivación y una derivación más a la izquierda para $101+11\times (1+10)$.
+\end{ejercicio}
+\proc Árbol de derivación:
+\begin{center}\begin{adjustbox}{max width=\linewidth}\begin{forest} arbolito [{P} [{P} [{P} [{1}, terminal]] [{P} [{P} [{0}, terminal]] [{P} [{1}, terminal]]]] [{+}, terminal] [{P} [{P} [{P} [{1}, terminal]] [{P} [{1}, terminal]]] [{$\times$}, terminal] [{P} [{(}, terminal] [{P} [{P} [{1}, terminal]] [{+}, terminal] [{P} [{P} [{1}, terminal]] [{P} [{0}, terminal]]]] [{)}, terminal]]]]\end{forest}\end{adjustbox}\end{center}
+Derivación más a la izquierda (16 pasos; en cada paso se sustituye la variable de más a la izquierda):
+\begin{gather*}P \Rightarrow P+P \Rightarrow PP+P \Rightarrow 1P+P \\ \Rightarrow 1PP+P \Rightarrow 10P+P \Rightarrow 101+P \Rightarrow 101+P\times P \\ \Rightarrow 101+PP\times P \Rightarrow 101+1P\times P \Rightarrow 101+11\times P \Rightarrow 101+11\times (P) \\ \Rightarrow 101+11\times (P+P) \Rightarrow 101+11\times (1+P) \Rightarrow 101+11\times (1+PP) \Rightarrow 101+11\times (1+1P) \\ \Rightarrow 101+11\times (1+10)\end{gather*}
+\resp $101+11\times (1+10) \in L(G)$, con el árbol y la derivación anteriores.
+\jflap{lista5-319-322}{Gramática de 319--322. La fuerza bruta de JFLAP no termina a tiempo con las palabras de 10 a 14 símbolos de los ejercicios (la gramática es muy ambigua), así que la corrida usa palabras cortas del mismo tipo; las cuatro palabras se analizaron con el analizador propio, que dio los árboles anteriores.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{(1+1)×10}, \texttt{10+1}, \texttt{(10)}; no generadas \texttt{1+}, \texttt{(10}, \texttt{)1(}.}}
+\seccion{Gramáticas para lenguajes (323--328)}
+
+\begin{ejercicio}{323}{*}
+Encuentre una gramática independiente del contexto para $L = \{a^jb^k : j = k\}$.
+\end{ejercicio}
+\proc Cada $S \to aSb$ agrega una $a$ a la izquierda y una $b$ a la derecha, así que se conserva $j = k$.
+\[\begin{aligned}S &\to aSb \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 9$: coinciden.
+\jflap{lista5-323}{Gramática de 323.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{aaabbb}, \texttt{aaaabbbb}; no generadas \texttt{a}, \texttt{baaab}, \texttt{baaabaabb}.}}
+\resp $S \to aSb \mid \lambda$, que genera $\{a^nb^n : n \ge 0\}$.
+
+\begin{ejercicio}{324}{*}
+Encuentre una gramática independiente del contexto para $L = \{a^jb^k : j \ne k\}$.
+\end{ejercicio}
+\proc Se generan $a^nb^n$ alrededor y en el centro se deja un bloque no vacío de $a$ ($j > k$) o de $b$ ($j < k$).
+\[\begin{aligned}S &\to aSb \mid A \mid B \\ A &\to aA \mid a \\ B &\to bB \mid b\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 9$: coinciden.
+\jflap{lista5-324}{Gramática de 324.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{aabbb}, \texttt{aaaabbbbb}; no generadas \texttt{ab}, \texttt{baabaa}, \texttt{baaababbb}.}}
+\resp $S \to aSb \mid A \mid B$, $A \to aA \mid a$, $B \to bB \mid b$.
+
+\begin{ejercicio}{325}{*}
+Encuentre una gramática independiente del contexto para el lenguaje de las cadenas $w$ sobre $\{a, b\}$ que no son de la forma $xx'$, donde $x \in \{a, b\}^*$ y $x'$ es $x$ escrita al revés.
+\end{ejercicio}
+\proc Las palabras de la forma $xx'$ son exactamente los palíndromos de longitud par. Entonces $w \in L$ si
+$|w|$ es impar (variable $D$: un símbolo seguido de una cadena par $E$) o si $|w|$ es par y $w$ no es palíndromo
+(variable $N$: se emparejan símbolos iguales desde los extremos hasta encontrar un par distinto, $a\ldots b$ o
+$b\ldots a$, y el centro $E$ es cualquier cadena de longitud par).
+\[\begin{aligned}S &\to N \mid D \\ D &\to aE \mid bE \\ E &\to aaE \mid abE \mid baE \mid bbE \mid \lambda \\ N &\to aNa \mid bNb \mid aEb \mid bEa\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 9$: coinciden.
+\jflap{lista5-325}{Gramática de 325.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{baaab}, \texttt{baaabaabb}; no generadas \texttt{aa}, \texttt{baaaab}, \texttt{baaaaaab}.}}
+\resp $S \to N \mid D$, $D \to aE \mid bE$, $E \to aaE \mid abE \mid baE \mid bbE \mid \lambda$, $N \to aNa \mid bNb \mid aEb \mid bEa$.
+
+\begin{ejercicio}{326}{*}
+Encuentre una gramática independiente del contexto para $L = \{\omega : |\omega| = 2k,\ k \in \mathbb{N}\}$ con alfabeto $\{a, b\}$.
+\end{ejercicio}
+\proc Se agregan los símbolos de dos en dos.
+\[\begin{aligned}S &\to aaS \mid abS \mid baS \mid bbS \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 9$: coinciden.
+\jflap{lista5-326}{Gramática de 326.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{aa}, \texttt{baaaba}, \texttt{baaabaab}; no generadas \texttt{a}, \texttt{baaab}, \texttt{baaabaabb}.}}
+\resp $S \to aaS \mid abS \mid baS \mid bbS \mid \lambda$.
+
+\begin{ejercicio}{327}{*}
+Encuentre una gramática independiente del contexto para $L = \{\omega\psi\omega' : \omega \in \{0, 1\}^*,\ \psi \in \{a, b\},\ \omega' \text{ es } \omega \text{ escrita al revés}\}$.
+\end{ejercicio}
+\proc Palíndromos sobre $\{0, 1\}$ con un centro marcado $a$ o $b$.
+\[\begin{aligned}S &\to 0S0 \mid 1S1 \mid a \mid b\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{0, 1, a, b\}$ de longitud $\le 6$: coinciden.
+\jflap{lista5-327}{Gramática de 327.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{1a1}, \texttt{10a01}; no generadas \texttt{0}, \texttt{a0a1}, \texttt{a0a1b1}.}}
+\resp $S \to 0S0 \mid 1S1 \mid a \mid b$.
+
+\begin{ejercicio}{328}{*}
+Construya gramáticas lineales por la derecha y por la izquierda para el lenguaje $L = \{a^nb^m : n \ge 2, m \ge 3\}$.
+\end{ejercicio}
+\proc En una gramática lineal por la derecha cada lado derecho tiene a lo más una variable y está al final; en una
+lineal por la izquierda, al principio. \textbf{Por la derecha:} se escriben primero las dos $a$ obligatorias, luego
+$a$ adicionales, después las tres $b$ obligatorias y al final $b$ adicionales.
+\[\begin{aligned}S &\to aaA \\ A &\to aA \mid bbbB \\ B &\to bB \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 10$: coinciden.
+\jflap{lista5-328-derecha}{Gramática lineal por la derecha.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{aabbb}, \texttt{aaabbbb}, \texttt{aaaabbbbb}; no generadas \texttt{a}, \texttt{baaab}, \texttt{baaababba}.}}
+\textbf{Por la izquierda:} se construye la palabra de derecha a izquierda: primero las $b$ adicionales, luego las tres obligatorias, y a la izquierda las $a$.
+\[\begin{aligned}S &\to Sb \mid Abbb \\ A &\to Aa \mid aa\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 10$: coinciden.
+\jflap{lista5-328-izquierda}{Gramática lineal por la izquierda.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{aabbb}, \texttt{aaabbbb}, \texttt{aaaabbbbb}; no generadas \texttt{a}, \texttt{baaab}, \texttt{baaababba}.}}
+\resp Por la derecha: $S \to aaA$, $A \to aA \mid bbbB$, $B \to bB \mid \lambda$. Por la izquierda: $S \to Sb \mid Abbb$, $A \to Aa \mid aa$.
+\seccion{Árbol de sintaxis y ambigüedad (329--335)}
+
+\begin{ejercicio}{329}{*}
+Considere la gramática $G = (N, T, P, S)$, con $N = \{S, A\}$, $T = \{a, b\}$ y las producciones $1.\ S \to aS$, $2.\ S \to aA$, $3.\ A \to bA$, $4.\ A \to b$. Dibuje el árbol de derivación y describa el lenguaje generado $L(G)$.
+\end{ejercicio}
+\proc $S$ escribe una o más $a$ (reglas 1 y 2) y $A$ escribe una o más $b$ (reglas 3 y 4). Árbol de $aabbb$:
+\begin{center}\begin{adjustbox}{max width=0.35\linewidth}\begin{forest} arbolito [{S} [{a}, terminal] [{S} [{a}, terminal] [{A} [{b}, terminal] [{A} [{b}, terminal] [{A} [{b}, terminal]]]]]]\end{forest}\end{adjustbox}\end{center}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 9$: coinciden.
+\jflap{lista5-329}{Gramática de 329.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{aaabbb}, \texttt{aaaabbbbb}; no generadas \texttt{a}, \texttt{baabb}, \texttt{baaababbb}.}}
+\resp $L(G) = \{a^nb^m : n, m \ge 1\} = a^+b^+$.
+
+\begin{ejercicio}{330}{*}
+Dada la gramática $G$ con producciones $1.\ S \to aA$, $2.\ A \to bS$, $3.\ A \to b$, dibuje el árbol de derivación y describa el lenguaje generado $L(G)$.
+\end{ejercicio}
+\proc Cada vuelta $S \Rightarrow aA \Rightarrow abS$ agrega $ab$ y se termina con $A \to b$. Árbol de $ababab$:
+\begin{center}\begin{adjustbox}{max width=0.35\linewidth}\begin{forest} arbolito [{S} [{a}, terminal] [{A} [{b}, terminal] [{S} [{a}, terminal] [{A} [{b}, terminal] [{S} [{a}, terminal] [{A} [{b}, terminal]]]]]]]\end{forest}\end{adjustbox}\end{center}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 10$: coinciden.
+\jflap{lista5-330}{Gramática de 330.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{ababab}, \texttt{abababab}; no generadas \texttt{a}, \texttt{baaab}, \texttt{baaabaabb}.}}
+\resp $L(G) = \{(ab)^n : n \ge 1\} = (ab)^+$.
+
+\begin{ejercicio}{331}{*}
+Determine las reglas de producción de la gramática libre de contexto que genera los siguientes lenguajes:
+(a) $L(G) = \{w \in \{a, b\}^* : |w|_a = |w|_b\}$; (b) $L(G) = \{w \in \{a, b\}^* : |w|_a = 2|w|_b\}$;
+(c) $L(G) = \{w \in \{a, b\}^* : |w|_a = 3|w|_b\}$.
+\end{ejercicio}
+\proc \textbf{(a)} Sea $w \ne \lambda$ balanceada y sea $x$ su primer símbolo. Si $x = a$, la primera vez que un
+prefijo queda balanceado termina en una $b$ que \emph{empareja} a esa $a$: $w = a\,u\,b\,v$ con $u$ y $v$ balanceadas.
+Lo mismo con $x = b$. Esto da $S \to aSbS \mid bSaS \mid \lambda$.
+\[\begin{aligned}S &\to aSbS \mid bSaS \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 12$: coinciden.
+\jflap{lista5-331a}{(a) $|w|_a = |w|_b$.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{abba}, \texttt{baab}; no generadas \texttt{a}, \texttt{aab}, \texttt{abb}.}}
+\textbf{(b)} Ahora cada $b$ vale por dos $a$. Se agrupa cada $b$ con dos $a$ en los tres órdenes posibles
+($aab$, $aba$, $baa$) y entre ellos se intercalan palabras del lenguaje: $S \to aSaSbS \mid aSbSaS \mid bSaSaS \mid \lambda$.
+Toda producción conserva $|w|_a = 2|w|_b$; que genera \emph{todas} esas palabras se comprobó por fuerza bruta.
+\[\begin{aligned}S &\to aSaSbS \mid aSbSaS \mid bSaSaS \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 12$: coinciden.
+\jflap{lista5-331b}{(b) $|w|_a = 2|w|_b$.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{aab}, \texttt{aba}, \texttt{baa}; no generadas \texttt{ab}, \texttt{abb}, \texttt{aaab}.}}
+\textbf{(c)} La misma idea con tres $a$ por cada $b$ y las cuatro posiciones posibles de la $b$.
+\[\begin{aligned}S &\to aSaSaSbS \mid aSaSbSaS \mid aSbSaSaS \mid bSaSaSaS \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 12$: coinciden.
+\jflap{lista5-331c}{(c) $|w|_a = 3|w|_b$.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{aaab}, \texttt{abaa}, \texttt{baaa}; no generadas \texttt{ab}, \texttt{aab}, \texttt{aaaa}.}}
+\resp (a) $S \to aSbS \mid bSaS \mid \lambda$; (b) $S \to aSaSbS \mid aSbSaS \mid bSaSaS \mid \lambda$; (c) $S \to aSaSaSbS \mid aSaSbSaS \mid aSbSaSaS \mid bSaSaSaS \mid \lambda$.
+
+\begin{ejercicio}{332}{*}
+Dada la gramática $G$ con las reglas $S \to aB \mid bA$, $A \to aS \mid bAA \mid a$, $B \to bS \mid aBB \mid b$, obtenga la derivación más a la izquierda y la derivación más a la derecha para la cadena $w = aaabbabbba$.
+\end{ejercicio}
+\proc $A$ genera las palabras con una $a$ de más y $B$ las que tienen una $b$ de más; $S$ genera las palabras no vacías
+con tantas $a$ como $b$. $w$ tiene cinco $a$ y cinco $b$. Árbol de derivación:
+\begin{center}\begin{adjustbox}{max width=0.8\linewidth}\begin{forest} arbolito [{S} [{a}, terminal] [{B} [{a}, terminal] [{B} [{a}, terminal] [{B} [{b}, terminal]] [{B} [{b}, terminal]]] [{B} [{a}, terminal] [{B} [{b}, terminal]] [{B} [{b}, terminal] [{S} [{b}, terminal] [{A} [{a}, terminal]]]]]]]\end{forest}\end{adjustbox}\end{center}
+Derivación más a la izquierda (10 pasos):
+\begin{gather*}S \Rightarrow aB \Rightarrow aaBB \Rightarrow aaaBBB \\ \Rightarrow aaabBB \Rightarrow aaabbB \Rightarrow aaabbaBB \Rightarrow aaabbabB \\ \Rightarrow aaabbabbS \Rightarrow aaabbabbbA \Rightarrow aaabbabbba\end{gather*}
+Derivación más a la derecha, del mismo árbol (10 pasos):
+\begin{gather*}S \Rightarrow aB \Rightarrow aaBB \Rightarrow aaBaBB \\ \Rightarrow aaBaBbS \Rightarrow aaBaBbbA \Rightarrow aaBaBbba \Rightarrow aaBabbba \\ \Rightarrow aaaBBabbba \Rightarrow aaaBbabbba \Rightarrow aaabbabbba\end{gather*}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 10$: coinciden.
+\jflap{lista5-332}{Gramática de 332.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{aabb}, \texttt{aaabbabbba}; no generadas \texttt{a}, \texttt{baaab}, \texttt{baaabaabb}.}}
+\resp Las dos derivaciones anteriores. Ambas corresponden al mismo árbol: sólo cambia el orden en que se sustituyen las variables.
+
+\begin{ejercicio}{333}{*}
+Demuestre que la siguiente gramática es ambigua: $S \to aB \mid ab$, $A \to aAB \mid a$, $B \to ABb \mid b$.
+\end{ejercicio}
+\proc Una gramática es ambigua si alguna palabra tiene dos árboles de derivación distintos (equivalentemente, dos
+derivaciones más a la izquierda distintas). La palabra $ab$ tiene dos:
+\begin{center}\begin{forest} arbolito [{S} [{a}, terminal] [{B} [{b}, terminal]]]\end{forest} \hspace{2cm} \begin{forest} arbolito [{S} [{a}, terminal] [{b}, terminal]]\end{forest}\end{center}
+\[ S \Rightarrow ab \qquad\text{y}\qquad S \Rightarrow aB \Rightarrow ab. \]
+\jflap{lista5-333}{Gramática de 333.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{aaabbb}, \texttt{aaababbb}; no generadas \texttt{a}, \texttt{baaab}, \texttt{baaababa}.}}
+\resp $G$ es ambigua: $ab$ tiene dos árboles de derivación distintos.
+
+\begin{ejercicio}{334}{*}
+Demuestre que la gramática dada por $S \to S \mid S$, $S \to a$ es ambigua.
+\end{ejercicio}
+\proc Se lee la barra vertical como un símbolo terminal (un operador binario, como $+$): $S \to S{\mid}S$. La palabra
+$a{\mid}a{\mid}a$ tiene dos árboles: uno agrupa $(a{\mid}a){\mid}a$ y otro $a{\mid}(a{\mid}a)$.
+\begin{center}\begin{forest} arbolito [{S} [{S} [{a}, terminal]] [{$\mid$}, terminal] [{S} [{S} [{a}, terminal]] [{$\mid$}, terminal] [{S} [{a}, terminal]]]]\end{forest} \hspace{1.5cm} \begin{forest} arbolito [{S} [{S} [{S} [{a}, terminal]] [{$\mid$}, terminal] [{S} [{a}, terminal]]] [{$\mid$}, terminal] [{S} [{a}, terminal]]]\end{forest}\end{center}
+Sus derivaciones más a la izquierda también difieren:
+\[ S \Rightarrow S{\mid}S \Rightarrow S{\mid}S{\mid}S \Rightarrow a{\mid}S{\mid}S \Rightarrow a{\mid}a{\mid}S \Rightarrow a{\mid}a{\mid}a,\qquad
+   S \Rightarrow S{\mid}S \Rightarrow a{\mid}S \Rightarrow a{\mid}S{\mid}S \Rightarrow a{\mid}a{\mid}S \Rightarrow a{\mid}a{\mid}a. \]
+Si en cambio la barra se leyera como ``o'' ($S \to S$ dos veces), la producción unitaria $S \to S$ permite derivar
+$a$ con cualquier número de pasos inútiles $S \Rightarrow S \Rightarrow \cdots \Rightarrow a$: infinitos árboles para
+$a$, así que también sería ambigua.
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, |\}$ de longitud $\le 7$: coinciden.
+\jflap{lista5-334}{Gramática de 334 ($|$ es terminal).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{a|a}, \texttt{a|a|a}; no generadas \texttt{|}, \texttt{aa}, \texttt{a|}.}}
+\resp Es ambigua: $a{\mid}a{\mid}a$ tiene dos árboles de derivación distintos.
+
+\begin{ejercicio}{335}{*}
+Demuestre que la gramática con las producciones $S \to a \mid aAb \mid abSb$, $A \to aAAb \mid bS$ es ambigua.
+\end{ejercicio}
+\proc Se buscó por fuerza bruta la palabra más corta con dos árboles: $abab$.
+\begin{center}\begin{forest} arbolito [{S} [{a}, terminal] [{A} [{b}, terminal] [{S} [{a}, terminal]]] [{b}, terminal]]\end{forest} \hspace{2cm} \begin{forest} arbolito [{S} [{a}, terminal] [{b}, terminal] [{S} [{a}, terminal]] [{b}, terminal]]\end{forest}\end{center}
+\[ S \Rightarrow aAb \Rightarrow abSb \Rightarrow abab \qquad S \Rightarrow abSb \Rightarrow abab \]
+\jflap{lista5-335}{Gramática de 335.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{abababb}, \texttt{aabababb}; no generadas \texttt{b}, \texttt{baaab}, \texttt{baaababa}.}}
+\resp Es ambigua: $abab$ se obtiene con $S \to abSb$, $S \to a$ y también con $S \to aAb$, $A \to bS$, $S \to a$.
+\seccion{Forma de Backus-Naur y derivaciones (336--340)}
+Exprese las gramáticas en la Forma de Backus-Naur (BNF) y, cuando se indique, dibuje el árbol de derivación.
+En BNF, \texttt{<X>} es un no terminal, \texttt{::=} significa ``se define como'', la barra separa alternativas y las
+comillas encierran terminales; \texttt{""} es la cadena vacía.
+
+\begin{ejercicio}{336}{*}
+Considere la gramática $G$, independiente del contexto, con las producciones $S \to aAB$, $A \to Bba$, $B \to bB \mid c$. Dibuje el árbol de derivación para la palabra $w = acbabc$. Exprese la gramática en BNF.
+\end{ejercicio}
+\proc En BNF:
+\begin{center}\begin{tabular}{l}\texttt{\textless{}S\textgreater{} ::= "a" \textless{}A\textgreater{} \textless{}B\textgreater{}}\\ \texttt{\textless{}A\textgreater{} ::= \textless{}B\textgreater{} "ba"}\\ \texttt{\textless{}B\textgreater{} ::= "b" \textless{}B\textgreater{} $\mid$ "c"}\end{tabular}\end{center}
+Árbol de derivación de $acbabc$ y su derivación más a la izquierda:
+\begin{center}\begin{adjustbox}{max width=0.55\linewidth}\begin{forest} arbolito [{S} [{a}, terminal] [{A} [{B} [{c}, terminal]] [{b}, terminal] [{a}, terminal]] [{B} [{b}, terminal] [{B} [{c}, terminal]]]]\end{forest}\end{adjustbox}\end{center}
+\begin{gather*}S \Rightarrow aAB \Rightarrow aBbaB \Rightarrow acbaB \\ \Rightarrow acbabB \Rightarrow acbabc\end{gather*}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-336}{Gramática de 336.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{acbac}, \texttt{abcbabc}, \texttt{abcbabbc}; no generadas \texttt{a}, \texttt{bbcbc}, \texttt{bbcbbcca}.}}
+\resp La BNF y el árbol anteriores; $L(G) = \{ab^ncbab^mc : n, m \ge 0\}$.
+
+\begin{ejercicio}{337}{*}
+Dada la gramática $G$ con las producciones $S \to a$, $S \to aAS$, $A \to bS$, dibuje el árbol de derivación para la palabra $w = abaabaa$. Exprese la gramática en BNF.
+\end{ejercicio}
+\proc En BNF:
+\begin{center}\begin{tabular}{l}\texttt{\textless{}S\textgreater{} ::= "a" $\mid$ "a" \textless{}A\textgreater{} \textless{}S\textgreater{}}\\ \texttt{\textless{}A\textgreater{} ::= "b" \textless{}S\textgreater{}}\end{tabular}\end{center}
+Árbol de derivación de $abaabaa$ y su derivación más a la izquierda:
+\begin{center}\begin{adjustbox}{max width=0.55\linewidth}\begin{forest} arbolito [{S} [{a}, terminal] [{A} [{b}, terminal] [{S} [{a}, terminal]]] [{S} [{a}, terminal] [{A} [{b}, terminal] [{S} [{a}, terminal]]] [{S} [{a}, terminal]]]]\end{forest}\end{adjustbox}\end{center}
+\begin{gather*}S \Rightarrow aAS \Rightarrow abSS \Rightarrow abaS \\ \Rightarrow abaaAS \Rightarrow abaabSS \Rightarrow abaabaS \Rightarrow abaabaa\end{gather*}
+\jflap{lista5-337}{Gramática de 337.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{abaa}, \texttt{ababaaa}; no generadas \texttt{b}, \texttt{baaab}, \texttt{baaabaab}.}}
+\resp La BNF y el árbol anteriores.
+
+\begin{ejercicio}{338}{*}
+Considere la gramática $G = (N, T, P, S)$ con $N = \{S\}$, $T = \{a, b\}$ y las producciones $S \to aSb \mid ab$. Dibuje el árbol de derivación y describa el lenguaje generado $L(G)$. Exprese la gramática en BNF.
+\end{ejercicio}
+\proc En BNF:
+\begin{center}\begin{tabular}{l}\texttt{\textless{}S\textgreater{} ::= "a" \textless{}S\textgreater{} "b" $\mid$ "ab"}\end{tabular}\end{center}
+Árbol de derivación de $aaabbb$ y su derivación más a la izquierda:
+\begin{center}\begin{adjustbox}{max width=0.55\linewidth}\begin{forest} arbolito [{S} [{a}, terminal] [{S} [{a}, terminal] [{S} [{a}, terminal] [{b}, terminal]] [{b}, terminal]] [{b}, terminal]]\end{forest}\end{adjustbox}\end{center}
+\begin{gather*}S \Rightarrow aSb \Rightarrow aaSbb \Rightarrow aaabbb\end{gather*}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-338}{Gramática de 338.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{ab}, \texttt{aaabbb}, \texttt{aaaabbbb}; no generadas \texttt{a}, \texttt{baaab}, \texttt{baaababa}.}}
+\resp La BNF y el árbol anteriores; $L(G) = \{a^nb^n : n \ge 1\}$.
+
+\begin{ejercicio}{339}{*}
+Dada la gramática $G = (N, T, P, S)$ con $N = \{S\}$, $T = \{a, b, c\}$ y las producciones $S \to aSa \mid bSb \mid c$, dibuje el árbol de derivación y describa el lenguaje generado $L(G)$. Exprese la gramática en BNF.
+\end{ejercicio}
+\proc En BNF:
+\begin{center}\begin{tabular}{l}\texttt{\textless{}S\textgreater{} ::= "a" \textless{}S\textgreater{} "a" $\mid$ "b" \textless{}S\textgreater{} "b" $\mid$ "c"}\end{tabular}\end{center}
+Árbol de derivación de $abbcbba$ y su derivación más a la izquierda:
+\begin{center}\begin{adjustbox}{max width=0.55\linewidth}\begin{forest} arbolito [{S} [{a}, terminal] [{S} [{b}, terminal] [{S} [{b}, terminal] [{S} [{c}, terminal]] [{b}, terminal]] [{b}, terminal]] [{a}, terminal]]\end{forest}\end{adjustbox}\end{center}
+\begin{gather*}S \Rightarrow aSa \Rightarrow abSba \Rightarrow abbSbba \\ \Rightarrow abbcbba\end{gather*}
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b, c\}$ de longitud $\le 8$: coinciden.
+\jflap{lista5-339}{Gramática de 339.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{c}, \texttt{bacab}, \texttt{baacaab}; no generadas \texttt{a}, \texttt{bbcca}, \texttt{bbcbbcbb}.}}
+\resp La BNF y el árbol anteriores; $L(G) = \{wcw^R : w \in \{a, b\}^*\}$ (palíndromos con centro $c$).
+
+\begin{ejercicio}{340}{*}
+Considere la gramática $G = (N, T, P, S)$ con $N = \{E\}$, $T = \{id, +, *, c\}$ y las producciones
+$1.\ E \to E + E$, $2.\ E \to E * E$, $3.\ E \to (E)$, $4.\ E \to id$. Exprese la gramática en BNF y dibuje el árbol de derivación.
+\end{ejercicio}
+\proc Observación: el conjunto $T$ de la lista menciona $c$, que no aparece en ninguna producción; en cambio la regla 3
+usa los paréntesis, que también son terminales. Se toma $T = \{id, +, *, (, )\}$ y el símbolo inicial es $E$. En BNF:
+\begin{center}\texttt{\textless{}E\textgreater{} ::= \textless{}E\textgreater{} "+" \textless{}E\textgreater{} $\mid$ \textless{}E\textgreater{} "*" \textless{}E\textgreater{} $\mid$ "(" \textless{}E\textgreater{} ")" $\mid$ "id"}\end{center}
+Árbol de derivación de $id + id * id$. La gramática es ambiga: esta palabra tiene dos árboles, uno que
+multiplica primero (el que respeta la precedencia usual, izquierda) y otro que suma primero (derecha).
+\begin{center}\begin{adjustbox}{max width=\linewidth}\begin{forest} arbolito [{E} [{E} [{id}, terminal]] [{+}, terminal] [{E} [{E} [{id}, terminal]] [{*}, terminal] [{E} [{id}, terminal]]]]\end{forest} \hspace{1.5cm} \begin{forest} arbolito [{E} [{E} [{E} [{id}, terminal]] [{+}, terminal] [{E} [{id}, terminal]]] [{*}, terminal] [{E} [{id}, terminal]]]\end{forest}\end{adjustbox}\end{center}
+\jflap{lista5-340}{Gramática de 340 (en JFLAP, $id$ son los dos terminales $i$ y $d$).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{id}, \texttt{id+id*id}, \texttt{(id+id)*id}; no generadas \texttt{i}, \texttt{id+}, \texttt{(id}.}}
+\resp La BNF anterior; el árbol de $id + id * id$ (y uno más, que muestra que la gramática es ambigua).
+\par\textit{Nota sobre los árboles de 340:} en JFLAP \texttt{id} son dos terminales; en el dibujo se juntan en una hoja.\seccion{Forma normal de Chomsky y de Greibach (341--344)}
+\textbf{Método} (Hopcroft, Motwani y Ullman, 2007, §7.1). Para llevar una gramática a la Forma Normal de Chomsky
+(FNC), donde toda producción es $A \to BC$ o $A \to a$: (1) se eliminan las producciones $\lambda$; (2) se eliminan las
+unitarias $A \to B$; (3) se eliminan los símbolos inútiles (primero los no generadores y luego los inalcanzables);
+(4) cada terminal dentro de un lado derecho de longitud $\ge 2$ se sustituye por una variable nueva $X_a \to a$;
+(5) cada lado derecho de longitud $\ge 3$ se parte en una cadena de producciones binarias. JFLAP sólo admite variables
+de una letra, así que las variables nuevas se nombran con letras libres.
+
+\begin{ejercicio}{341}{*}
+Dada la gramática $G$ con las producciones $S \to aAbB$, $A \to aA \mid a$, $B \to bB \mid b$, encuentre una gramática en forma normal de Chomsky equivalente.
+\end{ejercicio}
+\proc (1)--(3) No hay producciones $\lambda$ ni unitarias, y todas las variables son generadoras y alcanzables.
+(4) Se introducen $X \to a$ y $Y \to b$: $S \to XAYB$, $A \to XA \mid a$, $B \to YB \mid b$.
+(5) $S \to XAYB$ se parte en $S \to XC$, $C \to AD$, $D \to YB$.
+\textit{Gramática original:}
+\[\begin{aligned}S &\to aAbB \\ A &\to aA \mid a \\ B &\to bB \mid b\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 9$: coinciden.
+\jflap{lista5-341}{Gramática original de 341.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{aabb}, \texttt{aaabbbb}, \texttt{aaaabbbbb}; no generadas \texttt{a}, \texttt{baaba}, \texttt{baaababba}.}}
+\textit{Forma Normal de Chomsky:}
+\[\begin{aligned}S &\to XC \\ C &\to AD \\ D &\to YB \\ A &\to XA \mid a \\ B &\to YB \mid b \\ X &\to a \\ Y &\to b\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 9$: coinciden.
+\jflap{lista5-341-fnc}{FNC de 341.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{aabb}, \texttt{aaabbbb}, \texttt{aaaabbbbb}; no generadas \texttt{a}, \texttt{baaba}, \texttt{baaababba}.}}
+\resp $S \to XC$, $C \to AD$, $D \to YB$, $A \to XA \mid a$, $B \to YB \mid b$, $X \to a$, $Y \to b$. Ambas generan $\{a^nb^m : n, m \ge 2\}$.
+
+\begin{ejercicio}{342}{*}
+Obtenga una gramática en forma normal de Chomsky (CNF) equivalente a la gramática $G$ con las producciones $S \to ABa$, $A \to aab$, $B \to AC$.
+\end{ejercicio}
+\proc $C$ no tiene producciones, así que no genera ninguna cadena terminal. Variables generadoras: $A$ (por
+$A \to aab$); $B$ no, porque su única producción usa $C$; $S$ tampoco, porque su única producción usa $B$. Al eliminar
+los símbolos no generadores desaparecen $S$, $B$, $C$ y todas las producciones que los usan; la única que queda
+($A \to aab$) es inalcanzable desde $S$.
+\textit{Gramática original:}
+\[\begin{aligned}S &\to ABa \\ A &\to aab \\ B &\to AC\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 7$: coinciden.
+\jflap{lista5-342}{Gramática de 342 (ninguna cadena se genera).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas ninguna; no generadas \texttt{aab}, \texttt{aaba}, \texttt{aabaaba}.}}
+\resp $L(G) = \varnothing$. La forma normal de Chomsky equivalente es la gramática sin producciones,
+$G' = (\{S\}, \{a, b\}, \varnothing, S)$. (Si $C$ fuera un terminal $c$, la FNC sería $S \to DX$, $D \to AB$, $B \to AY$,
+$A \to XE$, $E \to XW$, $X \to a$, $W \to b$, $Y \to c$.)
+
+\begin{ejercicio}{343}{*}
+Reduzca la gramática libre de contexto (CFG) con producciones $S \to abSb \mid a \mid aAb$, $A \to bS \mid aAAb$ a la forma normal de Chomsky (CNF).
+\end{ejercicio}
+\proc (1)--(3) No hay producciones $\lambda$ ni unitarias; $S$ es generadora por $S \to a$ y $A$ por $A \to bS$;
+ambas son alcanzables. (4) $X \to a$, $Y \to b$. (5) $S \to XYSY$ se parte en $S \to XE$, $E \to YF$, $F \to SY$;
+$S \to XAY$ en $S \to XG$, $G \to AY$; $A \to YS$ ya es binaria; $A \to XAAY$ en $A \to XH$, $H \to AI$, $I \to AY$.
+\textit{Gramática original:}
+\[\begin{aligned}S &\to abSb \mid a \mid aAb \\ A &\to bS \mid aAAb\end{aligned}\]
+\jflap{lista5-343}{Gramática original de 343.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{abababb}, \texttt{aabababb}; no generadas \texttt{b}, \texttt{baaab}, \texttt{baaababa}.}}
+\textit{Forma Normal de Chomsky:}
+\[\begin{aligned}S &\to XE \mid a \mid XG \\ E &\to YF \\ F &\to SY \\ G &\to AY \\ A &\to YS \mid XH \\ H &\to AI \\ I &\to AY \\ X &\to a \\ Y &\to b\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 11$: coinciden.
+\jflap{lista5-343-fnc}{FNC de 343 (equivalente a la original).\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{abababb}, \texttt{aabababb}; no generadas \texttt{b}, \texttt{baaab}, \texttt{baaabaabb}.}}
+\resp La gramática en FNC anterior; se comprobó que genera las mismas palabras que la original hasta longitud 11.
+
+\begin{ejercicio}{344}{*}
+Dada la gramática $G$ con las producciones $S \to aAB \mid bBA$, $A \to aA \mid \epsilon$, $B \to bB \mid \epsilon$, obtenga la gramática equivalente en la Forma Normal de Greibach (GNF): cada lado derecho debe comenzar con un símbolo terminal seguido de cero o más no terminales.
+\end{ejercicio}
+\proc En la FNG toda producción es $A \to a\alpha$ con $\alpha$ una cadena de variables. El método general
+(Hopcroft et al., 2007, ejercicio 7.1.11) pasa a FNC, ordena las variables y elimina la recursión izquierda; aquí basta
+eliminar las producciones $\lambda$, porque todos los lados derechos ya empiezan con un terminal.
+Anulables: $A$ y $B$ ($S$ no, porque sus producciones empiezan con un terminal). Se agregan todas las versiones que
+omiten anulables y se borran $A \to \lambda$, $B \to \lambda$: $S \to aAB \mid aA \mid aB \mid a \mid bBA \mid bB \mid bA \mid b$,
+$A \to aA \mid a$, $B \to bB \mid b$. Como $\lambda \notin L(G)$, no hace falta conservar ninguna producción $\lambda$.
+\textit{Gramática original:}
+\[\begin{aligned}S &\to aAB \mid bBA \\ A &\to aA \mid \lambda \\ B &\to bB \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 10$: coinciden.
+\jflap{lista5-344}{Gramática original de 344.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{baaaa}, \texttt{baaaaaaaa}; no generadas \texttt{aba}, \texttt{baaabb}, \texttt{baaababaa}.}}
+\textit{Forma Normal de Greibach:}
+\[\begin{aligned}S &\to aAB \mid aA \mid aB \mid a \mid bBA \mid bB \mid bA \mid b \\ A &\to aA \mid a \\ B &\to bB \mid b\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 10$: coinciden.
+\jflap{lista5-344-fng}{FNG de 344.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{baaaa}, \texttt{baaaaaaaa}; no generadas \texttt{aba}, \texttt{baaabb}, \texttt{baaababaa}.}}
+\resp La FNG anterior. Ambas generan $L = a^+b^* \cup b^+a^*$.
+\seccion{Autómatas con pila (345--361)}
+Encuentre un autómata con pila que identifique, usando estados de aceptación, las palabras de los lenguajes
+de los ejercicios 345--351. En cada autómata se da la tupla, la tabla de transiciones (numeradas para las descripciones
+instantáneas) y la captura de JFLAP. En JFLAP, cada simulación pregunta el criterio de aceptación; se indica cuál se usó.
+
+\begin{ejercicio}{345}{*}
+$L = \{0^n1^n : n \in \mathbb{N}\}$.
+\end{ejercicio}
+\proc Se apila una $X$ por cada 0; cada 1 retira una $X$. Si al terminar se ve otra vez el fondo $Z$, hubo tantos
+1 como 0 y se pasa al estado final $q_2$. La transición 6 acepta $\lambda$ ($n = 0$).
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{Z, X\}$ y $F = \{q2\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, 0, Z) \ni (q0, XZ)$ & $0,\ Z/XZ$ \\
+2 & $\delta(q0, 0, X) \ni (q0, XX)$ & $0,\ X/XX$ \\
+3 & $\delta(q0, 1, X) \ni (q1, \lambda)$ & $1,\ X/\lambda$ \\
+4 & $\delta(q1, 1, X) \ni (q1, \lambda)$ & $1,\ X/\lambda$ \\
+5 & $\delta(q1, \lambda, Z) \ni (q2, Z)$ & $\lambda,\ Z/Z$ \\
+6 & $\delta(q0, \lambda, Z) \ni (q2, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$ y acepta exactamente las del lenguaje.
+\jflap{lista5-345}{AP de 345.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas $\lambda$, \texttt{0011}, \texttt{00001111}; rechazadas \texttt{0}, \texttt{10001}, \texttt{100010011}.}}
+\resp El autómata anterior (por estado final).
+
+\begin{ejercicio}{346}{*}
+$L = \{a^ib^jc^k : i = j \text{ o } j = k\}$.
+\end{ejercicio}
+\proc El autómata adivina (no determinismo) cuál de las dos igualdades va a comprobar.
+\textbf{Rama $i = j$} ($q_1$--$q_3$): apila una $A$ por cada $a$, retira una por cada $b$; al ver $Z$ pasa a $q_3$,
+que lee las $c$ sin tocar la pila. \textbf{Rama $j = k$} ($q_4$--$q_7$): lee las $a$ sin apilar, apila una $B$ por
+cada $b$ y retira una por cada $c$; al ver $Z$ pasa a $q_7$. Un autómata determinista no puede reconocer este
+lenguaje: tendría que decidir, al leer las $b$, si compararlas con las $a$ o con las $c$.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2, q3, q4, q5, q6, q7\}$, $\Sigma = \{a, b, c\}$, $\Gamma = \{Z, A, B\}$ y $F = \{q3, q7\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, \lambda, Z) \ni (q1, Z)$ & $\lambda,\ Z/Z$ \\
+2 & $\delta(q1, a, Z) \ni (q1, AZ)$ & $a,\ Z/AZ$ \\
+3 & $\delta(q1, a, A) \ni (q1, AA)$ & $a,\ A/AA$ \\
+4 & $\delta(q1, b, A) \ni (q2, \lambda)$ & $b,\ A/\lambda$ \\
+5 & $\delta(q2, b, A) \ni (q2, \lambda)$ & $b,\ A/\lambda$ \\
+6 & $\delta(q2, \lambda, Z) \ni (q3, Z)$ & $\lambda,\ Z/Z$ \\
+7 & $\delta(q1, \lambda, Z) \ni (q3, Z)$ & $\lambda,\ Z/Z$ \\
+8 & $\delta(q3, c, Z) \ni (q3, Z)$ & $c,\ Z/Z$ \\
+9 & $\delta(q0, \lambda, Z) \ni (q4, Z)$ & $\lambda,\ Z/Z$ \\
+10 & $\delta(q4, a, Z) \ni (q4, Z)$ & $a,\ Z/Z$ \\
+11 & $\delta(q4, \lambda, Z) \ni (q5, Z)$ & $\lambda,\ Z/Z$ \\
+12 & $\delta(q5, b, Z) \ni (q5, BZ)$ & $b,\ Z/BZ$ \\
+13 & $\delta(q5, b, B) \ni (q5, BB)$ & $b,\ B/BB$ \\
+14 & $\delta(q5, c, B) \ni (q6, \lambda)$ & $c,\ B/\lambda$ \\
+15 & $\delta(q6, c, B) \ni (q6, \lambda)$ & $c,\ B/\lambda$ \\
+16 & $\delta(q6, \lambda, Z) \ni (q7, Z)$ & $\lambda,\ Z/Z$ \\
+17 & $\delta(q5, \lambda, Z) \ni (q7, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{a, b, c\}$ de longitud $\le 7$ y acepta exactamente las del lenguaje.
+\jflap{lista5-346}{AP de 346.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas $\lambda$, \texttt{abcc}, \texttt{aabbccc}; rechazadas \texttt{b}, \texttt{bcaa}, \texttt{bbcbcab}.}}
+\resp El autómata anterior (no determinista, por estado final).
+
+\begin{ejercicio}{347}{*}
+El conjunto de las cadenas con el doble de ceros que de unos.
+\end{ejercicio}
+\proc Sea $d = |w|_0 - 2|w|_1$ en el prefijo leído; $w \in L$ si $d = 0$ al final. La pila guarda $|d|$ con
+el signo en el símbolo: $P$ si sobran ceros y $N$ si faltan. Un 0 suma 1 (apila $P$ o retira $N$). Un 1 resta 2:
+si la cima es $N$ o $Z$ se apilan dos $N$; si la cima es $P$ se retira una y el estado auxiliar $q_1$ resta la
+segunda unidad (retira otra $P$, o apila una $N$ si ya no quedaban). Al ver $Z$ al final ($d = 0$) se acepta.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{Z, P, N\}$ y $F = \{q2\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, 0, Z) \ni (q0, PZ)$ & $0,\ Z/PZ$ \\
+2 & $\delta(q0, 0, P) \ni (q0, PP)$ & $0,\ P/PP$ \\
+3 & $\delta(q0, 0, N) \ni (q0, \lambda)$ & $0,\ N/\lambda$ \\
+4 & $\delta(q0, 1, Z) \ni (q0, NNZ)$ & $1,\ Z/NNZ$ \\
+5 & $\delta(q0, 1, N) \ni (q0, NNN)$ & $1,\ N/NNN$ \\
+6 & $\delta(q0, 1, P) \ni (q1, \lambda)$ & $1,\ P/\lambda$ \\
+7 & $\delta(q1, \lambda, P) \ni (q0, \lambda)$ & $\lambda,\ P/\lambda$ \\
+8 & $\delta(q1, \lambda, Z) \ni (q0, NZ)$ & $\lambda,\ Z/NZ$ \\
+9 & $\delta(q0, \lambda, Z) \ni (q2, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 12$ y acepta exactamente las del lenguaje.
+\jflap{lista5-347}{AP de 347.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas $\lambda$, \texttt{010100}, \texttt{010100001}; rechazadas \texttt{0}, \texttt{10001}, \texttt{100101100}.}}
+\resp El autómata anterior.
+
+\begin{ejercicio}{348}{*}
+Sea $\omega = a_1a_2\ldots a_m \in \Sigma^*$, con $\Sigma = \{0, 1\}$. Para $1 \le k \le m$, considere la subcadena
+$\pi_k = a_1\ldots a_k$. Diremos que $\omega \in L$ si para todo $k$ el número de ceros en $\pi_k$ es mayor o igual al número de unos.
+\end{ejercicio}
+\proc La pila cuenta cuántos ceros sobran: cada 0 apila $X$ y cada 1 retira una. Si llega un 1 cuando la cima es $Z$,
+ese prefijo tiene más unos que ceros y el autómata se bloquea (no hay transición). Como la condición es sobre todos
+los prefijos, el único estado $q_0$ es final: se acepta toda palabra que se pueda leer completa.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{Z, X\}$ y $F = \{q0\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, 0, Z) \ni (q0, XZ)$ & $0,\ Z/XZ$ \\
+2 & $\delta(q0, 0, X) \ni (q0, XX)$ & $0,\ X/XX$ \\
+3 & $\delta(q0, 1, X) \ni (q0, \lambda)$ & $1,\ X/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 12$ y acepta exactamente las del lenguaje.
+\jflap{lista5-348}{AP de 348.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas $\lambda$, \texttt{00101}, \texttt{001001011}; rechazadas \texttt{1}, \texttt{10101}, \texttt{101001101}.}}
+\resp El autómata anterior (determinista). $\lambda \in L$, porque la condición se cumple sin prefijos.
+
+\begin{ejercicio}{349}{*}
+$L = \{a^nb^mc^{n+m} : n, m \in \mathbb{N}\}$.
+\end{ejercicio}
+\proc Se apila una $X$ por cada $a$ y por cada $b$ ($q_0$ y $q_1$); cada $c$ retira una ($q_2$). Al ver $Z$ se acepta en $q_3$.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2, q3\}$, $\Sigma = \{a, b, c\}$, $\Gamma = \{Z, X\}$ y $F = \{q3\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q0, XZ)$ & $a,\ Z/XZ$ \\
+2 & $\delta(q0, a, X) \ni (q0, XX)$ & $a,\ X/XX$ \\
+3 & $\delta(q0, \lambda, Z) \ni (q1, Z)$ & $\lambda,\ Z/Z$ \\
+4 & $\delta(q0, \lambda, X) \ni (q1, X)$ & $\lambda,\ X/X$ \\
+5 & $\delta(q1, b, Z) \ni (q1, XZ)$ & $b,\ Z/XZ$ \\
+6 & $\delta(q1, b, X) \ni (q1, XX)$ & $b,\ X/XX$ \\
+7 & $\delta(q1, \lambda, Z) \ni (q2, Z)$ & $\lambda,\ Z/Z$ \\
+8 & $\delta(q1, \lambda, X) \ni (q2, X)$ & $\lambda,\ X/X$ \\
+9 & $\delta(q2, c, X) \ni (q2, \lambda)$ & $c,\ X/\lambda$ \\
+10 & $\delta(q2, \lambda, Z) \ni (q3, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{a, b, c\}$ de longitud $\le 8$ y acepta exactamente las del lenguaje.
+\jflap{lista5-349}{AP de 349.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas $\lambda$, \texttt{abcc}, \texttt{aabbcccc}; rechazadas \texttt{a}, \texttt{bbcbb}, \texttt{bbcbbccb}.}}
+\resp El autómata anterior.
+
+\begin{ejercicio}{350}{*}
+$L = \{\omega_1\omega_2 : \omega_1 \ne \omega_2'\}$, donde $\omega_2'$ es la palabra $\omega_2$ leída al revés (sobre $\Sigma = \{0, 1\}$).
+\end{ejercicio}
+\proc \textbf{Lectura literal.} El enunciado no pide que $\omega_1$ y $\omega_2$ tengan la misma longitud. Entonces
+toda palabra $w \ne \lambda$ está en $L$: basta partir $\omega_1 = w$, $\omega_2 = \lambda$, y $w \ne \lambda = \lambda'$.
+La única palabra excluida es $\lambda$ (su única partición es $\lambda\lambda$ y $\lambda = \lambda'$). Así $L = \Sigma^+$,
+que reconoce un autómata sin usar la pila:
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1\}$, $\Sigma = \{0, 1\}$, $\Gamma = \{Z\}$ y $F = \{q1\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, 0, Z) \ni (q1, Z)$ & $0,\ Z/Z$ \\
+2 & $\delta(q0, 1, Z) \ni (q1, Z)$ & $1,\ Z/Z$ \\
+3 & $\delta(q1, 0, Z) \ni (q1, Z)$ & $0,\ Z/Z$ \\
+4 & $\delta(q1, 1, Z) \ni (q1, Z)$ & $1,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$ y acepta exactamente las del lenguaje.
+\jflap{lista5-350}{AP de 350, lectura literal ($\Sigma^+$).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{0}, \texttt{10001}, \texttt{100010011}; rechazadas $\lambda$.}}
+\textbf{Lectura con $|\omega_1| = |\omega_2|$} (la que probablemente se pretende). Entonces $\omega_1 = \omega_2'$ equivale a
+que $w$ sea un palíndromo de longitud par, y $L$ son las palabras de longitud par que no son palíndromos. El autómata
+apila la primera mitad ($p_0$), adivina la mitad (transiciones $\lambda$ a $p_1$) y compara cada símbolo de la segunda
+mitad con la cima; al primer desacuerdo pasa a $p_2$, donde sólo vacía la pila símbolo por símbolo. Se acepta en
+$p_3$ si se llegó al fondo después de un desacuerdo: las dos mitades miden lo mismo y no son reflejo una de otra.
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(p0, 0, Z) \ni (p0, 0Z)$ & $0,\ Z/0Z$ \\
+2 & $\delta(p0, 0, 0) \ni (p0, 00)$ & $0,\ 0/00$ \\
+3 & $\delta(p0, 0, 1) \ni (p0, 01)$ & $0,\ 1/01$ \\
+4 & $\delta(p0, 1, Z) \ni (p0, 1Z)$ & $1,\ Z/1Z$ \\
+5 & $\delta(p0, 1, 0) \ni (p0, 10)$ & $1,\ 0/10$ \\
+6 & $\delta(p0, 1, 1) \ni (p0, 11)$ & $1,\ 1/11$ \\
+7 & $\delta(p0, \lambda, Z) \ni (p1, Z)$ & $\lambda,\ Z/Z$ \\
+8 & $\delta(p0, \lambda, 0) \ni (p1, 0)$ & $\lambda,\ 0/0$ \\
+9 & $\delta(p0, \lambda, 1) \ni (p1, 1)$ & $\lambda,\ 1/1$ \\
+10 & $\delta(p1, 0, 0) \ni (p1, \lambda)$ & $0,\ 0/\lambda$ \\
+11 & $\delta(p1, 1, 1) \ni (p1, \lambda)$ & $1,\ 1/\lambda$ \\
+12 & $\delta(p1, 0, 1) \ni (p2, \lambda)$ & $0,\ 1/\lambda$ \\
+13 & $\delta(p1, 1, 0) \ni (p2, \lambda)$ & $1,\ 0/\lambda$ \\
+14 & $\delta(p2, 0, 0) \ni (p2, \lambda)$ & $0,\ 0/\lambda$ \\
+15 & $\delta(p2, 0, 1) \ni (p2, \lambda)$ & $0,\ 1/\lambda$ \\
+16 & $\delta(p2, 1, 0) \ni (p2, \lambda)$ & $1,\ 0/\lambda$ \\
+17 & $\delta(p2, 1, 1) \ni (p2, \lambda)$ & $1,\ 1/\lambda$ \\
+18 & $\delta(p2, \lambda, Z) \ni (p3, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$ y acepta exactamente las del lenguaje.
+\jflap{lista5-350b}{AP de 350 con $|\omega_1| = |\omega_2|$.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{01}, \texttt{100011}, \texttt{10001010}; rechazadas $\lambda$, \texttt{10001}, \texttt{100010011}.}}
+\resp Lectura literal: $L = \Sigma^+$ (primer autómata). Con mitades de igual longitud: palabras de longitud par que no son palíndromos (segundo autómata).
+
+\begin{ejercicio}{351}{*}
+$L = \{ab(ab)^nb(ba)^n : n \in \mathbb{N}\}$.
+\end{ejercicio}
+\proc Se lee el prefijo $ab$ ($q_0 \to q_1 \to q_2$). Cada bloque $ab$ apila una $X$ ($q_2 \to q_3 \to q_2$). La $b$
+central lleva a $q_4$. Cada bloque $ba$ retira una $X$ ($q_4 \to q_5 \to q_4$). Al ver $Z$ en $q_4$ los bloques coinciden
+y se acepta en $q_6$. Ejemplos: $abb$ ($n = 0$), $ababbba$ ($n = 1$).
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2, q3, q4, q5, q6\}$, $\Sigma = \{a, b\}$, $\Gamma = \{Z, X\}$ y $F = \{q6\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q1, Z)$ & $a,\ Z/Z$ \\
+2 & $\delta(q1, b, Z) \ni (q2, Z)$ & $b,\ Z/Z$ \\
+3 & $\delta(q2, a, Z) \ni (q3, XZ)$ & $a,\ Z/XZ$ \\
+4 & $\delta(q2, a, X) \ni (q3, XX)$ & $a,\ X/XX$ \\
+5 & $\delta(q3, b, X) \ni (q2, X)$ & $b,\ X/X$ \\
+6 & $\delta(q2, b, Z) \ni (q4, Z)$ & $b,\ Z/Z$ \\
+7 & $\delta(q2, b, X) \ni (q4, X)$ & $b,\ X/X$ \\
+8 & $\delta(q4, b, X) \ni (q5, X)$ & $b,\ X/X$ \\
+9 & $\delta(q5, a, X) \ni (q4, \lambda)$ & $a,\ X/\lambda$ \\
+10 & $\delta(q4, \lambda, Z) \ni (q6, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{a, b\}$ de longitud $\le 12$ y acepta exactamente las del lenguaje.
+\jflap{lista5-351}{AP de 351.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{abb}, \texttt{ababbba}; rechazadas $\lambda$, \texttt{baaab}, \texttt{baaabaabb}.}}
+\resp El autómata anterior (determinista).
+\par Encuentre las descripciones instantáneas del autómata con la palabra $\omega$ indicada (352--354).
+
+\begin{ejercicio}{352}{*}
+Para el ejercicio 345, $\omega = 00111$.
+\end{ejercicio}
+\proc El autómata de 345 es determinista; su única computación es:
+Ramas de la computación (2 en total):\begin{enumerate}\small \item $(q0,\ 00111,\ Z) \vdash (q0,\ 0111,\ XZ) \vdash (q0,\ 111,\ XXZ) \vdash (q1,\ 11,\ XZ) \vdash (q1,\ 1,\ Z) \vdash (q2,\ 1,\ Z)$ — se detiene sin consumir toda la entrada.
+\item $(q0,\ 00111,\ Z) \vdash (q2,\ 00111,\ Z)$ — se detiene sin consumir toda la entrada.\end{enumerate}
+\resp $00111 \notin L$: después de leer $0011$ la pila vuelve a $Z$, el último 1 no tiene una $X$ que retirar y la entrada no se consume completa.
+
+\begin{ejercicio}{353}{*}
+Para el ejercicio 346, $\omega = aabbcc$.
+\end{ejercicio}
+\proc $aabbcc$ cumple las dos igualdades ($i = j = k = 2$), así que las dos ramas aceptan. Rama $i = j$:
+\begin{center}\small\begin{longtable}{rlllr}\toprule Paso & Estado & Entrada pendiente & Pila (cima a la izquierda) & Transición\\\midrule
+0 & $q0$ & \texttt{aabbcc} & $Z$ & \\
+1 & $q1$ & \texttt{aabbcc} & $Z$ & 1\\
+2 & $q1$ & \texttt{abbcc} & $AZ$ & 2\\
+3 & $q1$ & \texttt{bbcc} & $AAZ$ & 3\\
+4 & $q2$ & \texttt{bcc} & $AZ$ & 4\\
+5 & $q2$ & \texttt{cc} & $Z$ & 5\\
+6 & $q3$ & \texttt{cc} & $Z$ & 6\\
+7 & $q3$ & \texttt{c} & $Z$ & 8\\
+8 & $q3$ & $\lambda$ & $Z$ & 8\\
+\bottomrule\end{longtable}\end{center}
+Rama $j = k$ (se obtiene obligando al autómata a tomar la transición 9 al inicio):
+\begin{center}\small\begin{longtable}{rlllr}\toprule Paso & Estado & Entrada pendiente & Pila (cima a la izquierda) & Transición\\\midrule
+0 & $q0$ & \texttt{aabbcc} & $Z$ & \\
+1 & $q4$ & \texttt{aabbcc} & $Z$ & 1\\
+2 & $q4$ & \texttt{abbcc} & $Z$ & 2\\
+3 & $q4$ & \texttt{bbcc} & $Z$ & 2\\
+4 & $q5$ & \texttt{bbcc} & $Z$ & 3\\
+5 & $q5$ & \texttt{bcc} & $BZ$ & 4\\
+6 & $q5$ & \texttt{cc} & $BBZ$ & 5\\
+7 & $q6$ & \texttt{c} & $BZ$ & 6\\
+8 & $q6$ & $\lambda$ & $Z$ & 7\\
+9 & $q7$ & $\lambda$ & $Z$ & 8\\
+\bottomrule\end{longtable}\end{center}
+(En la segunda tabla las transiciones se numeran dentro de la rama: la 1 es la 9 del autómata completo, la 2 es la 10, etc.)
+\resp $aabbcc$ es aceptada; las dos tablas son sus descripciones instantáneas.
+
+\begin{ejercicio}{354}{*}
+Para el ejercicio 346, $\omega = aaabbc$.
+\end{ejercicio}
+\proc Aquí $i = 3$, $j = 2$, $k = 1$: no se cumple ninguna igualdad. Se muestran todas las ramas de la computación:
+Ramas de la computación (7 en total):\begin{enumerate}\small \item $(q0,\ aaabbc,\ Z) \vdash (q1,\ aaabbc,\ Z) \vdash (q1,\ aabbc,\ AZ) \vdash (q1,\ abbc,\ AAZ) \vdash (q1,\ bbc,\ AAAZ) \vdash (q2,\ bc,\ AAZ) \vdash (q2,\ c,\ AZ)$ — se detiene sin consumir toda la entrada.
+\item $(q0,\ aaabbc,\ Z) \vdash (q1,\ aaabbc,\ Z) \vdash (q3,\ aaabbc,\ Z)$ — se detiene sin consumir toda la entrada.
+\item $(q0,\ aaabbc,\ Z) \vdash (q4,\ aaabbc,\ Z) \vdash (q4,\ aabbc,\ Z) \vdash (q4,\ abbc,\ Z) \vdash (q4,\ bbc,\ Z) \vdash (q5,\ bbc,\ Z) \vdash (q5,\ bc,\ BZ) \vdash (q5,\ c,\ BBZ) \vdash (q6,\ \lambda,\ BZ)$ — consume la entrada pero termina en un estado no final.
+\item $(q0,\ aaabbc,\ Z) \vdash (q4,\ aaabbc,\ Z) \vdash (q4,\ aabbc,\ Z) \vdash (q4,\ abbc,\ Z) \vdash (q4,\ bbc,\ Z) \vdash (q5,\ bbc,\ Z) \vdash (q7,\ bbc,\ Z)$ — se detiene sin consumir toda la entrada.
+\item $(q0,\ aaabbc,\ Z) \vdash (q4,\ aaabbc,\ Z) \vdash (q4,\ aabbc,\ Z) \vdash (q4,\ abbc,\ Z) \vdash (q5,\ abbc,\ Z) \vdash (q7,\ abbc,\ Z)$ — se detiene sin consumir toda la entrada.
+\item $(q0,\ aaabbc,\ Z) \vdash (q4,\ aaabbc,\ Z) \vdash (q4,\ aabbc,\ Z) \vdash (q5,\ aabbc,\ Z) \vdash (q7,\ aabbc,\ Z)$ — se detiene sin consumir toda la entrada.
+\item $(q0,\ aaabbc,\ Z) \vdash (q4,\ aaabbc,\ Z) \vdash (q5,\ aaabbc,\ Z) \vdash (q7,\ aaabbc,\ Z)$ — se detiene sin consumir toda la entrada.\end{enumerate}
+\resp Ninguna rama acepta, así que $aaabbc \notin L$.
+\par Dibuja el diagrama de un autómata con pila $R$ tal que $L = L(R)$ y encuentra las descripciones instantáneas
+de $P$ para la palabra $\omega$ (355--356). $P = (Q, \Sigma, \Gamma, \delta_P, \alpha_0, \varnothing)$ no tiene estados
+finales, así que acepta por pila vacía; $R$ debe aceptar el mismo lenguaje por estado final.
+
+\textbf{Construcción} (Hopcroft et al., 2007, teorema 6.9): $R$ tiene un fondo nuevo y dos estados nuevos. Como JFLAP
+siempre empieza con $Z$ en la pila, en $R$ el fondo nuevo es $Z$ y el fondo original $\alpha_0$ de $P$ se escribe $X$.
+El estado inicial $q_i$ apila $X$ sobre $Z$ y pasa al estado inicial de $P$ ($\lambda, Z/XZ$); después $R$ imita a $P$.
+Si $P$ vacía su pila, en $R$ aparece $Z$ en la cima y una transición $\lambda, Z/\lambda$ lleva al estado final $q_f$.
+
+\begin{ejercicio}{355}{*}
+Autómata $P = (Q, \Sigma, \Gamma, \delta_P, \alpha_0, \varnothing)$, con $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, \alpha_0\}$, el diagrama de la figura 1 de la lista y $\omega = 1011$.
+\end{ejercicio}
+\proc Transiciones de $P$ (un solo estado $A$), tal como aparecen en la figura:
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(A, 0, Z) \ni (A, 00)$ & $0,\ Z/00$ \\
+2 & $\delta(A, 1, Z) \ni (A, 11)$ & $1,\ Z/11$ \\
+3 & $\delta(A, 0, 0) \ni (A, \lambda)$ & $0,\ 0/\lambda$ \\
+4 & $\delta(A, 0, 1) \ni (A, 0)$ & $0,\ 1/0$ \\
+5 & $\delta(A, 1, 0) \ni (A, 1)$ & $1,\ 0/1$ \\
+6 & $\delta(A, 1, 1) \ni (A, \lambda)$ & $1,\ 1/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Observación: la primera transición sustituye $\alpha_0$ por dos copias del símbolo leído (no lo conserva en el
+fondo). Después ninguna transición apila: si el símbolo leído coincide con la cima se retira, y si no, se reemplaza la
+cima por él. Por eso $P$ vacía la pila exactamente en la segunda coincidencia. Por fuerza bruta, $N(P)$ empieza con \texttt{000}, \texttt{111}, \texttt{0011}, \texttt{0110}, \texttt{1001}, \texttt{1100}, \texttt{00100}, \texttt{01000}, \texttt{01111}, \texttt{10000}, \texttt{10111}, \texttt{11011}, \ldots
+\jflap{lista5-355-P}{AP $P$ de 355 (acepta por pila vacía).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{000}, \texttt{0011}, \texttt{0110}; rechazadas \texttt{1011}, $\lambda$, \texttt{01}.}}
+Autómata $R$ (acepta por estado final):
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(qi, \lambda, Z) \ni (A, XZ)$ & $\lambda,\ Z/XZ$ \\
+2 & $\delta(A, 0, X) \ni (A, 00)$ & $0,\ X/00$ \\
+3 & $\delta(A, 1, X) \ni (A, 11)$ & $1,\ X/11$ \\
+4 & $\delta(A, 0, 0) \ni (A, \lambda)$ & $0,\ 0/\lambda$ \\
+5 & $\delta(A, 0, 1) \ni (A, 0)$ & $0,\ 1/0$ \\
+6 & $\delta(A, 1, 0) \ni (A, 1)$ & $1,\ 0/1$ \\
+7 & $\delta(A, 1, 1) \ni (A, \lambda)$ & $1,\ 1/\lambda$ \\
+8 & $\delta(A, \lambda, Z) \ni (qf, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 10$ y acepta exactamente las del lenguaje.
+\jflap{lista5-355-R}{AP $R$ de 355 (por estado final; $L(R) = N(P)$).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{000}, \texttt{0011}, \texttt{0110}; rechazadas \texttt{1011}, $\lambda$, \texttt{01}.}}
+Descripciones instantáneas de $P$ con $\omega = 1011$ ($P$ es determinista):
+Ramas de la computación (1 en total):\begin{enumerate}\small \item $(A,\ 1011,\ Z) \vdash (A,\ 011,\ 11) \vdash (A,\ 11,\ 01) \vdash (A,\ 1,\ 11) \vdash (A,\ \lambda,\ 1)$ — consume la entrada pero la pila no queda vacía.\end{enumerate}
+\resp $R$ es el autómata anterior. $P$ consume $1011$ pero la pila no queda vacía (queda un 1), así que $1011 \notin N(P) = L(R)$.
+
+\begin{ejercicio}{356}{*}
+Autómata $P = (Q, \Sigma, \Gamma, \delta_P, \alpha_0, \varnothing)$, con $\Sigma = \{0, 1\}$, $\Gamma = \{0, 1, \alpha_0\}$, el diagrama de la figura 2 de la lista y $\omega = 0010001$.
+\end{ejercicio}
+\proc Transiciones de $P$ (estados $A$ y $B$), tal como aparecen en la figura:
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(A, 0, Z) \ni (A, 0)$ & $0,\ Z/0$ \\
+2 & $\delta(A, 1, Z) \ni (A, 1)$ & $1,\ Z/1$ \\
+3 & $\delta(A, 0, 0) \ni (A, \lambda)$ & $0,\ 0/\lambda$ \\
+4 & $\delta(A, 0, 0) \ni (A, 11)$ & $0,\ 0/11$ \\
+5 & $\delta(A, 1, 1) \ni (A, \lambda)$ & $1,\ 1/\lambda$ \\
+6 & $\delta(A, 1, 1) \ni (B, 00)$ & $1,\ 1/00$ \\
+7 & $\delta(A, 0, 1) \ni (B, \lambda)$ & $0,\ 1/\lambda$ \\
+8 & $\delta(B, 1, 1) \ni (B, 11)$ & $1,\ 1/11$ \\
+9 & $\delta(B, 0, 0) \ni (B, 1)$ & $0,\ 0/1$ \\
+10 & $\delta(B, 0, 0) \ni (A, 00)$ & $0,\ 0/00$ \\
+11 & $\delta(B, 0, 1) \ni (A, \lambda)$ & $0,\ 1/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+$P$ es no determinista (por ejemplo, las transiciones 3 y 4 leen 0 con 0 en la cima). Por fuerza bruta, $N(P)$ empieza con \texttt{00}, \texttt{10}, \texttt{11}, \texttt{0000}, \texttt{0010}, \texttt{0011}, \texttt{11000}, \texttt{000100}, \texttt{000101}, \texttt{110000}, \ldots
+\jflap{lista5-356-P}{AP $P$ de 356 (acepta por pila vacía).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{00}, \texttt{0011}, \texttt{0010001}; rechazadas \texttt{0}, \texttt{01}, \texttt{0001}.}}
+Autómata $R$ (acepta por estado final):
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(qi, \lambda, Z) \ni (A, XZ)$ & $\lambda,\ Z/XZ$ \\
+2 & $\delta(A, 0, X) \ni (A, 0)$ & $0,\ X/0$ \\
+3 & $\delta(A, 1, X) \ni (A, 1)$ & $1,\ X/1$ \\
+4 & $\delta(A, 0, 0) \ni (A, \lambda)$ & $0,\ 0/\lambda$ \\
+5 & $\delta(A, 0, 0) \ni (A, 11)$ & $0,\ 0/11$ \\
+6 & $\delta(A, 1, 1) \ni (A, \lambda)$ & $1,\ 1/\lambda$ \\
+7 & $\delta(A, 1, 1) \ni (B, 00)$ & $1,\ 1/00$ \\
+8 & $\delta(A, 0, 1) \ni (B, \lambda)$ & $0,\ 1/\lambda$ \\
+9 & $\delta(B, 1, 1) \ni (B, 11)$ & $1,\ 1/11$ \\
+10 & $\delta(B, 0, 0) \ni (B, 1)$ & $0,\ 0/1$ \\
+11 & $\delta(B, 0, 0) \ni (A, 00)$ & $0,\ 0/00$ \\
+12 & $\delta(B, 0, 1) \ni (A, \lambda)$ & $0,\ 1/\lambda$ \\
+13 & $\delta(A, \lambda, Z) \ni (qf, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+14 & $\delta(B, \lambda, Z) \ni (qf, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{0, 1\}$ de longitud $\le 9$ y acepta exactamente las del lenguaje.
+\jflap{lista5-356-R}{AP $R$ de 356 (por estado final; $L(R) = N(P)$).\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{00}, \texttt{0011}, \texttt{0010001}; rechazadas \texttt{0}, \texttt{01}, \texttt{0001}.}}
+Descripciones instantáneas de una computación de $P$ que acepta $\omega = 0010001$:
+\begin{center}\small\begin{longtable}{rlllr}\toprule Paso & Estado & Entrada pendiente & Pila (cima a la izquierda) & Transición\\\midrule
+0 & $A$ & \texttt{0010001} & $Z$ & \\
+1 & $A$ & \texttt{010001} & $0$ & 1\\
+2 & $A$ & \texttt{10001} & $11$ & 4\\
+3 & $B$ & \texttt{0001} & $001$ & 6\\
+4 & $B$ & \texttt{001} & $101$ & 9\\
+5 & $A$ & \texttt{01} & $01$ & 11\\
+6 & $A$ & \texttt{1} & $1$ & 3\\
+7 & $A$ & $\lambda$ & $\lambda$ & 5\\
+\bottomrule\end{longtable}\end{center}
+\resp $R$ es el autómata anterior y $0010001 \in N(P)$: la computación de la tabla consume la palabra y vacía la pila.
+
+\begin{ejercicio}{357}{*}
+Construya un autómata con pila (PDA) que acepte el lenguaje $L = \{a^nb^ma^n : m, n \ge 1\}$ por pila vacía.
+\end{ejercicio}
+\proc Se apila una $A$ por cada $a$ inicial; las $b$ no tocan la pila (pero exigen al menos una $A$, o sea $n \ge 1$);
+cada $a$ final retira una $A$. Cuando queda $Z$, la transición $\lambda, Z/\lambda$ vacía la pila.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2\}$, $\Sigma = \{a, b\}$, $\Gamma = \{Z, A\}$ y $F = \varnothing \text{ (acepta por pila vacía)}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q0, AZ)$ & $a,\ Z/AZ$ \\
+2 & $\delta(q0, a, A) \ni (q0, AA)$ & $a,\ A/AA$ \\
+3 & $\delta(q0, b, A) \ni (q1, A)$ & $b,\ A/A$ \\
+4 & $\delta(q1, b, A) \ni (q1, A)$ & $b,\ A/A$ \\
+5 & $\delta(q1, a, A) \ni (q2, \lambda)$ & $a,\ A/\lambda$ \\
+6 & $\delta(q2, a, A) \ni (q2, \lambda)$ & $a,\ A/\lambda$ \\
+7 & $\delta(q2, \lambda, Z) \ni (q2, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{a, b\}$ de longitud $\le 11$ y acepta exactamente las del lenguaje.
+\jflap{lista5-357}{AP de 357.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{aba}, \texttt{abbbba}, \texttt{aabbbbbaa}; rechazadas $\lambda$, \texttt{baaba}, \texttt{baaababab}.}}
+\resp El autómata anterior.
+
+\begin{ejercicio}{358}{*}
+Construya un PDA que acepte el lenguaje $L = \{a^nb^{2n} : n \ge 1\}$ por pila vacía.
+\end{ejercicio}
+\proc Cada $a$ apila dos $A$ y cada $b$ retira una. Al ver $Z$ se vacía la pila.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1\}$, $\Sigma = \{a, b\}$, $\Gamma = \{Z, A\}$ y $F = \varnothing \text{ (acepta por pila vacía)}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q0, AAZ)$ & $a,\ Z/AAZ$ \\
+2 & $\delta(q0, a, A) \ni (q0, AAA)$ & $a,\ A/AAA$ \\
+3 & $\delta(q0, b, A) \ni (q1, \lambda)$ & $b,\ A/\lambda$ \\
+4 & $\delta(q1, b, A) \ni (q1, \lambda)$ & $b,\ A/\lambda$ \\
+5 & $\delta(q1, \lambda, Z) \ni (q1, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{a, b\}$ de longitud $\le 12$ y acepta exactamente las del lenguaje.
+\jflap{lista5-358}{AP de 358.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{abb}, \texttt{aabbbb}, \texttt{aaabbbbbb}; rechazadas $\lambda$, \texttt{baaab}, \texttt{baaababaa}.}}
+\resp El autómata anterior.
+
+\begin{ejercicio}{359}{*}
+Obtenga el PDA que acepte el lenguaje $L = \{a^mb^mc^n : m, n \ge 1\}$ por pila vacía.
+\end{ejercicio}
+\proc Se comparan las $a$ con las $b$ como en $a^mb^m$; luego se leen las $c$ (al menos una) sin tocar la pila y al final $\lambda, Z/\lambda$ la vacía.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2, q3\}$, $\Sigma = \{a, b, c\}$, $\Gamma = \{Z, A\}$ y $F = \varnothing \text{ (acepta por pila vacía)}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q0, AZ)$ & $a,\ Z/AZ$ \\
+2 & $\delta(q0, a, A) \ni (q0, AA)$ & $a,\ A/AA$ \\
+3 & $\delta(q0, b, A) \ni (q1, \lambda)$ & $b,\ A/\lambda$ \\
+4 & $\delta(q1, b, A) \ni (q1, \lambda)$ & $b,\ A/\lambda$ \\
+5 & $\delta(q1, c, Z) \ni (q2, Z)$ & $c,\ Z/Z$ \\
+6 & $\delta(q2, c, Z) \ni (q2, Z)$ & $c,\ Z/Z$ \\
+7 & $\delta(q2, \lambda, Z) \ni (q3, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{a, b, c\}$ de longitud $\le 8$ y acepta exactamente las del lenguaje.
+\jflap{lista5-359}{AP de 359.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{abc}, \texttt{abcccc}, \texttt{aabbcccc}; rechazadas $\lambda$, \texttt{bbcc}, \texttt{bbcbbcca}.}}
+\resp El autómata anterior.
+
+\begin{ejercicio}{360}{*}
+Construya un PDA que acepte el lenguaje $L = \{a^nb^ma^n : m, n \ge 1\}$ por estado final.
+\end{ejercicio}
+\proc El mismo autómata de 357, pero al ver $Z$ en $q_2$ pasa al estado final $q_3$ sin vaciar la pila.
+$M = (Q, \Sigma, \Gamma, \delta, q0, Z, F)$ con $Q = \{q0, q1, q2, q3\}$, $\Sigma = \{a, b\}$, $\Gamma = \{Z, A\}$ y $F = \{q3\}$. $Z$ es el fondo de la pila ($\alpha_0$ en la notación de la lista).
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q0, AZ)$ & $a,\ Z/AZ$ \\
+2 & $\delta(q0, a, A) \ni (q0, AA)$ & $a,\ A/AA$ \\
+3 & $\delta(q0, b, A) \ni (q1, A)$ & $b,\ A/A$ \\
+4 & $\delta(q1, b, A) \ni (q1, A)$ & $b,\ A/A$ \\
+5 & $\delta(q1, a, A) \ni (q2, \lambda)$ & $a,\ A/\lambda$ \\
+6 & $\delta(q2, a, A) \ni (q2, \lambda)$ & $a,\ A/\lambda$ \\
+7 & $\delta(q2, \lambda, Z) \ni (q3, Z)$ & $\lambda,\ Z/Z$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{a, b\}$ de longitud $\le 11$ y acepta exactamente las del lenguaje.
+\jflap{lista5-360}{AP de 360.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{aba}, \texttt{abbbba}, \texttt{aabbbbbaa}; rechazadas $\lambda$, \texttt{baaba}, \texttt{baaababab}.}}
+\resp El autómata anterior.
+
+\begin{ejercicio}{361}{*}
+Dado el lenguaje $L = \{a^mb^n : n < m\}$, derive: (a) una gramática independiente de contexto que acepte $L$; (b) un PDA que acepte $L$ por pila vacía; (c) un PDA que acepte $L$ por estado final.
+\end{ejercicio}
+\proc \textbf{(a)} $a^mb^n$ con $m > n$ se escribe $a^{m-n}\,a^nb^n$ con $m - n \ge 1$: $S$ genera una o más $a$
+sueltas y $T$ genera $a^nb^n$.
+\[\begin{aligned}S &\to aS \mid aT \\ T &\to aTb \mid \lambda\end{aligned}\]
+Se comprobó la gramática contra la definición del lenguaje en todas las palabras sobre $\{a, b\}$ de longitud $\le 11$: coinciden.
+\jflap{lista5-361a}{(a) Gramática de 361.\\ {\footnotesize\upshape Multiple Brute Force Parse en JFLAP: generadas \texttt{a}, \texttt{aaaab}, \texttt{aaaaaaabb}; no generadas \texttt{b}, \texttt{baaba}, \texttt{baaababba}.}}
+\textbf{(b)} Se apila una $A$ por cada $a$ y cada $b$ retira una. Al terminar debe quedar \emph{al menos} una $A$:
+la transición $\lambda, A/\lambda$ a $q_2$ exige ver una $A$ en la cima, y en $q_2$ se vacía el resto de la pila.
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q0, AZ)$ & $a,\ Z/AZ$ \\
+2 & $\delta(q0, a, A) \ni (q0, AA)$ & $a,\ A/AA$ \\
+3 & $\delta(q0, b, A) \ni (q1, \lambda)$ & $b,\ A/\lambda$ \\
+4 & $\delta(q1, b, A) \ni (q1, \lambda)$ & $b,\ A/\lambda$ \\
+5 & $\delta(q0, \lambda, A) \ni (q2, \lambda)$ & $\lambda,\ A/\lambda$ \\
+6 & $\delta(q1, \lambda, A) \ni (q2, \lambda)$ & $\lambda,\ A/\lambda$ \\
+7 & $\delta(q2, \lambda, A) \ni (q2, \lambda)$ & $\lambda,\ A/\lambda$ \\
+8 & $\delta(q2, \lambda, Z) \ni (q2, \lambda)$ & $\lambda,\ Z/\lambda$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por pila vacía) con todas las palabras sobre $\{a, b\}$ de longitud $\le 11$ y acepta exactamente las del lenguaje.
+\jflap{lista5-361b}{(b) AP de 361 por pila vacía.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Empty Stack}): aceptadas \texttt{a}, \texttt{aaaab}, \texttt{aaaaaaabb}; rechazadas $\lambda$, \texttt{baaba}, \texttt{baaababba}.}}
+\textbf{(c)} Lo mismo, pero con $\lambda, A/A$ al estado final $q_2$ cuando todavía queda una $A$.
+\begin{center}\small\begin{longtable}{rll}\toprule \# & Transición & Etiqueta en JFLAP\\\midrule
+1 & $\delta(q0, a, Z) \ni (q0, AZ)$ & $a,\ Z/AZ$ \\
+2 & $\delta(q0, a, A) \ni (q0, AA)$ & $a,\ A/AA$ \\
+3 & $\delta(q0, b, A) \ni (q1, \lambda)$ & $b,\ A/\lambda$ \\
+4 & $\delta(q1, b, A) \ni (q1, \lambda)$ & $b,\ A/\lambda$ \\
+5 & $\delta(q0, \lambda, A) \ni (q2, A)$ & $\lambda,\ A/A$ \\
+6 & $\delta(q1, \lambda, A) \ni (q2, A)$ & $\lambda,\ A/A$ \\
+\bottomrule\end{longtable}\end{center}
+Se simuló el autómata (aceptación por estado final) con todas las palabras sobre $\{a, b\}$ de longitud $\le 11$ y acepta exactamente las del lenguaje.
+\jflap{lista5-361c}{(c) AP de 361 por estado final.\\ {\footnotesize\upshape Multiple Run en JFLAP (\textit{Accept by Final State}): aceptadas \texttt{a}, \texttt{aaaab}, \texttt{aaaaaaabb}; rechazadas $\lambda$, \texttt{baaba}, \texttt{baaababba}.}}
+\resp (a) $S \to aS \mid aT$, $T \to aTb \mid \lambda$; (b) y (c) los autómatas anteriores.
+
+\end{document}

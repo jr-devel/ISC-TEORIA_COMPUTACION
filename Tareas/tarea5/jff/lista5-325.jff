@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<structure>
+  <type>grammar</type>
+  <production>
+    <left>S</left>
+    <right>N</right>
+  </production>
+  <production>
+    <left>S</left>
+    <right>D</right>
+  </production>
+  <production>
+    <left>D</left>
+    <right>aE</right>
+  </production>
+  <production>
+    <left>D</left>
+    <right>bE</right>
+  </production>
+  <production>
+    <left>E</left>
+    <right>aaE</right>
+  </production>
+  <production>
+    <left>E</left>
+    <right>abE</right>
+  </production>
+  <production>
+    <left>E</left>
+    <right>baE</right>
+  </production>
+  <production>
+    <left>E</left>
+    <right>bbE</right>
+  </production>
+  <production>
+    <left>E</left>
+    <right />
+  </production>
+  <production>
+    <left>N</left>
+    <right>aNa</right>
+  </production>
+  <production>
+    <left>N</left>
+    <right>bNb</right>
+  </production>
+  <production>
+    <left>N</left>
+    <right>aEb</right>
+  </production>
+  <production>
+    <left>N</left>
+    <right>bEa</right>
+  </production>
+</structure>

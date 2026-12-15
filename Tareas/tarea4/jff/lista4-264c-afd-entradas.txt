@@ -1,6 +1,0 @@
-a
-ab
-bb
-aa
-ba
-bba

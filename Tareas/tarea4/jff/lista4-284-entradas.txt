@@ -1,6 +1,0 @@
-cd
-dc
-ccc
-cc
-d
-dcc

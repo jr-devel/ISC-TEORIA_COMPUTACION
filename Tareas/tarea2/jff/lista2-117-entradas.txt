@@ -1,6 +1,0 @@
-b
-abbb
-abbabb
-abbabba
-baba
-baabbba

@@ -1,6 +1,0 @@
-c
-bbbc
-abbbcc
-a
-bbcb
-abbbc

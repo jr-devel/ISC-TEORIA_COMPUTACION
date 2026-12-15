@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<structure>
+  <type>grammar</type>
+  <production>
+    <left>E</left>
+    <right>E+E</right>
+  </production>
+  <production>
+    <left>E</left>
+    <right>E*E</right>
+  </production>
+  <production>
+    <left>E</left>
+    <right>(E)</right>
+  </production>
+  <production>
+    <left>E</left>
+    <right>id</right>
+  </production>
+</structure>

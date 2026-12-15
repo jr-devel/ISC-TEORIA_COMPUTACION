@@ -1,5 +1,0 @@
-ab
-ba
-aa
-b
-a
