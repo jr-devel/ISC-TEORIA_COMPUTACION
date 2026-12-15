@@ -34,6 +34,10 @@ DIR8 = os.path.join(RAIZ, "automatas", "practica9", "maquinas")
 DOC = os.path.join(RAIZ, "docs", "practica9", "02b-listas-7-8.md")
 DATOS = os.path.join(RAIZ, "tests", "datos", "jflap_p9.json")
 COLOR = {"origen": "blue", "lee": "red", "escribe": "teal", "destino": "purple", "mueve": "orange"}
+# Un color por regla (se repiten cada 12; dos reglas seguidas nunca comparten color)
+PALETA = ["1F77B4", "D62728", "2CA02C", "9467BD", "E67E00", "8C564B", "C2188B", "0E8C8C", "6B8E23", "1A237E",
+          "B8860B", "455A64"]
+ANCHO = 56
 
 
 def binario(n):
@@ -248,6 +252,36 @@ def color_regla(cod):
     return "$" + "\\color{gray}{\\texttt{1}}".join(partes) + "$"
 
 
+def color_id(k):
+    return f"\\color[HTML]{{{PALETA[(k - 1) % len(PALETA)]}}}"
+
+
+def chip(k):
+    return f"${color_id(k)}{{\\textbf{{{k}}}}}$"
+
+
+def codigo_coloreado(c):
+    """⟨M⟩ con cada regla en su color y los 11 que separan las reglas en gris, en renglones de ANCHO símbolos."""
+    trozos = []
+    for k, (_, cod) in enumerate(c.transiciones, 1):
+        if k > 1:
+            trozos.append(("11", "\\color{gray}"))
+        trozos.append((cod, color_id(k)))
+    renglones, actual, n = [], [], 0
+    for texto, col in trozos:
+        while texto:
+            cabe = ANCHO - n
+            parte, texto = texto[:cabe], texto[cabe:]
+            actual.append(f"{col}{{\\texttt{{{parte}}}}}")
+            n += len(parte)
+            if n == ANCHO:
+                renglones.append(actual)
+                actual, n = [], 0
+    if actual:
+        renglones.append(actual)
+    return "\n".join(["| ⟨M⟩ |", "|---|"] + ["| $" + "".join(r) + "$ |" for r in renglones])
+
+
 def veredicto(v):
     return {"acepta": "$\\color{teal}{\\textsf{acepta}}$", "rechaza": "$\\color{red}{\\textsf{no acepta}}$"}.get(v, v)
 
@@ -328,14 +362,14 @@ def seccion(clave, lista, sigma, tipo, nombre, filas, corridas):
         e = f"{est[k][0]} | {est[k][1][0]} | `{est[k][1][1]}`" if k < len(est) else " | | "
         x = f"{sim[k][0]} | {sim[k][1][0]} | `{sim[k][1][1]}`" if k < len(sim) else " | | "
         s.append(f"| {e} | | {x} |")
-    s += ["", "| Regla de M | Con los números del código | Código |", "|-----------|-----------|----------------------------|"]
-    for t, cod in c.transiciones:
+    s += ["", "| # | Regla de M | Con los números del código | Código |", "|--|-----------|-----------|----------------------------|"]
+    for k, (t, cod) in enumerate(c.transiciones, 1):
         e, x = c.estados, c.simbolos
-        s.append(f"| δ({t.origen}, {mostrar(t.lee[0]).replace('B', '□')}) = ({t.destino}, "
+        s.append(f"| {chip(k)} | δ({t.origen}, {mostrar(t.lee[0]).replace('B', '□')}) = ({t.destino}, "
                  f"{mostrar(t.escribe[0]).replace('B', '□')}, {t.mueve[0]}) | "
                  f"δ(q{e[t.origen]}, X{x[t.lee[0]]}) = (q{e[t.destino]}, X{x[t.escribe[0]]}, {t.mueve[0]}) | {color_regla(cod)} |")
-    s += ["", f"⟨M⟩ tiene {len(c.codigo)} símbolos (las reglas en este orden, separadas por `11`):", "", "```text",
-          partir(c.codigo), "```", ""]
+    s += ["", f"⟨M⟩ tiene {len(c.codigo)} símbolos: las {len(c.transiciones)} reglas en este orden, cada una en el color de "
+          "su número y separadas por `11` (en gris):", "", codigo_coloreado(c), ""]
     if tipo == "generador":
         s += [f"**Corridas.** M empieza con la cinta vacía, así que ⟨M, λ⟩ = ⟨M⟩`111`. Se corrió M hasta que su cinta quedó "
               "como indica la tabla y la MTU hasta que M completó ese mismo número de pasos (cada paso de M termina cuando "
