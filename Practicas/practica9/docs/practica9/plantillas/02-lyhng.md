@@ -1,0 +1,3 @@
+## 2.5. Las mismas 18 simulaciones en las otras dos MTU
+
+Las 18 entradas se corrieron también en la MTU original de Copstein y Melo (la copia para JFLAP 7.1, con la misma cadena ⟨M, w⟩) y en la de lyhng (CS 154), con la cadena en su formato. El formato de lyhng tiene w primero, reglas con D y F con los estados de aceptación; en él el blanco es 1, L = 1 y R = 11, y no hay S. Para la máquina de $0^*1^*$ se usó la versión equivalente sin S de la Práctica 8. Con `--capturar`, `p9_mtu.py` genera esas cadenas. La MTU de lyhng termina en sus estados accept o reject, los dos finales en JFLAP, y deja A o R bajo la cabeza; lo que cuenta es la letra.

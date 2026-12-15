@@ -1,0 +1,35 @@
+digraph MTU {
+  rankdir=TB; nodesep=0.45; ranksep=0.5; newrank=true;
+  node [shape=box, style="rounded,filled", fillcolor="#F4F4F6", color="#555555", fontname="DejaVu Sans", fontsize=10.5];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+  A  [label="A1–A6\nbusca 111 y copia w\nen la cinta 2"];
+  A7 [label="A7–A9 (nuevo)\nsi w = λ, escribe □ = 000", fillcolor="#E8F3EA", color="#2E7D32"];
+  B1 [label="B1\nq1 en la cinta 3"];
+  K  [label="C7–C9, K1–K3 (nuevo)\n¿la cinta 3 dice 00 (q2)?", fillcolor="#E8F3EA", color="#2E7D32"];
+  ACC [label="ACEPTA (nuevo)\núnico estado final", peripheries=2, fillcolor="#E8F3EA", color="#2E7D32", fontsize=9.5];
+  C  [label="C1–C5\nbusca una regla cuyo\nestado sea el de la cinta 3"];
+  C6 [label="C6\nno hay regla:\nse detiene y rechaza", fillcolor="#FBEAEA", color="#B23A3A"];
+  D  [label="D1, D3\n¿la regla lee el símbolo\nbajo la cabeza?"];
+  F  [label="F1–F9\nescribe el símbolo nuevo\n(se apoya en la cinta 4)"];
+  G  [label="G0 (nuevo), G1, G2\nborra el estado y escribe\nel destino en la cinta 3"];
+  M  [label="M1, M2\nlee el movimiento"];
+  MR [label="M3\nderecha"]; ML [label="M4, M7\nizquierda\n(M7 ya admite □)"]; S1 [label="S1 (nuevo)\n000 = S", fillcolor="#E8F3EA", color="#2E7D32"];
+  R  [label="R1–R4 (nuevo)\nal final: agrega 1 000\n(antes: M5, final)", fillcolor="#E8F3EA", color="#2E7D32"];
+  L  [label="L1–L3 (nuevo)\nal principio: agrega 000 1\n(antes: se atoraba)", fillcolor="#E8F3EA", color="#2E7D32"];
+  M6 [label="M6\nregresa al inicio de la cinta 1"];
+  A -> A7 [label="w = λ"]; A -> B1; A7 -> B1; B1 -> C;
+  C -> D [label="mismo estado"]; C -> C6 [label="llega a 111"]; D -> C [label="otro símbolo:\nsiguiente regla"];
+  D -> F [label="coincide"]; F -> G; G -> M;
+  M -> ML [label="0"]; ML -> MR [style=invis]; MR -> S1 [style=invis]; M -> MR [xlabel="00 "]; M -> S1 [xlabel="000 "];
+  MR -> R [label="□"]; ML -> L [label="□"];
+  MR -> M6; ML -> M6; S1 -> M6; R -> M6; L -> M6;
+  M6 -> K; ACC -> K [dir=back, label="sí"]; K -> C [label="no"];
+  
+  
+
+  { rank=same; A; A7; B1; }
+  { rank=same; ACC; K; C; C6; }
+  { rank=same; D; F; G; }
+  { rank=same; M; MR; ML; S1; }
+  { rank=same; R; L; M6; }
+}
