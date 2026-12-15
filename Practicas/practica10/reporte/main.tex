@@ -1,0 +1,39 @@
+\documentclass[12pt]{article}
+
+% ---------------------------------------------------------------------
+%  Datos de la práctica
+% ---------------------------------------------------------------------
+\newcommand{\NumPractica}{10}
+\newcommand{\TituloPractica}{Uso de AUTECH para identificar la detención de una máquina de Turing en problemas decidibles y modelado de problemas computacionales}
+\newcommand{\PracticaCorta}{Práctica \NumPractica}
+\newcommand{\Alumno}{Rico Espluga Juan Diego}
+\newcommand{\Boleta}{2025630474}
+\newcommand{\Grupo}{4CV4}
+\newcommand{\Docente}{Gabriel Hurtado Avilés}
+\newcommand{\FechaEntrega}{14 de diciembre de 2026}
+
+\input{preambulo}
+\addbibresource{referencias.bib}
+
+
+\begin{document}
+\input{portada}
+
+\tableofcontents
+\clearpage
+
+\section{Objetivo}
+Analizar con el simulador de máquinas de Turing de AUTECH la detención de máquinas que deciden problemas, modelar problemas computacionales clásicos con conceptos de la Teoría de la Computación y relacionar esos conceptos con las fases de un compilador.
+
+\input{secciones/00-introduccion}
+\input{secciones/01-detencion}
+\input{secciones/02-modelado}
+\input{secciones/03-compiladores}
+\input{secciones/04-software}
+\input{secciones/conclusiones}
+
+\clearpage
+\nocite{*}
+\printbibliography[title={Referencias}]
+
+\end{document}

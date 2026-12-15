@@ -1,0 +1,554 @@
+{
+ "393": {
+  "tipo": "lenguaje",
+  "sigma": "01",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "",
+    "01",
+    "100110",
+    "00110110",
+    "01110001",
+    "1100",
+    "0110",
+    "0",
+    "000010",
+    "0001110",
+    "1000111",
+    "1111111",
+    "011",
+    "11010"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "01",
+    "pasos": 7,
+    "estado": "OK"
+   },
+   "rechazada": {
+    "cadena": "11010",
+    "pasos": 21,
+    "estado": "OK"
+   }
+  }
+ },
+ "394": {
+  "tipo": "lenguaje",
+  "sigma": "01",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "1",
+    "0010111",
+    "1001011",
+    "1101100",
+    "001011110",
+    "011",
+    "",
+    "0",
+    "010100",
+    "0011010",
+    "1111111",
+    "1101",
+    "01",
+    "0011"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "011",
+    "pasos": 14,
+    "estado": "OK"
+   },
+   "rechazada": {
+    "cadena": "0011",
+    "pasos": 18,
+    "estado": "OK"
+   }
+  }
+ },
+ "395": {
+  "tipo": "lenguaje",
+  "sigma": "abc",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "",
+    "abc",
+    "aabbcc",
+    "aaabbbccc",
+    "aaaabbbbcccc",
+    "a",
+    "bcbccc",
+    "acacacc",
+    "bcbcbcc",
+    "ccccccc",
+    "aabbc",
+    "abcabc",
+    "acb"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "abc",
+    "pasos": 8,
+    "estado": "OK"
+   },
+   "rechazada": {
+    "cadena": "aabbc",
+    "pasos": 13,
+    "estado": "OK"
+   }
+  }
+ },
+ "396": {
+  "tipo": "funcion",
+  "sigma": "01",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "0",
+    "1",
+    "11",
+    "101",
+    "1100",
+    "11111",
+    "",
+    "111"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "11",
+    "pasos": 7,
+    "estado": "OK"
+   }
+  }
+ },
+ "397": {
+  "tipo": "funcion",
+  "sigma": "01",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "0",
+    "1",
+    "10",
+    "101",
+    "111",
+    "1101",
+    "11"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "10",
+    "pasos": 9,
+    "estado": "OK"
+   }
+  }
+ },
+ "398": {
+  "tipo": "funcion",
+  "sigma": "01",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "",
+    "0",
+    "01",
+    "011",
+    "1101",
+    "10010",
+    "10"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "01",
+    "pasos": 24,
+    "estado": "OK"
+   }
+  }
+ },
+ "399": {
+  "tipo": "funcion",
+  "sigma": "1",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "",
+    "1",
+    "11",
+    "111",
+    "11111",
+    "11111111",
+    "1111"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "11",
+    "pasos": 25,
+    "estado": "OK"
+   }
+  }
+ },
+ "400": {
+  "tipo": "funcion",
+  "sigma": "ab",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "",
+    "a",
+    "ab",
+    "abb",
+    "aabab",
+    "babba",
+    "baab"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "ab",
+    "pasos": 22,
+    "estado": "OK"
+   }
+  }
+ },
+ "401": {
+  "tipo": "funcion",
+  "sigma": "1",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "1",
+    "11",
+    "111",
+    "1111",
+    "11111",
+    "1111111",
+    "11111111"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "11",
+    "pasos": 4,
+    "estado": "OK"
+   }
+  }
+ },
+ "402": {
+  "tipo": "generador",
+  "sigma": "a",
+  "pasos": {
+   "generada": {
+    "cadena": "",
+    "pasos": 483,
+    "estado": "OK"
+   }
+  }
+ },
+ "403": {
+  "tipo": "generador",
+  "sigma": "01",
+  "pasos": {
+   "generada": {
+    "cadena": "",
+    "pasos": 192,
+    "estado": "OK"
+   }
+  }
+ },
+ "404": {
+  "tipo": "funcion",
+  "sigma": "01",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "1",
+    "11",
+    "101",
+    "1101",
+    "0111",
+    "111111",
+    "0"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "11",
+    "pasos": 3,
+    "estado": "OK"
+   }
+  }
+ },
+ "405": {
+  "tipo": "funcion",
+  "sigma": "1+",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "11+111",
+    "+11",
+    "1+",
+    "+",
+    "1+1",
+    "11+",
+    "111",
+    "1+1+1"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Reject",
+    "Reject"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "11+111",
+    "pasos": 14,
+    "estado": "OK"
+   },
+   "rechazada": {
+    "cadena": "111",
+    "pasos": 3,
+    "estado": "OK"
+   }
+  }
+ },
+ "406": {
+  "tipo": "lenguaje",
+  "sigma": "()",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "",
+    "()",
+    "()()()",
+    "(()())()",
+    "()()()()",
+    "()((()))",
+    "(",
+    "(((()(",
+    "(((()((",
+    ")(((()(",
+    ")))))))",
+    "(()",
+    "())()",
+    ")("
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "()",
+    "pasos": 8,
+    "estado": "OK"
+   },
+   "rechazada": {
+    "cadena": "(((()(",
+    "pasos": 9,
+    "estado": "OK"
+   }
+  }
+ },
+ "407": {
+  "tipo": "funcion",
+  "sigma": "1*",
+  "pasos": {
+   "aceptada": {
+    "cadena": "11*111",
+    "pasos": 29,
+    "estado": "OK"
+   },
+   "rechazada": {
+    "cadena": "1*1*1",
+    "pasos": 3,
+    "estado": "OK"
+   }
+  }
+ },
+ "408": {
+  "tipo": "lenguaje",
+  "sigma": "ab",
+  "multiple": {
+   "estado": "OK",
+   "cadenas": [
+    "b",
+    "aba",
+    "aabaa",
+    "aaabaaa",
+    "aaaabaaaa",
+    "",
+    "a",
+    "abbaaa",
+    "ababbaa",
+    "bbbbbbb",
+    "abaa",
+    "aabab"
+   ],
+   "veredictos": [
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Accept",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject",
+    "Reject"
+   ]
+  },
+  "pasos": {
+   "aceptada": {
+    "cadena": "aba",
+    "pasos": 4,
+    "estado": "OK"
+   },
+   "rechazada": {
+    "cadena": "aabab",
+    "pasos": 4,
+    "estado": "OK"
+   }
+  }
+ }
+}

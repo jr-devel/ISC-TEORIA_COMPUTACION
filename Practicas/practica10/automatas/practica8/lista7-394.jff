@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<structure>
+  <type>turing</type>
+  <automaton>
+    <block id="0" name="qa">
+      <tag>Machine0</tag>
+      <x>112.2</x>
+      <y>383.8</y>
+      <initial />
+    </block>
+    <block id="1" name="q3">
+      <tag>Machine0</tag>
+      <x>290.8</x>
+      <y>383.8</y>
+    </block>
+    <block id="2" name="q0">
+      <tag>Machine0</tag>
+      <x>469.2</x>
+      <y>383.8</y>
+    </block>
+    <block id="3" name="q1">
+      <tag>Machine0</tag>
+      <x>647.8</x>
+      <y>194.8</y>
+    </block>
+    <block id="4" name="q2">
+      <tag>Machine0</tag>
+      <x>647.8</x>
+      <y>514.2</y>
+    </block>
+    <block id="5" name="qf">
+      <tag>Machine0</tag>
+      <x>647.8</x>
+      <y>332.8</y>
+      <final />
+    </block>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>0</read>
+      <write>0</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>1</to>
+      <read>1</read>
+      <write>X</write>
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>2</from>
+      <to>3</to>
+      <read>0</read>
+      <write>X</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>2</from>
+      <to>4</to>
+      <read>1</read>
+      <write>X</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>2</from>
+      <to>2</to>
+      <read>X</read>
+      <write>X</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>2</from>
+      <to>5</to>
+      <read />
+      <write />
+      <move>S</move>
+    </transition>
+    <transition>
+      <from>3</from>
+      <to>3</to>
+      <read>0</read>
+      <write>0</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>3</from>
+      <to>3</to>
+      <read>X</read>
+      <write>X</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>3</from>
+      <to>1</to>
+      <read>1</read>
+      <write>X</write>
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>4</from>
+      <to>4</to>
+      <read>1</read>
+      <write>1</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>4</from>
+      <to>4</to>
+      <read>X</read>
+      <write>X</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>4</from>
+      <to>1</to>
+      <read>0</read>
+      <write>X</write>
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>1</to>
+      <read>0</read>
+      <write>0</write>
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>1</to>
+      <read>1</read>
+      <write>1</write>
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>1</to>
+      <read>X</read>
+      <write>X</write>
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>2</to>
+      <read />
+      <write />
+      <move>R</move>
+    </transition>
+  </automaton>
+</structure>

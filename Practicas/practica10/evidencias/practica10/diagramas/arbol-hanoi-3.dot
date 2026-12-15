@@ -1,0 +1,32 @@
+digraph G {
+  graph [fontname="DejaVu Sans", nodesep=0.3, ranksep=0.4];
+  node [shape=plaintext, fontname="DejaVu Sans", fontsize=14];
+  edge [arrowhead=none];
+  n1 [label="H3AC", fontcolor="#6C1D45", fontname="DejaVu Sans Bold"];
+  n2 [label="H2AB", fontcolor="#6C1D45", fontname="DejaVu Sans Bold"];
+  n3 [label="H1AC", fontcolor="#6C1D45", fontname="DejaVu Sans Bold"];
+  n4 [label="b"];
+  n3 -> n4;
+  n2 -> n3;
+  n5 [label="a"];
+  n2 -> n5;
+  n6 [label="H1CB", fontcolor="#6C1D45", fontname="DejaVu Sans Bold"];
+  n7 [label="f"];
+  n6 -> n7;
+  n2 -> n6;
+  n1 -> n2;
+  n8 [label="b"];
+  n1 -> n8;
+  n9 [label="H2BC", fontcolor="#6C1D45", fontname="DejaVu Sans Bold"];
+  n10 [label="H1BA", fontcolor="#6C1D45", fontname="DejaVu Sans Bold"];
+  n11 [label="c"];
+  n10 -> n11;
+  n9 -> n10;
+  n12 [label="d"];
+  n9 -> n12;
+  n13 [label="H1AC", fontcolor="#6C1D45", fontname="DejaVu Sans Bold"];
+  n14 [label="b"];
+  n13 -> n14;
+  n9 -> n13;
+  n1 -> n9;
+}

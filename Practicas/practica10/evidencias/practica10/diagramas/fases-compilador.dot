@@ -1,0 +1,17 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", nodesep=0.4, ranksep=0.35];
+  node [shape=box, style="rounded,filled", fillcolor="#F6EEF2", color="#6C1D45", fontname="DejaVu Sans", fontsize=12, width=3.2];
+  edge [color="#6C1D45"];
+  fuente [label="programa fuente", shape=plaintext, style=""];
+  lex [label="Análisis léxico\n(expresiones regulares → AFD)"];
+  sin [label="Análisis sintáctico\n(gramática independiente del contexto → autómata de pila)"];
+  sem [label="Análisis semántico\n(gramáticas con atributos, tablas de símbolos;\nlímite: teorema de Rice)"];
+  ci [label="Generación de código intermedio\n(traducción dirigida por la sintaxis)"];
+  opt [label="Optimización\n(análisis de flujo de datos, aproximación conservadora)"];
+  gen [label="Generación de código\n(selección de instrucciones, asignación de registros)"];
+  objeto [label="programa objeto", shape=plaintext, style=""];
+  tabla [label="Tabla de símbolos", shape=cylinder, fillcolor="#FFFFFF", width=1.8];
+  fuente -> lex -> sin -> sem -> ci -> opt -> gen -> objeto;
+  {rank=same; sem; tabla}
+  tabla -> sem [dir=both, style=dashed];
+}

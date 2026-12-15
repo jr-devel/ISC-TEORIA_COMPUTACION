@@ -1,0 +1,41 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", nodesep=0.5, ranksep=0.7, pad=0.2];
+  node [shape=circle, fontname="DejaVu Sans", fontsize=13, width=0.55, fixedsize=false];
+  edge [fontname="DejaVu Sans", fontsize=11];
+  inicio [shape=point, width=0.01, label=""];
+
+  "AA" [shape=circle];
+  "BA" [shape=circle];
+  "CA" [shape=circle];
+  "BC" [shape=circle];
+  "CB" [shape=circle];
+  "AC" [shape=circle];
+  "CC" [shape=doublecircle];
+  "AB" [shape=circle];
+  "BB" [shape=circle];
+  inicio -> "AA";
+  "AA" -> "BA" [label="AB"];
+  "AA" -> "CA" [label="AC"];
+  "BA" -> "BC" [label="AC"];
+  "BA" -> "AA" [label="BA"];
+  "BA" -> "CA" [label="BC"];
+  "CA" -> "CB" [label="AB"];
+  "CA" -> "AA" [label="CA"];
+  "CA" -> "BA" [label="CB"];
+  "BC" -> "AC" [label="BA"];
+  "BC" -> "CC" [label="BC"];
+  "BC" -> "BA" [label="CA"];
+  "CB" -> "CA" [label="BA"];
+  "CB" -> "AB" [label="CA"];
+  "CB" -> "BB" [label="CB"];
+  "AC" -> "BC" [label="AB"];
+  "AC" -> "CC" [label="AC"];
+  "AC" -> "AB" [label="CB"];
+  "CC" -> "AC" [label="CA"];
+  "CC" -> "BC" [label="CB"];
+  "AB" -> "BB" [label="AB"];
+  "AB" -> "CB" [label="AC"];
+  "AB" -> "AC" [label="BC"];
+  "BB" -> "AB" [label="BA"];
+  "BB" -> "CB" [label="BC"];
+}

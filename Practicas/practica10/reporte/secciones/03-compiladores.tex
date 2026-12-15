@@ -1,0 +1,210 @@
+\section{Ejercicio 3. Teoría de la Computación y compiladores}
+
+Un compilador traduce un programa de un lenguaje fuente a uno objeto. Por dentro es una cadena de traducciones, y cada una trabaja sobre una representación más estructurada que la anterior (Aho et al., 2007, §1.2). Las dos primeras fases son aplicaciones directas de los modelos del curso. Las demás usan herramientas propias (tablas de símbolos, análisis de flujo de datos), pero sus límites los fija la teoría de la computabilidad.
+
+\evidencia[0.95]{../evidencias/practica10/diagramas/fases-compilador.png}{Fases de un compilador y el modelo que sustenta cada una.}
+
+\subsection{Las fases y su modelo}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Fase
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Entrada → salida
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Modelo de la teoría
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué aporta el modelo
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Análisis léxico & caracteres → componentes léxicos (tokens) & expresiones regulares y autómatas finitos (Hopcroft et al., 2007, §3.3) & Cada clase de token se especifica con una expresión regular. El analizador es el AFD mínimo de su unión y lee cada carácter una vez. \\
+Análisis sintáctico & tokens → árbol sintáctico & gramáticas independientes del contexto y autómatas de pila (Hopcroft et al., 2007, §5.3) & La gramática define qué programas están bien formados. Los analizadores LL y LR son autómatas de pila deterministas construidos a partir de ella. \\
+Análisis semántico & árbol → árbol anotado & gramáticas con atributos, tablas de símbolos; límites: teorema de Rice (Hopcroft et al., 2007, §9.3) & Revisa tipos y declaraciones, propiedades que no son independientes del contexto. Las propiedades de lo que el programa \emph{hace} son indecidibles. \\
+Código intermedio & árbol → código de tres direcciones & traducción dirigida por la sintaxis & Cada producción lleva una acción, así que la traducción sigue el árbol de derivación. \\
+Optimización & código → código equivalente más rápido & análisis de flujo de datos sobre retículas finitas; límites: Rice & Las optimizaciones exactas serían indecidibles; se usan aproximaciones \textbf{conservadoras} que siempre terminan. \\
+Generación de código & código intermedio → instrucciones de la máquina & autómatas de árboles para seleccionar instrucciones; coloración de gráficas para asignar registros & La asignación óptima de registros es NP-completa (coloración); se usan heurísticas. \\
+\end{longtable}
+
+\textbf{Análisis léxico.} Cada token se describe con una expresión regular: identificadores, números, operadores, palabras reservadas. Un generador como \texttt{lex} o \texttt{flex} aplica la construcción de Thompson (expresión regular → AFN-λ), la construcción de subconjuntos (→ AFD) y la minimización. Son las conversiones de las Prácticas 3 y 4, y el resultado es un AFD que reconoce el token más largo posible en cada posición. Las palabras reservadas suelen reconocerse como identificadores y después se buscan en una tabla, para que el AFD no crezca. Esta fase usa los autómatas finitos porque los tokens son lenguajes regulares y porque un AFD reconoce en tiempo lineal, sin retroceder y con memoria constante.
+
+\textbf{Análisis sintáctico.} Los programas tienen estructura anidada: paréntesis balanceados, bloques dentro de bloques. Un lenguaje con anidamiento no acotado no es regular (lema de bombeo), así que hace falta una gramática independiente del contexto. Reconocerla requiere una pila, que es justamente lo que un AFD no tiene (Práctica 6). En la práctica, la gramática se diseña para que el autómata de pila sea \textbf{determinista} (LL(1), LR(1)). Así el análisis es lineal en lugar del O(n³) del algoritmo CYK general que usa el software de la Práctica 7. La gramática también debe ser \textbf{no ambigua}, porque el árbol que produce el análisis es el que da significado al programa.
+
+\textbf{Análisis semántico.} «Toda variable se declara antes de usarse» o «los tipos de una asignación coinciden» no son propiedades independientes del contexto: el lenguaje \{ wcw \}, una declaración seguida de un uso del mismo nombre, no lo es (Aho et al., 2007, §4.3.5). Por eso esta fase complementa la gramática con atributos y una tabla de símbolos. En principio, cualquier propiedad que una máquina de Turing decida se puede revisar. Las propiedades del \textbf{comportamiento} del programa (si termina, si una variable se lee antes de escribirse en alguna ejecución, si un índice sale del arreglo) son indecidibles por el teorema de Rice. El compilador sólo puede aproximarlas.
+
+\textbf{Código intermedio, optimización y generación de código.} La traducción se adjunta a las producciones de la gramática (traducción dirigida por la sintaxis), así que el árbol de derivación de la fase anterior también dirige esta. Las optimizaciones (propagar constantes, eliminar código muerto, sacar cálculos de los ciclos) necesitan saber qué hace el programa y, por lo tanto, chocan con Rice. Por eso los compiladores calculan una aproximación segura: una solución de punto fijo sobre una retícula finita, que termina siempre y nunca cambia el significado del programa, aunque a veces deje de aplicar una optimización válida. La generación de código, por último, está limitada por la complejidad, no por la decidibilidad: asignar registros de forma óptima equivale a colorear una gráfica, que es NP-completo (Garey y Johnson, 1979).
+
+\subsection{Ejemplo 1: identificadores con una expresión regular y su AFD}
+
+En C, Java o Python, un identificador empieza con una letra o guion bajo y sigue con letras, dígitos o guiones bajos. Para no dibujar 63 símbolos, el alfabeto se toma por \textbf{clases}: l = letra (A--Z, a--z), d = dígito (0--9) y \_ = guion bajo. El analizador léxico convierte cada carácter en su clase antes de consultar el AFD. La expresión regular, con la notación del curso:
+
+\begin{quote}
+\textbf{(l + \_)(l + d + \_)*} --- en Python, \texttt{{[}A-Za-z\_{]}{[}A-Za-z0-9\_{]}*}
+\end{quote}
+
+El AFD mínimo tiene tres estados: q0 inicial, q1 de aceptación (ya se leyó un identificador válido) y q2 sumidero (empezó con un dígito).
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+δ & l & d & \_ \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+→ q0 & q1 & q2 & q1 \\
+* q1 & q1 & q1 & q1 \\
+q2 & q2 & q2 & q2 \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica10/diagramas/afd-identificadores.png}{AFD de los identificadores.}
+
+En AUTECH, el AFD se construye en \textbf{Expresiones regulares → Construir} (3 estados y 9 transiciones, las nueve celdas de la tabla). Con \texttt{l\_\allowbreak{}d}, el recorrido es q0 → q1 → q1 → q1 y termina en el estado de aceptación:
+
+\evidencia[0.95]{../evidencias/practica10/autech/afd-l_d.png}{AFD de identificadores en AUTECH con l\_d: aceptada}
+
+\evidencia[0.95]{../evidencias/practica10/autech/afd-corridas.png}{El AFD de identificadores en AUTECH con \_, ldll, dl y la cadena vacía.}
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Cadena (clases) & AUTECH & Software & Estado final \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{l\_\allowbreak{}d} & aceptada & acepta & q1 \\
+\texttt{\_\allowbreak{}} & aceptada & acepta & q1 \\
+\texttt{ldll} & aceptada & acepta & q1 \\
+\texttt{dl} & rechazada & rechaza & q2 (sumidero) \\
+λ (AUTECH la escribe ε) & rechazada & rechaza & q0 \\
+\end{longtable}
+
+Las cinco respuestas de AUTECH coinciden con las del software; lo comprueba la prueba \texttt{test\_\allowbreak{}afd\_\allowbreak{}de\_\allowbreak{}identificadores}. Con λ, AUTECH muestra 0/0 pasos y rechaza porque q0 no es de aceptación: un identificador no puede ser vacío.
+
+\textbf{Una observación sobre la herramienta.} Al agregar una transición, el diálogo de AUTECH ofrece botones rápidos con ε, 0, 1, a y b, aunque el autómata use l, d y \_. Los símbolos de las clases hay que escribirlos a mano en la etiqueta. En el simulador de máquinas de Turing, en cambio, el alfabeto se actualiza con los símbolos que ya se usaron.
+
+\evidencia[0.95]{../evidencias/practica10/autech/afd-dialogo-transicion.png}{Diálogo de transición en Expresiones regulares: los botones rápidos no incluyen l, d ni \_}
+
+Con texto real, a través de las clases (\texttt{herramientas/\allowbreak{}p10\_\allowbreak{}maquinas.py}, función \texttt{es\_\allowbreak{}identificador}):
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Texto & Clases & ¿Identificador? \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{x} & \texttt{l} & sí \\
+\texttt{\_\allowbreak{}tmp} & \texttt{\_\allowbreak{}lll} & sí \\
+\texttt{suma2} & \texttt{lllld} & sí \\
+\texttt{a\_\allowbreak{}b\_\allowbreak{}1} & \texttt{l\_\allowbreak{}l\_\allowbreak{}d} & sí \\
+\texttt{2x} & \texttt{dl} & no \\
+\texttt{a-b} & \texttt{l-l} & no \\
+\texttt{\_\allowbreak{}} & \texttt{\_\allowbreak{}} & sí \\
+\end{longtable}
+
+Que el AFD y la expresión regular describen el mismo lenguaje se comprueba con las 1 093 cadenas sobre \{l, d, \_\} de longitud 0 a 6, comparando con \texttt{re.fullmatch} (\texttt{test\_\allowbreak{}afd\_\allowbreak{}equivale\_\allowbreak{}a\_\allowbreak{}la\_\allowbreak{}expresion\_\allowbreak{}regular}). Además, el software lo puede comprobar con su sección \emph{ER → AFD}, que construye el AFD mínimo desde la expresión y lo compara con este en \emph{Equivalencia}. El AFD está en \texttt{automatas/\allowbreak{}practica10/\allowbreak{}identificadores.jff}.
+
+\subsection{Ejemplo 2: una gramática para expresiones aritméticas y una derivación}
+
+La gramática clásica de expresiones con suma, producto y paréntesis (Aho et al., 2007, §4.1.2), con i como el token «identificador o número» que entrega el analizador léxico:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{E → E + T | T        (expresión: suma de términos)}
+\NormalTok{T → T * F | F        (término: producto de factores)}
+\NormalTok{F → ( E ) | i        (factor: paréntesis o un operando)}
+\end{Highlighting}
+\end{Shaded}
+
+La gramática tiene tres niveles (E, T, F), uno por cada nivel de \textbf{precedencia}, y la recursión a la izquierda da \textbf{asociatividad izquierda}. Por eso es no ambigua: i + i * i tiene un solo árbol, en el que el producto queda más abajo y se calcula primero. Con la gramática ambigua E → E + E \textbar{} E * E \textbar{} (E) \textbar{} i, la misma cadena tiene dos árboles, uno de los cuales suma primero. Así, la forma de la gramática decide el significado del programa.
+
+Derivación más a la izquierda de \texttt{i+i*i}, obtenida con el analizador del software (sección \emph{Gramática ↔ AP}):
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Paso & Forma sentencial & Producción \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & \texttt{E} & --- \\
+1 & \texttt{E+T} & \texttt{E\ →\ E+T} \\
+2 & \texttt{T+T} & \texttt{E\ →\ T} \\
+3 & \texttt{F+T} & \texttt{T\ →\ F} \\
+4 & \texttt{i+T} & \texttt{F\ →\ i} \\
+5 & \texttt{i+T*F} & \texttt{T\ →\ T*F} \\
+6 & \texttt{i+F*F} & \texttt{T\ →\ F} \\
+7 & \texttt{i+i*F} & \texttt{F\ →\ i} \\
+8 & \texttt{i+i*i} & \texttt{F\ →\ i} \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica10/diagramas/arbol-expresion.png}{Árbol de derivación de i+i*i.}
+
+Ese árbol es la entrada de la fase siguiente. Una traducción dirigida por la sintaxis lo recorre de abajo hacia arriba y produce código de tres direcciones: \texttt{t1\ =\ i₂\ *\ i₃;\ t2\ =\ i₁\ +\ t1}. La prueba \texttt{test\_\allowbreak{}gramatica\_\allowbreak{}de\_\allowbreak{}expresiones} verifica que la gramática genera \texttt{i+i*i} y \texttt{(i+i)*i}, que no genera \texttt{i+*i} y que la derivación tiene ocho pasos. Con la Práctica 7, la gramática se convierte en un autómata de pila que reconoce el mismo lenguaje.
+
+\subsection{Ejemplo 3: una propiedad que ningún compilador puede decidir}
+
+\textbf{«¿Alguna ejecución del programa llega a la instrucción I?»} Un compilador que contestara esto con exactitud podría avisar de todo el código muerto y eliminarlo sin riesgo. No puede existir.
+
+\emph{Demostración por reducción desde el problema de la detención.} Supongamos que un compilador C decide, para todo programa Q y toda instrucción I de Q, si I se alcanza. Dado un programa P y una entrada x, se construye este programa Q:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Q:  ejecutar P con la entrada x      (x va escrita dentro de Q)}
+\NormalTok{    I: imprimir "fin"}
+\end{Highlighting}
+\end{Shaded}
+
+I se alcanza si y sólo si P se detiene con x. Construir Q a partir de ⟨P, x⟩ es un cálculo sencillo que siempre termina. Entonces, preguntarle a C por I decidiría si P se detiene con x, lo que contradice la indecidibilidad del problema de la detención (Turing, 1937; Sipser, 2012, §5.1). Por lo tanto, C no existe.
+
+El \textbf{teorema de Rice} dice que esto no es un caso aislado. Toda propiedad no trivial del comportamiento de un programa (de la función que calcula, no de su texto) es indecidible (Rice, 1953; Hopcroft et al., 2007, §9.3.3). Por ejemplo:
+
+\begin{itemize}
+\tightlist
+\item
+  ¿el programa termina con toda entrada?
+\item
+  ¿dos programas calculan lo mismo? Si esto se pudiera decidir, se podría comprobar que una optimización no cambió el programa.
+\item
+  ¿alguna ejecución divide entre cero?
+\item
+  ¿una variable se lee sin haberse inicializado?
+\end{itemize}
+
+\textbf{Qué hacen los compiladores entonces.} Responden una pregunta más débil que sí es decidible y la usan del lado seguro:
+
+\begin{itemize}
+\tightlist
+\item
+  Java declara inalcanzable sólo lo que reglas sintácticas finitas pueden ver (por ejemplo, lo que sigue a un \texttt{return}). Para «asignación definida» usa reglas que rechazan algunos programas correctos.
+\item
+  Los optimizadores eliminan código sólo cuando el análisis de flujo \textbf{prueba} que es muerto. Si no lo prueba, lo dejan, aunque nunca se ejecute.
+\item
+  Las herramientas de verificación estática aceptan \textbf{falsos positivos} o la posibilidad de no terminar.
+\end{itemize}
+
+La teoría no impide hacer análisis útiles, pero garantiza que todo análisis exacto y automático de comportamiento tiene que fallar en algún programa.
+
+\subsection{Cómo la teoría sostiene el diseño de un compilador}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Da la especificación.} Las expresiones regulares y las gramáticas son la definición formal del lenguaje de programación: lo que el manual de referencia de C o de Java publica como su léxico y su sintaxis.
+\item
+  \textbf{Da los algoritmos y su garantía.} Que todo lenguaje regular tenga un AFD mínimo único, o que una gramática LR(1) tenga un autómata de pila determinista, permite \emph{generar} el analizador a partir de la especificación (\texttt{flex}, \texttt{bison}, ANTLR) con la seguridad de que reconoce exactamente ese lenguaje y en tiempo lineal.
+\item
+  \textbf{Separa lo posible de lo imposible.} La jerarquía regular ⊂ independiente del contexto ⊂ decidible ⊂ reconocible dice qué fase puede hacer qué. Con un AFD no se balancean paréntesis. Una gramática independiente del contexto no revisa declaraciones. Ningún algoritmo decide el comportamiento: por Rice, el análisis semántico y la optimización deben ser aproximados.
+\item
+  \textbf{Explica el costo.} La complejidad (NP-completitud de la asignación de registros o de la planificación de instrucciones) explica por qué el generador de código usa heurísticas en lugar de buscar el óptimo.
+\item
+  \textbf{Hace posible la propia idea de compilar.} Un compilador es un programa que recibe programas como datos: es la máquina universal de Turing (Práctica 9) convertida en herramienta. Que un lenguaje sea \emph{Turing completo} es lo que le permite expresar cualquier algoritmo y también lo que hace indecidibles sus propiedades de comportamiento.
+\end{enumerate}

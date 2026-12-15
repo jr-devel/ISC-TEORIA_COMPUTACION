@@ -1,0 +1,628 @@
+{
+ "ap-gic-clase-ap": {
+  "jff": "automatas/practica7/ap-gic/clase.jff",
+  "estado": "OK",
+  "cadenas": [
+   "",
+   "ab",
+   "aabb",
+   "aaabbb",
+   "aaaabbbb",
+   "abab",
+   "aabbab",
+   "a",
+   "ba",
+   "aab"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-clase-gic": {
+  "jff": "automatas/practica7/ap-gic/clase-gic.jff",
+  "estado": "OK",
+  "cadenas": [
+   "ab",
+   "aabb",
+   "aaabbb",
+   "aaaabbbb",
+   "abab",
+   "aabbab",
+   "a",
+   "ba",
+   "aab"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-clase-jflap-gic": {
+  "jff": "automatas/practica7/ap-gic/clase-jflap-gic.jff",
+  "estado": "OK",
+  "cadenas": [
+   "ab",
+   "aabb",
+   "aaabbb",
+   "aaaabbbb",
+   "abab",
+   "aabbab",
+   "a",
+   "ba",
+   "aab"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-368-gic": {
+  "jff": "automatas/practica7/ap-gic/368-gic.jff",
+  "estado": "OK",
+  "cadenas": [
+   "10",
+   "0100",
+   "01011001",
+   "0101100000",
+   "0111000000",
+   "0",
+   "000011",
+   "0000010",
+   "1000000",
+   "1111111"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-368-jflap-gic": {
+  "jff": "automatas/practica7/ap-gic/368-jflap-gic.jff",
+  "estado": "OK",
+  "cadenas": [
+   "10",
+   "0100",
+   "01011001",
+   "0101100000",
+   "0111000000",
+   "0",
+   "000011",
+   "0000010",
+   "1000000",
+   "1111111"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-369-gic": {
+  "jff": "automatas/practica7/ap-gic/369-gic.jff",
+  "estado": "OK",
+  "cadenas": [
+   "00",
+   "0111110",
+   "011011110",
+   "0110100000",
+   "1011101111",
+   "0",
+   "000010",
+   "0000010",
+   "1000000",
+   "1111111"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-369-jflap-gic": {
+  "jff": "automatas/practica7/ap-gic/369-jflap-gic.jff",
+  "estado": "OK",
+  "cadenas": [
+   "00",
+   "0111110",
+   "011011110",
+   "0110100000",
+   "1011101111",
+   "0",
+   "000010",
+   "0000010",
+   "1000000",
+   "1111111"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-357-gic": {
+  "jff": "automatas/practica7/ap-gic/357-gic.jff",
+  "estado": "OK",
+  "cadenas": [
+   "aba",
+   "aaabaaa",
+   "aaaabaaaa",
+   "aabbbbbbaa",
+   "abbbbbbbbba",
+   "a",
+   "aaaabb",
+   "aaaaaba",
+   "baaaaba",
+   "bbbbbbb"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-357-jflap-gic": {
+  "jff": "automatas/practica7/ap-gic/357-jflap-gic.jff",
+  "estado": "OK",
+  "cadenas": [
+   "aba",
+   "aaabaaa",
+   "aaaabaaaa",
+   "aabbbbbbaa",
+   "abbbbbbbbba",
+   "a",
+   "aaaabb",
+   "aaaaaba",
+   "baaaaba",
+   "bbbbbbb"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "gic-ap-clase-gic": {
+  "jff": "automatas/practica7/gic-ap/clase.jff",
+  "estado": "OK",
+  "cadenas": [
+   "ab",
+   "aabb",
+   "aaabbb",
+   "aaaabbbb",
+   "abab",
+   "aabbab",
+   "a",
+   "ba",
+   "aab"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "gic-ap-clase-ap": {
+  "jff": "automatas/practica7/gic-ap/clase-jflap-ap.jff",
+  "estado": "OK",
+  "cadenas": [
+   "",
+   "ab",
+   "aabb",
+   "aaabbb",
+   "aaaabbbb",
+   "abab",
+   "aabbab",
+   "a",
+   "ba",
+   "aab"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "gic-ap-377-gic": {
+  "jff": "automatas/practica7/gic-ap/377.jff",
+  "estado": "OK",
+  "cadenas": [
+   "b",
+   "abbbc",
+   "abbbbbc",
+   "aabbbbbcc",
+   "bbbbbbbbbb",
+   "a",
+   "bccaca",
+   "acacbbc",
+   "bcbccac",
+   "ccccccc"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "gic-ap-377-ap": {
+  "jff": "automatas/practica7/gic-ap/377-jflap-ap.jff",
+  "estado": "OK",
+  "cadenas": [
+   "b",
+   "abbbc",
+   "abbbbbc",
+   "aabbbbbcc",
+   "bbbbbbbbbb",
+   "a",
+   "bccaca",
+   "acacbbc",
+   "bcbccac",
+   "ccccccc"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "gic-ap-378-gic": {
+  "jff": "automatas/practica7/gic-ap/378.jff",
+  "estado": "OK",
+  "cadenas": [
+   "01",
+   "00010111",
+   "0000011111",
+   "1000011110",
+   "1111100000",
+   "0",
+   "000100",
+   "0001000",
+   "1000011",
+   "1111111"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "gic-ap-378-ap": {
+  "jff": "automatas/practica7/gic-ap/378-jflap-ap.jff",
+  "estado": "OK",
+  "cadenas": [
+   "01",
+   "00010111",
+   "0000011111",
+   "1000011110",
+   "1111100000"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept"
+  ]
+ },
+ "gic-ap-379-gic": {
+  "jff": "automatas/practica7/gic-ap/379.jff",
+  "estado": "OK",
+  "cadenas": [
+   "aaa",
+   "abbaaaa",
+   "abababba",
+   "aaabbbaba",
+   "abaabbbba",
+   "a",
+   "bbbba",
+   "bbbbba",
+   "baabbba",
+   "bbbbbbb"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "gic-ap-379-ap": {
+  "jff": "automatas/practica7/gic-ap/379-jflap-ap.jff",
+  "estado": "OK",
+  "cadenas": [
+   "aaa",
+   "abbaaaa",
+   "abababba",
+   "aaabbbaba",
+   "abaabbbba",
+   "a",
+   "bbbba",
+   "bbbbba",
+   "baabbba",
+   "bbbbbbb"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "gic-ap-380-gic": {
+  "jff": "automatas/practica7/gic-ap/380.jff",
+  "estado": "OK",
+  "cadenas": [
+   "11",
+   "01100001",
+   "011101000",
+   "0001000000",
+   "0111101000",
+   "0",
+   "000111",
+   "0000110",
+   "0111110",
+   "1111101"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "gic-ap-380-ap": {
+  "jff": "automatas/practica7/gic-ap/380-jflap-ap.jff",
+  "estado": "OK",
+  "cadenas": [
+   "11",
+   "01100001",
+   "011101000",
+   "0001000000",
+   "0111101000"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept"
+  ]
+ },
+ "ap-gic-368-ap": {
+  "jff": "automatas/practica7/ap-gic/368.jff",
+  "estado": "OK",
+  "cadenas": [
+   "10",
+   "0100",
+   "01011001",
+   "0101100000",
+   "0111000000",
+   "0",
+   "000011",
+   "0000010",
+   "1000000",
+   "1111111"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-369-ap": {
+  "jff": "automatas/practica7/ap-gic/369.jff",
+  "estado": "OK",
+  "cadenas": [
+   "00",
+   "0111110",
+   "011011110",
+   "0110100000",
+   "1011101111",
+   "0",
+   "000010",
+   "0000010",
+   "1000000",
+   "1111111"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "ap-gic-357-ap": {
+  "jff": "automatas/practica7/ap-gic/357.jff",
+  "estado": "OK",
+  "cadenas": [
+   "aba",
+   "aaabaaa",
+   "aaaabaaaa",
+   "aabbbbbbaa",
+   "abbbbbbbbba",
+   "a",
+   "aaaabb",
+   "aaaaaba",
+   "baaaaba",
+   "bbbbbbb"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
+ "conversion-ap2glc-clase-jflap": {
+  "estado": "OK",
+  "detalle": "exportada (Your list of rules has been trimmed.)"
+ },
+ "conversion-ap2glc-368-jflap": {
+  "estado": "OK",
+  "detalle": "exportada (Your list of rules has been trimmed.)"
+ },
+ "conversion-ap2glc-369-jflap": {
+  "estado": "OK",
+  "detalle": "exportada (Your list of rules has been trimmed.)"
+ },
+ "conversion-ap2glc-357-jflap": {
+  "estado": "OK",
+  "detalle": "exportada (Your list of rules has been trimmed.)"
+ },
+ "conversion-glc2ap-clase": {
+  "estado": "OK",
+  "detalle": "exportada"
+ },
+ "conversion-glc2ap-377": {
+  "estado": "OK",
+  "detalle": "exportada"
+ },
+ "conversion-glc2ap-378": {
+  "estado": "OK",
+  "detalle": "exportada"
+ },
+ "conversion-glc2ap-379": {
+  "estado": "OK",
+  "detalle": "exportada"
+ },
+ "conversion-glc2ap-380": {
+  "estado": "OK",
+  "detalle": "exportada"
+ }
+}

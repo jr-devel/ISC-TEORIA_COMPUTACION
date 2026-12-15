@@ -1,0 +1,78 @@
+\section{El software en la Práctica 10}
+
+La práctica se hizo con AUTECH, como pide el enunciado. El software de las prácticas anteriores sirvió para tres cosas:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  comprobar las máquinas antes de capturarlas en AUTECH;
+\item
+  medir la cota de detención con miles de entradas;
+\item
+  decidir y recorrer las instancias del Ejercicio 2.
+\end{enumerate}
+
+\subsection{Lo nuevo}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Archivo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué hace
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{src/\allowbreak{}nucleo/\allowbreak{}problemas.py} & Búsqueda en anchura genérica, gráfica alcanzable y su AFD. Los cinco problemas: \texttt{Jarrones} (con el criterio de Bézout), \texttt{HobbitsOgros}, \texttt{Rompecabezas} (paridad), \texttt{Mochila} (fuerza bruta, programación dinámica, verificador) y Hanói (recursión, gramática y gráfica). \\
+\texttt{src/\allowbreak{}interfaz/\allowbreak{}vistas/\allowbreak{}problemas.py} & Sección \textbf{Modelado de problemas}. \\
+\texttt{herramientas/\allowbreak{}p10\_\allowbreak{}maquinas.py} & M1, M2, V1 y el AFD de identificadores; las cotas de pasos; \texttt{es\_\allowbreak{}identificador}. \\
+\texttt{herramientas/\allowbreak{}p10\_\allowbreak{}documentos.py} & Genera los \texttt{.jff} de \texttt{automatas/\allowbreak{}practica10/\allowbreak{}}, los diagramas de \texttt{evidencias/\allowbreak{}practica10/\allowbreak{}diagramas/\allowbreak{}} y los documentos de esta carpeta desde \texttt{plantillas/\allowbreak{}}. Inserta las capturas de AUTECH que estén en \texttt{evidencias/\allowbreak{}practica10/\allowbreak{}autech/\allowbreak{}} y marca las que falten. \\
+\texttt{tests/\allowbreak{}test\_\allowbreak{}practica10.py} & 74 pruebas: pasos y estado final de las 20 corridas de la guía de AUTECH, y lo que AUTECH mostró en las capturas; detención y cota con todas las cadenas cortas y con cadenas largas al azar; V1 frente a M1; AFD frente a la expresión regular; los cinco modelos contra resultados conocidos y entre sí (Bézout contra búsqueda, paridad contra búsqueda, programación dinámica contra fuerza bruta). \\
+\end{longtable}
+
+Las máquinas del Ejercicio 1 se pueden abrir en la sección \emph{Máquinas de Turing} (lista de archivos \texttt{.jff}) y simular paso a paso, con la cinta y las descripciones instantáneas. Con un límite de pasos, V1 y la cadena \texttt{0} dan \textbf{inconcluso}, no rechazo. Los AFD de identificadores, jarrones y hobbits se abren en \emph{Biblioteca}.
+
+\subsection{Sección «Modelado de problemas»}
+
+Se elige un problema y se escribe una instancia; el campo trae un ejemplo y el formato. \textbf{Decidir} hace lo siguiente:
+
+\begin{itemize}
+\tightlist
+\item
+  contesta \textbf{Sí} o \textbf{No} y dice por qué: Bézout para los jarrones, paridad para el rompecabezas y una búsqueda completa o la programación dinámica para los demás;
+\item
+  muestra la instancia codificada y los datos del modelo: estados explorados, tamaño de la gráfica, la gramática de Hanói con la palabra que genera y la verificación del certificado de la mochila;
+\item
+  si hay solución, lista la más corta. Con ◀ ▶ se recorre y el estado actual se resalta en la gráfica, que se dibuja cuando tiene 20 estados o menos.
+\end{itemize}
+
+\evidencia[0.95]{../evidencias/practica10/app/01-jarrones.png}{Jarrones 4 y 3: Bézout, la solución de 6 movimientos y el AFD con el estado del paso 3 resaltado.}
+
+\evidencia[0.95]{../evidencias/practica10/app/02-hobbits.png}{Hobbits y ogros: 11 cruces; el paso 5 resaltado en la gráfica de 16 estados seguros.}
+
+\evidencia[0.95]{../evidencias/practica10/app/03-ocho-impar.png}{Rompecabezas: la permutación impar se rechaza sin buscar.}
+
+\evidencia[0.95]{../evidencias/practica10/app/06-ocho-solucion.png}{Rompecabezas: solución de 14 movimientos recorrida paso a paso.}
+
+\evidencia[0.95]{../evidencias/practica10/app/04-mochila.png}{Mochila: programación dinámica, fuerza bruta y verificación del certificado.}
+
+\evidencia[0.95]{../evidencias/practica10/app/05-hanoi.png}{Hanói con 2 discos: la gramática, la palabra generada y la gráfica de 9 configuraciones.}
+
+Los errores de la instancia se muestran como aviso rojo, sin cerrar la aplicación. Ejemplos: una mochila sin las cuatro partes, un tablero con fichas repetidas o una barca de capacidad 0.
+
+\subsection{Reproducir}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{python3}\NormalTok{ herramientas/p10\_documentos.py     }\CommentTok{\# .jff, diagramas y documentos (necesita Graphviz)}
+\ExtensionTok{pytest} \AttributeTok{{-}q}\NormalTok{ tests/test\_practica10.py         }\CommentTok{\# las pruebas de esta práctica}
+\VariableTok{TC\_SECCION}\OperatorTok{=}\NormalTok{problemas }\ExtensionTok{python}\NormalTok{ src/app.py     }\CommentTok{\# abre la interfaz en la sección nueva}
+\end{Highlighting}
+\end{Shaded}
+
+Las capturas de la interfaz se tomaron con \texttt{TC\_\allowbreak{}DEMO}, que fija el problema, la instancia y el paso: \texttt{TC\_\allowbreak{}DEMO="problema=hanoi;instancia=2;paso=2"}.
