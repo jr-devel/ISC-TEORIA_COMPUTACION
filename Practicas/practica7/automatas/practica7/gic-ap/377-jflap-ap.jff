@@ -3,17 +3,17 @@
 	<automaton>
 		<!--The list of states.-->
 		<state id="0" name="q0">
-			<x>181.0</x>
-			<y>149.0</y>
+			<x>691.0</x>
+			<y>227.0</y>
 			<initial/>
 		</state>
 		<state id="1" name="q1">
-			<x>435.0</x>
-			<y>520.0</y>
+			<x>403.0</x>
+			<y>506.0</y>
 		</state>
 		<state id="2" name="q2">
-			<x>683.0</x>
-			<y>145.0</y>
+			<x>113.0</x>
+			<y>239.0</y>
 			<final/>
 		</state>
 		<!--The list of transitions.-->
@@ -61,13 +61,6 @@
 		</transition>
 		<transition>
 			<from>1</from>
-			<to>1</to>
-			<read/>
-			<pop>A</pop>
-			<push>b</push>
-		</transition>
-		<transition>
-			<from>1</from>
 			<to>2</to>
 			<read/>
 			<pop>Z</pop>
@@ -77,15 +70,15 @@
 			<from>1</from>
 			<to>1</to>
 			<read/>
-			<pop>S</pop>
-			<push>bA</push>
+			<pop>A</pop>
+			<push>b</push>
 		</transition>
 		<transition>
-			<from>0</from>
+			<from>1</from>
 			<to>1</to>
 			<read/>
-			<pop>Z</pop>
-			<push>SZ</push>
+			<pop>S</pop>
+			<push>bA</push>
 		</transition>
 		<transition>
 			<from>1</from>
@@ -93,6 +86,13 @@
 			<read/>
 			<pop>S</pop>
 			<push>b</push>
+		</transition>
+		<transition>
+			<from>0</from>
+			<to>1</to>
+			<read/>
+			<pop>Z</pop>
+			<push>SZ</push>
 		</transition>
 		<transition>
 			<from>1</from>

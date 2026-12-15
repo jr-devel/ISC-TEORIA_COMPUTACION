@@ -75,7 +75,7 @@ class GramaticaAP(SimuladorPila, Vista):
 
         self.aps = ft.Dropdown(label="Autómata de pila (.jff)", width=420, on_select=lambda e: self.ejecutar(self._criterio_del_archivo))
         self.criterio_ap = ft.SegmentedButton(selected=[FINAL], segments=[
-            ft.Segment(value=FINAL, label=ft.Text("Estado final")), ft.Segment(value=VACIA, label=ft.Text("Pila vacía"))])
+            ft.Segment(value=FINAL, label=ft.Text("Estado final", no_wrap=True)), ft.Segment(value=VACIA, label=ft.Text("Pila vacía", no_wrap=True))])
         self.salida_inversa = ft.Column(spacing=6)
 
         gramatica = tarjeta(ft.Row([

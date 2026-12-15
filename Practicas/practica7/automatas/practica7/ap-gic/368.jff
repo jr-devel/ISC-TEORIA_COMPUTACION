@@ -48,20 +48,6 @@
     </transition>
     <transition>
       <from>1</from>
-      <to>1</to>
-      <read>0</read>
-      <pop>0</pop>
-      <push />
-    </transition>
-    <transition>
-      <from>1</from>
-      <to>1</to>
-      <read>1</read>
-      <pop>1</pop>
-      <push />
-    </transition>
-    <transition>
-      <from>1</from>
       <to>0</to>
       <read>0</read>
       <pop>1</pop>
@@ -73,6 +59,20 @@
       <read>1</read>
       <pop>0</pop>
       <push>01</push>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>1</to>
+      <read>0</read>
+      <pop>0</pop>
+      <push />
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>1</to>
+      <read>1</read>
+      <pop>1</pop>
+      <push />
     </transition>
   </automaton>
 </structure>

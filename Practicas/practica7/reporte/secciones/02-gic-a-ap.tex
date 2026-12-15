@@ -19,12 +19,11 @@ El AP simula derivaciones más a la izquierda: la pila guarda la parte de la for
 
 \subsection{Gramática del ejemplo de clase}
 
-La gramática obtenida en el ejemplo de clase (forma compacta del Ejercicio 1.1, con las variables renombradas con letras).
+La gramática equivalente más corta que dan las láminas para el kit (lámina 219) y la que convierte el kit GIC→ADP de la lámina 168. Se comprobó con el software que genera lo mismo que la gramática de tripletas del Ejercicio 1.1 en todas las palabras de longitud ≤ 10.
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\NormalTok{S {-}\textgreater{} aA | λ}
-\NormalTok{A {-}\textgreater{} aAb | b}
+\NormalTok{S {-}\textgreater{} aSb | λ}
 \end{Highlighting}
 \end{Shaded}
 
@@ -48,13 +47,11 @@ Qué hace
 \bottomrule\noalign{}
 \endlastfoot
 \(\color{blue}{\textbf{1}}\) & inicio & q0 → q1: \texttt{λ,\ Z/\allowbreak{}SZ} & pone la variable inicial S sobre el fondo Z \\
-\(\color{red}{\textbf{2}}\) & S → aA & q1 → q1: \texttt{λ,\ S/\allowbreak{}aA} & con S en la cima, la sustituye por aA \\
+\(\color{red}{\textbf{2}}\) & S → aSb & q1 → q1: \texttt{λ,\ S/\allowbreak{}aSb} & con S en la cima, la sustituye por aSb \\
 \(\color{teal}{\textbf{3}}\) & S → λ & q1 → q1: \texttt{λ,\ S/\allowbreak{}λ} & con S en la cima, la sustituye por λ \\
-\(\color{purple}{\textbf{4}}\) & A → aAb & q1 → q1: \texttt{λ,\ A/\allowbreak{}aAb} & con A en la cima, la sustituye por aAb \\
-\(\color{orange}{\textbf{5}}\) & A → b & q1 → q1: \texttt{λ,\ A/\allowbreak{}b} & con A en la cima, la sustituye por b \\
-\(\color{brown}{\textbf{6}}\) & terminal a & q1 → q1: \texttt{a,\ a/\allowbreak{}λ} & lee a cuando a está en la cima y lo retira \\
-\(\color{magenta}{\textbf{7}}\) & terminal b & q1 → q1: \texttt{b,\ b/\allowbreak{}λ} & lee b cuando b está en la cima y lo retira \\
-\(\color{olive}{\textbf{8}}\) & salida & q1 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & con el fondo Z en la cima, lo retira y entra al estado final \\
+\(\color{purple}{\textbf{4}}\) & terminal a & q1 → q1: \texttt{a,\ a/\allowbreak{}λ} & lee a cuando a está en la cima y lo retira \\
+\(\color{orange}{\textbf{5}}\) & terminal b & q1 → q1: \texttt{b,\ b/\allowbreak{}λ} & lee b cuando b está en la cima y lo retira \\
+\(\color{brown}{\textbf{6}}\) & salida & q1 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & con el fondo Z en la cima, lo retira y entra al estado final \\
 \end{longtable}
 
 \evidencia[0.95]{../evidencias/practica7/diagramas/gic-ap-clase.png}{AP de clase con las transiciones numeradas y coloreadas como en la tabla.}
@@ -103,31 +100,55 @@ AP de JFLAP (JFLAP)
 
 \evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-clase-ap.png}{Multiple Run del AP que exportó JFLAP para clase.}
 
-\textbf{Derivación de \texttt{ab}:} \(S\) ⇒ \(aA\) ⇒ \(ab\)
+\textbf{Derivación de \texttt{aabb}:} \(S\) ⇒ \(aSb\) ⇒ \(aaSbb\) ⇒ \(aabb\)
 
-\textbf{Recorrido de \texttt{ab}} en el AP:
+\textbf{Recorrido de \texttt{aabb}} en el AP:
 
-\begin{longtable}[]{@{}rll@{}}
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
 \toprule\noalign{}
-Paso & Configuración & Transición \\
+\begin{minipage}[b]{\linewidth}\raggedleft
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Configuración
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-0 & (q0, ab, Z) & inicial \\
-1 & (q1, ab, SZ) & \(\color{blue}{\textbf{1}}\) \texttt{λ,\ Z/\allowbreak{}SZ} \\
-2 & (q1, ab, aAZ) & \(\color{red}{\textbf{2}}\) \texttt{λ,\ S/\allowbreak{}aA} \\
-3 & (q1, b, AZ) & \(\color{brown}{\textbf{6}}\) \texttt{a,\ a/\allowbreak{}λ} \\
-4 & (q1, b, bZ) & \(\color{orange}{\textbf{5}}\) \texttt{λ,\ A/\allowbreak{}b} \\
-5 & (q1, λ, Z) & \(\color{magenta}{\textbf{7}}\) \texttt{b,\ b/\allowbreak{}λ} \\
-6 & (q2, λ, λ) & \(\color{olive}{\textbf{8}}\) \texttt{λ,\ Z/\allowbreak{}λ} \\
+0 & (q0, aabb, Z) & inicial \\
+1 & (q1, aabb, SZ) & \(\color{blue}{\textbf{1}}\) \texttt{λ,\ Z/\allowbreak{}SZ} \\
+2 & (q1, aabb, aSbZ) & \(\color{red}{\textbf{2}}\) \texttt{λ,\ S/\allowbreak{}aSb} \\
+3 & (q1, abb, SbZ) & \(\color{purple}{\textbf{4}}\) \texttt{a,\ a/\allowbreak{}λ} \\
+4 & (q1, abb, aSbbZ) & \(\color{red}{\textbf{2}}\) \texttt{λ,\ S/\allowbreak{}aSb} \\
+5 & (q1, bb, SbbZ) & \(\color{purple}{\textbf{4}}\) \texttt{a,\ a/\allowbreak{}λ} \\
+6 & (q1, bb, bbZ) & \(\color{teal}{\textbf{3}}\) \texttt{λ,\ S/\allowbreak{}λ} \\
+7 & (q1, b, bZ) & \(\color{orange}{\textbf{5}}\) \texttt{b,\ b/\allowbreak{}λ} \\
+8 & (q1, λ, Z) & \(\color{orange}{\textbf{5}}\) \texttt{b,\ b/\allowbreak{}λ} \\
+9 & (q2, λ, λ) & \(\color{brown}{\textbf{6}}\) \texttt{λ,\ Z/\allowbreak{}λ} \\
 \end{longtable}
 
-\textbf{Los tres modelos del ejemplo de clase} (AP original, gramática obtenida y AP construido desde la gramática):
+\textbf{Los tres modelos del ejemplo de clase} (AP original del kit, gramática de tripletas del Ejercicio 1.1 y AP construido desde \(S \to aSb \mid \lambda\)). El enunciado pide que acepten λ, \texttt{ab} y \texttt{aabb} y rechacen \texttt{abab} y \texttt{aabbab}:
 
-\begin{longtable}[]{@{}llll@{}}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
 \toprule\noalign{}
-Cadena & AP original & GIC & AP desde la GIC \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP original
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC de tripletas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP desde la GIC
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -138,6 +159,8 @@ Cadena & AP original & GIC & AP desde la GIC \\
 \texttt{abab} & rechaza & no genera & rechaza \\
 \texttt{aabbab} & rechaza & no genera & rechaza \\
 \end{longtable}
+
+El kit de la lámina 168 dibuja el mismo AP con los estados \(I\), \(M\) y \(F\); aquí se llaman \(q_0\), \(q_1\) y \(q_2\), como los nombra JFLAP.
 
 \subsection{Reactivo 377}
 
@@ -338,10 +361,10 @@ AP de JFLAP (JFLAP)
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{01} & genera & acepta & Accept & Accept \\
-\texttt{00010111} & genera & acepta & Accept & Accept \\
-\texttt{0000011111} & genera & acepta & Accept & Accept \\
-\texttt{1000011110} & genera & acepta & Accept & Accept \\
-\texttt{1111100000} & genera & acepta & Accept & Accept \\
+\texttt{0001\allowbreak{}0111\allowbreak{}} & genera & acepta & Accept & Accept \\
+\texttt{0000011111\allowbreak{}} & genera & acepta & Accept & Accept \\
+\texttt{1\allowbreak{}00001111\allowbreak{}0} & genera & acepta & Accept & Accept \\
+\texttt{11111\allowbreak{}00000} & genera & acepta & Accept & Accept \\
 \texttt{0} & no genera & rechaza & Reject & --- \\
 \texttt{000100} & no genera & rechaza & Reject & --- \\
 \texttt{0001000} & no genera & rechaza & Reject & --- \\
@@ -579,10 +602,10 @@ AP de JFLAP (JFLAP)
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{11} & genera & acepta & Accept & Accept \\
-\texttt{01100001} & genera & acepta & Accept & Accept \\
-\texttt{011101000} & genera & acepta & Accept & Accept \\
-\texttt{0001000000} & genera & acepta & Accept & Accept \\
-\texttt{0111101000} & genera & acepta & Accept & Accept \\
+\texttt{011\allowbreak{}00001\allowbreak{}} & genera & acepta & Accept & Accept \\
+\texttt{0111\allowbreak{}01\allowbreak{}000} & genera & acepta & Accept & Accept \\
+\texttt{0001\allowbreak{}000000} & genera & acepta & Accept & Accept \\
+\texttt{01111\allowbreak{}01\allowbreak{}000} & genera & acepta & Accept & Accept \\
 \texttt{0} & no genera & rechaza & Reject & --- \\
 \texttt{000111} & no genera & rechaza & Reject & --- \\
 \texttt{0000110} & no genera & rechaza & Reject & --- \\

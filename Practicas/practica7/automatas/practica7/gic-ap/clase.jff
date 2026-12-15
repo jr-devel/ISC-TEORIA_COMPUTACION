@@ -3,18 +3,10 @@
   <type>grammar</type>
   <production>
     <left>S</left>
-    <right>aA</right>
+    <right>aSb</right>
   </production>
   <production>
     <left>S</left>
     <right />
-  </production>
-  <production>
-    <left>A</left>
-    <right>aAb</right>
-  </production>
-  <production>
-    <left>A</left>
-    <right>b</right>
   </production>
 </structure>

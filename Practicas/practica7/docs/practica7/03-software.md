@@ -53,11 +53,11 @@ En la última tarjeta se elige un AP `.jff` y su criterio. Al elegir el archivo 
 
 La gramática resultante se compara con el AP de entrada con las mismas cadenas, y *Usar esta gramática arriba* la lleva a la primera tarjeta para convertirla otra vez en AP. Así se cierra el ciclo AP → GIC → AP del ejemplo de clase.
 
-![El AP del ejemplo de clase (estado final): se explica la conversión a pila vacía, las producciones de cada transición y la forma compacta S → a[q01q1] | λ, [q01q1] → a[q01q1]b | b, que coincide con el AP en las cinco cadenas del enunciado.](../../evidencias/practica7/app/05-ap-a-gic-clase.png)
+![El AP normalizado del kit de clase (pila vacía): la construcción se aplica directamente, cada transición con sus producciones, y quedan las tripletas de la lámina 219 con la forma compacta S → a[q0Yq1] | λ, [q0Yq1] → a[q0Yq1]b | b, que coincide con el AP en las cinco cadenas del enunciado.](../../evidencias/practica7/app/05-ap-a-gic-clase.png)
 
 ## 2.4. Pruebas automatizadas
 
-`tests/test_gramatica.py` (88 casos) se suma a las pruebas de las prácticas anteriores; el repositorio pasa 603 pruebas en Python 3.11, 3.12 y 3.13 y la integración continua las corre en las tres versiones.
+`tests/test_gramatica.py` (92 casos) se suma a las pruebas de las prácticas anteriores; el repositorio pasa 607 pruebas en Python 3.11, 3.12 y 3.13 y la integración continua las corre en las tres versiones.
 
 | Grupo | Qué comprueba |
 |---|---|
@@ -65,6 +65,6 @@ La gramática resultante se compara con el AP de entrada con las mismas cadenas,
 | Análisis | $a^nb^n$ con todas las palabras de longitud ≤ 10. El ciclo unitario con λ de 378 y la recursión izquierda. Que cada paso de la derivación sustituya la variable más a la izquierda con la producción indicada. Derivación de λ, palabra no generada, símbolo ajeno. Símbolos inútiles y longitudes mínimas. |
 | GIC → AP | Estructura de la construcción: número, tipo y orden de los pasos, la transición inicial y la salida, y cada producción con su transición. Mismo lenguaje que la gramática por estado final y por pila vacía en las cinco gramáticas del Ejercicio 1. La poda no cambia los resultados concluyentes; sin poda, la recursión izquierda queda inconclusa. |
 | Comparación | Las cinco cadenas del ejemplo de clase. Una discrepancia detectada y reportada como refutación. Una cadena inconclusa que no cuenta. Lectura de cadenas con λ y comentarios. |
-| AP → GIC | El ejemplo de clase por estado final. Las producciones exactas de una transición. Una transición que retira varios símbolos. Los 13 AP de la Práctica 6 y los reactivos 368 y 369 (gramática y AP coinciden). La forma compacta conserva el lenguaje. |
-| Comparación con JFLAP | El AP de las cinco gramáticas tiene **las mismas transiciones** que el que exporta *Convert CFG to PDA (LL)*. Los veredictos de *Multiple Run* y *Multiple Brute Force Parse* de las 22 corridas del Ejercicio 1 coinciden con el software. La gramática que exporta *Convert to Grammar* genera lo mismo que la del software. Los datos de JFLAP están en `tests/datos/jflap_p7.json`. |
+| AP → GIC | El kit de clase: original por estado final y normalizado por pila vacía, con las tripletas de la lámina 219. El reactivo 368 como en las láminas 232 a 240 (22 producciones, tres variables inútiles, gramática abreviada y la copia errónea que genera `010101`). Las producciones exactas de una transición. Una transición que retira varios símbolos. Los 13 AP de la Práctica 6 y los reactivos 368 y 369 (gramática y AP coinciden). La forma compacta conserva el lenguaje. |
+| Comparación con JFLAP | El AP de las cinco gramáticas tiene **las mismas transiciones** que el que exporta *Convert CFG to PDA (LL)*. Los veredictos de *Multiple Run* y *Multiple Brute Force Parse* de las 23 corridas del Ejercicio 1 coinciden con el software. La gramática que exporta *Convert to Grammar* genera lo mismo que la del software. Los datos de JFLAP están en `tests/datos/jflap_p7.json`. |
 | Interfaz | La sección convierte, simula, muestra el paso de la construcción, compara, guarda el reporte, muestra los errores sin cerrarse y hace la conversión inversa. |

@@ -3,15 +3,23 @@
 	<!--The list of productions.-->
 	<production>
 		<left>S</left>
-		<right>FI</right>
+		<right>DJ</right>
 	</production>
 	<production>
 		<left>S</left>
-		<right>DH</right>
+		<right>EH</right>
+	</production>
+	<production>
+		<left>J</left>
+		<right>IG</right>
 	</production>
 	<production>
 		<left>H</left>
 		<right>LG</right>
+	</production>
+	<production>
+		<left>H</left>
+		<right>FC</right>
 	</production>
 	<production>
 		<left>A</left>
@@ -22,19 +30,35 @@
 		<right>1</right>
 	</production>
 	<production>
-		<left>C</left>
+		<left>B</left>
+		<right>0FI</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>0LA</right>
+	</production>
+	<production>
+		<left>F</left>
 		<right>0</right>
 	</production>
 	<production>
+		<left>C</left>
+		<right/>
+	</production>
+	<production>
 		<left>D</left>
+		<right>0</right>
+	</production>
+	<production>
+		<left>G</left>
+		<right/>
+	</production>
+	<production>
+		<left>E</left>
 		<right>1</right>
 	</production>
 	<production>
-		<left>A</left>
-		<right>1JB</right>
-	</production>
-	<production>
-		<left>J</left>
+		<left>I</left>
 		<right>1AA</right>
 	</production>
 	<production>
@@ -42,31 +66,7 @@
 		<right>0</right>
 	</production>
 	<production>
-		<left>I</left>
-		<right>JG</right>
-	</production>
-	<production>
-		<left>F</left>
-		<right>0</right>
-	</production>
-	<production>
-		<left>H</left>
-		<right>CE</right>
-	</production>
-	<production>
-		<left>B</left>
-		<right>0CJ</right>
-	</production>
-	<production>
-		<left>B</left>
-		<right>0LA</right>
-	</production>
-	<production>
-		<left>E</left>
-		<right/>
-	</production>
-	<production>
-		<left>G</left>
-		<right/>
+		<left>A</left>
+		<right>1IB</right>
 	</production>
 </structure>

@@ -3,39 +3,23 @@
 	<!--The list of productions.-->
 	<production>
 		<left>S</left>
-		<right>KB</right>
+		<right/>
 	</production>
 	<production>
-		<left>C</left>
-		<right>b</right>
-	</production>
-	<production>
-		<left>D</left>
-		<right>b</right>
-	</production>
-	<production>
-		<left>C</left>
-		<right>aCD</right>
+		<left>S</left>
+		<right>aEA</right>
 	</production>
 	<production>
 		<left>E</left>
-		<right>aCF</right>
+		<right>b</right>
 	</production>
 	<production>
-		<left>K</left>
-		<right>EA</right>
-	</production>
-	<production>
-		<left>B</left>
-		<right/>
+		<left>M</left>
+		<right>b</right>
 	</production>
 	<production>
 		<left>E</left>
-		<right/>
-	</production>
-	<production>
-		<left>F</left>
-		<right/>
+		<right>aEM</right>
 	</production>
 	<production>
 		<left>A</left>

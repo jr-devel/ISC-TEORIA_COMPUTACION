@@ -1,6 +1,6 @@
 {
- "ap-gic-clase-ap": {
-  "jff": "automatas/practica7/ap-gic/clase.jff",
+ "ap-gic-clase-original": {
+  "jff": "automatas/practica7/ap-gic/clase-original.jff",
   "estado": "OK",
   "cadenas": [
    "",
@@ -90,7 +90,7 @@
    "0111000000",
    "0",
    "000011",
-   "0000010",
+   "010101",
    "1000000",
    "1111111"
   ],
@@ -118,7 +118,7 @@
    "0111000000",
    "0",
    "000011",
-   "0000010",
+   "010101",
    "1000000",
    "1111111"
   ],
@@ -505,6 +505,34 @@
    "Accept"
   ]
  },
+ "ap-gic-clase-ap": {
+  "jff": "automatas/practica7/ap-gic/clase.jff",
+  "estado": "OK",
+  "cadenas": [
+   "",
+   "ab",
+   "aabb",
+   "aaabbb",
+   "aaaabbbb",
+   "abab",
+   "aabbab",
+   "a",
+   "ba",
+   "aab"
+  ],
+  "veredictos": [
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Accept",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject",
+   "Reject"
+  ]
+ },
  "ap-gic-368-ap": {
   "jff": "automatas/practica7/ap-gic/368.jff",
   "estado": "OK",
@@ -516,7 +544,7 @@
    "0111000000",
    "0",
    "000011",
-   "0000010",
+   "010101",
    "1000000",
    "1111111"
   ],

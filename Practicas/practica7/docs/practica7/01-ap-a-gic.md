@@ -9,72 +9,81 @@ Las transiciones se numeran y colorean; cada producción lleva el número y el c
 
 **Comprobación con JFLAP.** *Convert → Convert to Grammar* exige un AP con un solo estado final, al que se entra al retirar el fondo $Z$, y transiciones que retiran un símbolo y apilan cero o dos. Para cada caso se preparó esa copia (`*-jflap.jff`), JFLAP construyó y exportó su gramática (`*-jflap-gic.jff`, ya sin las producciones inútiles) y se corrieron las mismas cadenas en el AP, en la gramática del software y en la de JFLAP. *Multiple Brute Force Parse* no evalúa la cadena vacía; λ se comprobó con *Multiple Run* en el AP y con el analizador del software.
 
-## Ejemplo de clase
+## Ejemplo de clase (kit «Ejemplo ADP⇄GIC 2027-1»)
 
-**Lenguaje:** $L = \{a^nb^n : n \ge 0\}$. Apila un 1 por cada $a$ (transición 1) y retira uno por cada $b$ (2 y 3). Al ver el fondo $Z$, lo retira y entra al estado final $q_2$ (4 y 5); la transición 4 acepta λ. La presentación `Conversion_ADP_GIC_2027-1.pptx` no venía con el material de la práctica, así que el AP se diseñó para cumplir lo que fija el enunciado: aceptar λ, `ab` y `aabb` y rechazar `abab` y `aabbab`.
+**Lenguaje:** $L = \{a^nb^n : n \ge 0\}$. Es el AP del kit JFLAP de las diapositivas de la Unidad II (Hurtado Avilés, 2026, lámina 77): $\Sigma = \{a, b\}$, $\Gamma = \{Y, Z\}$, $F = \{q_2\}$ y pila inicial $Z$. $I$ y $q_0$ apilan una $Y$ por cada $a$ (transiciones 1 y 2), $q_1$ sólo desapila con $b$ (3 y 4) y $q_2$ no tiene salidas; la transición 6 acepta λ. La conversión se aplica a la versión normalizada del kit (`02_ADP_normalizado.jff`, lámina 218), como en las láminas.
 
 ![Diagrama de clase con las transiciones numeradas y coloreadas.](../../evidencias/practica7/diagramas/ap-gic-clase.png)
 
-Aceptación por **estado final**.
+Aceptación por **pila vacía**.
 
 | # | Transición | δ |
 |---:|---|---|
-| $\color{blue}{\textbf{1}}$ | q0 → q0: `a, λ/1` | δ(q0, a, λ) ∋ (q0, 1) |
-| $\color{red}{\textbf{2}}$ | q0 → q1: `b, 1/λ` | δ(q0, b, 1) ∋ (q1, λ) |
-| $\color{teal}{\textbf{3}}$ | q1 → q1: `b, 1/λ` | δ(q1, b, 1) ∋ (q1, λ) |
-| $\color{purple}{\textbf{4}}$ | q0 → q2: `λ, Z/λ` | δ(q0, λ, Z) ∋ (q2, λ) |
+| $\color{blue}{\textbf{1}}$ | I → q0: `a, Z/YZ` | δ(I, a, Z) ∋ (q0, YZ) |
+| $\color{red}{\textbf{2}}$ | q0 → q0: `a, Y/YY` | δ(q0, a, Y) ∋ (q0, YY) |
+| $\color{teal}{\textbf{3}}$ | q0 → q1: `b, Y/λ` | δ(q0, b, Y) ∋ (q1, λ) |
+| $\color{purple}{\textbf{4}}$ | q1 → q1: `b, Y/λ` | δ(q1, b, Y) ∋ (q1, λ) |
 | $\color{orange}{\textbf{5}}$ | q1 → q2: `λ, Z/λ` | δ(q1, λ, Z) ∋ (q2, λ) |
+| $\color{brown}{\textbf{6}}$ | I → q2: `λ, Z/λ` | δ(I, λ, Z) ∋ (q2, λ) |
 
-**Normalización.** El AP acepta por estado final. Se construye uno equivalente por pila vacía: estado inicial nuevo p0 con fondo nuevo X (debajo de Z, para que el AP original nunca vacíe la pila por su cuenta) y, desde cada estado final, transiciones λ a v0, que retira todo lo que quede. Se normalizaron las transiciones para que cada una retire exactamente un símbolo.
+**Original y normalizado (lámina 218).** El kit trae dos archivos que sólo difieren en las dos transiciones a $q_2$; ninguna consume entrada:
+
+| # | Arista | `01_ADP_original.jff` | `02_ADP_normalizado.jff` |
+|---:|---|---|---|
+| $\color{orange}{\textbf{5}}$ | q1 → q2 | `λ, Z/Z` | `λ, Z/λ` |
+| $\color{brown}{\textbf{6}}$ | I → q2 | `λ, Z/Z` | `λ, Z/λ` |
+| | Configuración final | $(q_2, \lambda, Z)$ | $(q_2, \lambda, \lambda)$ |
+
+El original acepta por estado final y deja $Z$; el normalizado lo retira, así que acepta el mismo lenguaje por estado final y por pila vacía. Se comprobó con el software que el original (por estado final) y el normalizado (por pila vacía) aceptan las mismas palabras de longitud ≤ 10. El normalizado ya cumple lo que pide *Convert to Grammar* de JFLAP (un solo estado final, al que se entra al retirar $Z$, y transiciones que retiran un símbolo y apilan cero o dos), así que se convirtió tal cual.
+
+![AP original del kit (`clase-original.jff`): acepta por estado final y deja Z en la pila.](../../evidencias/practica7/diagramas/ap-gic-clase-original.png)
+
+![Multiple Run del AP original del kit en JFLAP (estado final).](../../evidencias/practica7/jflap/ap-gic-clase-original.png)
+
+**Normalización.** El AP ya acepta por pila vacía: la construcción de ternas se aplica directamente.
 
 **Producciones que aporta cada transición** (antes de quitar las inútiles; las auxiliares de la normalización van sin número):
 
 | # | Transición normalizada | Producciones |
 |---|---|---|
-| aux. | δ(p0, λ, X) ∋ (q0, ZX) | `[p0Xp0] → [q0Zp0] [p0Xp0]`<br>`[p0Xq0] → [q0Zp0] [p0Xq0]`<br>`[p0Xq1] → [q0Zp0] [p0Xq1]`<br>`[p0Xq2] → [q0Zp0] [p0Xq2]`<br>`[p0Xv0] → [q0Zp0] [p0Xv0]`<br>`[p0Xp0] → [q0Zq0] [q0Xp0]`<br>… (25 en total) |
-| $\color{blue}{\textbf{1}}$ | δ(q0, a, 1) ∋ (q0, 11) | `[q01p0] → a [q01p0] [p01p0]`<br>`[q01q0] → a [q01p0] [p01q0]`<br>`[q01q1] → a [q01p0] [p01q1]`<br>`[q01q2] → a [q01p0] [p01q2]`<br>`[q01v0] → a [q01p0] [p01v0]`<br>`[q01p0] → a [q01q0] [q01p0]`<br>… (25 en total) |
-| $\color{blue}{\textbf{1}}$ | δ(q0, a, X) ∋ (q0, 1X) | `[q0Xp0] → a [q01p0] [p0Xp0]`<br>`[q0Xq0] → a [q01p0] [p0Xq0]`<br>`[q0Xq1] → a [q01p0] [p0Xq1]`<br>`[q0Xq2] → a [q01p0] [p0Xq2]`<br>`[q0Xv0] → a [q01p0] [p0Xv0]`<br>`[q0Xp0] → a [q01q0] [q0Xp0]`<br>… (25 en total) |
-| $\color{blue}{\textbf{1}}$ | δ(q0, a, Z) ∋ (q0, 1Z) | `[q0Zp0] → a [q01p0] [p0Zp0]`<br>`[q0Zq0] → a [q01p0] [p0Zq0]`<br>`[q0Zq1] → a [q01p0] [p0Zq1]`<br>`[q0Zq2] → a [q01p0] [p0Zq2]`<br>`[q0Zv0] → a [q01p0] [p0Zv0]`<br>`[q0Zp0] → a [q01q0] [q0Zp0]`<br>… (25 en total) |
-| $\color{red}{\textbf{2}}$ | δ(q0, b, 1) ∋ (q1, λ) | `[q01q1] → b` |
-| $\color{teal}{\textbf{3}}$ | δ(q1, b, 1) ∋ (q1, λ) | `[q11q1] → b` |
-| $\color{purple}{\textbf{4}}$ | δ(q0, λ, Z) ∋ (q2, λ) | `[q0Zq2] → λ` |
+| $\color{blue}{\textbf{1}}$ | δ(I, a, Z) ∋ (q0, YZ) | `[IZI] → a [q0YI] [IZI]`<br>`[IZq0] → a [q0YI] [IZq0]`<br>`[IZq1] → a [q0YI] [IZq1]`<br>`[IZq2] → a [q0YI] [IZq2]`<br>`[IZI] → a [q0Yq0] [q0ZI]`<br>`[IZq0] → a [q0Yq0] [q0Zq0]`<br>… (16 en total) |
+| $\color{red}{\textbf{2}}$ | δ(q0, a, Y) ∋ (q0, YY) | `[q0YI] → a [q0YI] [IYI]`<br>`[q0Yq0] → a [q0YI] [IYq0]`<br>`[q0Yq1] → a [q0YI] [IYq1]`<br>`[q0Yq2] → a [q0YI] [IYq2]`<br>`[q0YI] → a [q0Yq0] [q0YI]`<br>`[q0Yq0] → a [q0Yq0] [q0Yq0]`<br>… (16 en total) |
+| $\color{teal}{\textbf{3}}$ | δ(q0, b, Y) ∋ (q1, λ) | `[q0Yq1] → b` |
+| $\color{purple}{\textbf{4}}$ | δ(q1, b, Y) ∋ (q1, λ) | `[q1Yq1] → b` |
 | $\color{orange}{\textbf{5}}$ | δ(q1, λ, Z) ∋ (q2, λ) | `[q1Zq2] → λ` |
-| aux. | δ(q2, λ, 1) ∋ (v0, λ) | `[q21v0] → λ` |
-| aux. | δ(q2, λ, X) ∋ (v0, λ) | `[q2Xv0] → λ` |
-| aux. | δ(q2, λ, Z) ∋ (v0, λ) | `[q2Zv0] → λ` |
-| aux. | δ(v0, λ, 1) ∋ (v0, λ) | `[v01v0] → λ` |
-| aux. | δ(v0, λ, X) ∋ (v0, λ) | `[v0Xv0] → λ` |
-| aux. | δ(v0, λ, Z) ∋ (v0, λ) | `[v0Zv0] → λ` |
+| $\color{brown}{\textbf{6}}$ | δ(I, λ, Z) ∋ (q2, λ) | `[IZq2] → λ` |
 
-Regla inicial: `S → [p0Xp0]`, `S → [p0Xq0]`, `S → [p0Xq1]`, `S → [p0Xq2]`, `S → [p0Xv0]`.
+Regla inicial: `S → [IZI]`, `S → [IZq0]`, `S → [IZq1]`, `S → [IZq2]`.
 
-**Gramática simplificada.** Al quitar los símbolos inútiles, de 115 producciones quedan 9; el símbolo inicial es $S$:
+**Gramática simplificada.** Al quitar los símbolos inútiles, de 40 producciones quedan 7; el símbolo inicial es $S$:
 
 ```text
-S -> [p0Xv0]
-[p0Xv0] -> [q0Zq2] [q2Xv0]
-[q0Zq2] -> a [q01q1] [q1Zq2] | λ
-[q2Xv0] -> λ
-[q01q1] -> a [q01q1] [q11q1] | b
-[q11q1] -> b
+S -> [IZq2]
+[IZq2] -> a [q0Yq1] [q1Zq2] | λ
+[q0Yq1] -> a [q0Yq1] [q1Yq1] | b
 [q1Zq2] -> λ
+[q1Yq1] -> b
 ```
 
 **Forma compacta.** Para leerla mejor, se sustituye cada variable que tiene una sola producción (y no se menciona a sí misma) por su lado derecho, y si $S$ sólo deriva otra variable, esa variable pasa a ser $S$. El lenguaje no cambia; quedan 4 producciones:
 
 ```text
-S -> a [q01q1] | λ
-[q01q1] -> a [q01q1] b | b
+S -> a [q0Yq1] | λ
+[q0Yq1] -> a [q0Yq1] b | b
 ```
 
-Con letras (como la guarda `clase-gic.jff`; A = [q01q1]):
+Es exactamente la tabla de la lámina 219 («Las seis reglas del kit llegan a $a^nb^n$»): $[I Z q_2]$ da el primer par o el caso vacío, $[q_0 Y q_1]$ los pares interiores y la primera $b$, $[q_1 Y q_1]$ cancela una $Y$ y $[q_1 Z q_2]$ es el vaciado al cierre. La gramática equivalente más corta que dan las láminas, $S \to aSb \mid \lambda$, genera lo mismo que el AP en todas las palabras de longitud ≤ 10 (comprobado con el software); es la que se convierte de vuelta a AP en el Ejercicio 1.2.
+
+Con letras (como la guarda `clase-gic.jff`; A = [q0Yq1]):
 
 ```text
 S -> aA | λ
 A -> aAb | b
 ```
 
-La gramática que exportó JFLAP tiene 10 producciones (con otros nombres de variables) y genera lo mismo que la del software en todas las palabras no vacías de longitud ≤ 8: coinciden.
+La gramática que exportó JFLAP tiene 6 producciones (con otros nombres de variables) y genera lo mismo que la del software en todas las palabras no vacías de longitud ≤ 8: coinciden.
+
+Son las seis reglas de la lámina 219 con letras: `S -> λ | aEA`, `E -> b | aEM`, `A -> λ`, `M -> b`, donde S = [IZq2], E = [q0Yq1], A = [q1Zq2] y M = [q1Yq1].
 
 ![Convert to Grammar de JFLAP sobre la copia normalizada de clase, con todas las producciones mostradas.](../../evidencias/practica7/jflap/ap-gic-clase-convertir.png)
 
@@ -99,22 +108,35 @@ Además, el AP y la forma compacta coinciden en todas las palabras de longitud �
 
 ![Multiple Brute Force Parse de la gramática del software (clase-gic.jff).](../../evidencias/practica7/jflap/ap-gic-clase-gic.png)
 
-**Derivación de `ab`** en la forma compacta:
+**Derivación de `aabb`** en la forma compacta:
 
-$S$ ⇒ `a [q01q1]` ⇒ $ab$
+$S$ ⇒ `a [q0Yq1]` ⇒ `a a [q0Yq1] b` ⇒ $aabb$
 
-**Recorrido de `ab`** en el AP:
+**Recorrido de `aabb`** en el AP normalizado:
 
 | Paso | Configuración | Transición |
 |---:|---|---|
-| 0 | (q0, ab, Z) | inicial |
-| 1 | (q0, b, 1Z) | $\color{blue}{\textbf{1}}$ `a, λ/1` |
-| 2 | (q1, λ, Z) | $\color{red}{\textbf{2}}$ `b, 1/λ` |
-| 3 | (q2, λ, λ) | $\color{orange}{\textbf{5}}$ `λ, Z/λ` |
+| 0 | (I, aabb, Z) | inicial |
+| 1 | (q0, abb, YZ) | $\color{blue}{\textbf{1}}$ `a, Z/YZ` |
+| 2 | (q0, bb, YYZ) | $\color{red}{\textbf{2}}$ `a, Y/YY` |
+| 3 | (q1, b, YZ) | $\color{teal}{\textbf{3}}$ `b, Y/λ` |
+| 4 | (q1, λ, Z) | $\color{purple}{\textbf{4}}$ `b, Y/λ` |
+| 5 | (q2, λ, λ) | $\color{orange}{\textbf{5}}$ `λ, Z/λ` |
+
+**Recorrido de `aabb`** en el AP original (lámina 99; termina en $q_2$ con $Z$ en la pila):
+
+| Paso | Configuración | Transición |
+|---:|---|---|
+| 0 | (I, aabb, Z) | inicial |
+| 1 | (q0, abb, YZ) | $\color{blue}{\textbf{1}}$ `a, Z/YZ` |
+| 2 | (q0, bb, YYZ) | $\color{red}{\textbf{2}}$ `a, Y/YY` |
+| 3 | (q1, b, YZ) | $\color{teal}{\textbf{3}}$ `b, Y/λ` |
+| 4 | (q1, λ, Z) | $\color{purple}{\textbf{4}}$ `b, Y/λ` |
+| 5 | (q2, λ, Z) | $\color{orange}{\textbf{5}}$ `λ, Z/Z` |
 
 ## Reactivo 368
 
-**Lenguaje:** $N(M)$. AP de la figura 1 de la Lista 6 ($\alpha_0$ se escribe $Z$). Acepta por pila vacía.
+**Lenguaje:** $N(M)$. AP de la figura 1 de la Lista 6, con las transiciones numeradas como en las láminas 232 a 240 de la Unidad II (Hurtado Avilés, 2026). El símbolo inicial de pila $\alpha_0$ se escribe $Z$ en los archivos porque JFLAP usa $Z$. Acepta por pila vacía.
 
 ![Diagrama de 368 con las transiciones numeradas y coloreadas.](../../evidencias/practica7/diagramas/ap-gic-368.png)
 
@@ -127,10 +149,10 @@ Aceptación por **pila vacía**.
 | $\color{teal}{\textbf{3}}$ | A → A: `0, 1/λ` | δ(A, 0, 1) ∋ (A, λ) |
 | $\color{purple}{\textbf{4}}$ | A → B: `1, 0/00` | δ(A, 1, 0) ∋ (B, 00) |
 | $\color{orange}{\textbf{5}}$ | A → B: `0, 1/λ` | δ(A, 0, 1) ∋ (B, λ) |
-| $\color{brown}{\textbf{6}}$ | B → B: `0, 0/λ` | δ(B, 0, 0) ∋ (B, λ) |
-| $\color{magenta}{\textbf{7}}$ | B → B: `1, 1/λ` | δ(B, 1, 1) ∋ (B, λ) |
-| $\color{olive}{\textbf{8}}$ | B → A: `0, 1/10` | δ(B, 0, 1) ∋ (A, 10) |
-| $\color{violet}{\textbf{9}}$ | B → A: `1, 0/01` | δ(B, 1, 0) ∋ (A, 01) |
+| $\color{brown}{\textbf{6}}$ | B → A: `0, 1/10` | δ(B, 0, 1) ∋ (A, 10) |
+| $\color{magenta}{\textbf{7}}$ | B → A: `1, 0/01` | δ(B, 1, 0) ∋ (A, 01) |
+| $\color{olive}{\textbf{8}}$ | B → B: `0, 0/λ` | δ(B, 0, 0) ∋ (B, λ) |
+| $\color{violet}{\textbf{9}}$ | B → B: `1, 1/λ` | δ(B, 1, 1) ∋ (B, λ) |
 
 **Normalización.** El AP ya acepta por pila vacía: la construcción de ternas se aplica directamente.
 
@@ -143,10 +165,10 @@ Aceptación por **pila vacía**.
 | $\color{teal}{\textbf{3}}$ | δ(A, 0, 1) ∋ (A, λ) | `[A1A] → 0` |
 | $\color{purple}{\textbf{4}}$ | δ(A, 1, 0) ∋ (B, 00) | `[A0A] → 1 [B0A] [A0A]`<br>`[A0B] → 1 [B0A] [A0B]`<br>`[A0A] → 1 [B0B] [B0A]`<br>`[A0B] → 1 [B0B] [B0B]` |
 | $\color{orange}{\textbf{5}}$ | δ(A, 0, 1) ∋ (B, λ) | `[A1B] → 0` |
-| $\color{brown}{\textbf{6}}$ | δ(B, 0, 0) ∋ (B, λ) | `[B0B] → 0` |
-| $\color{magenta}{\textbf{7}}$ | δ(B, 1, 1) ∋ (B, λ) | `[B1B] → 1` |
-| $\color{olive}{\textbf{8}}$ | δ(B, 0, 1) ∋ (A, 10) | `[B1A] → 0 [A1A] [A0A]`<br>`[B1B] → 0 [A1A] [A0B]`<br>`[B1A] → 0 [A1B] [B0A]`<br>`[B1B] → 0 [A1B] [B0B]` |
-| $\color{violet}{\textbf{9}}$ | δ(B, 1, 0) ∋ (A, 01) | `[B0A] → 1 [A0A] [A1A]`<br>`[B0B] → 1 [A0A] [A1B]`<br>`[B0A] → 1 [A0B] [B1A]`<br>`[B0B] → 1 [A0B] [B1B]` |
+| $\color{brown}{\textbf{6}}$ | δ(B, 0, 1) ∋ (A, 10) | `[B1A] → 0 [A1A] [A0A]`<br>`[B1B] → 0 [A1A] [A0B]`<br>`[B1A] → 0 [A1B] [B0A]`<br>`[B1B] → 0 [A1B] [B0B]` |
+| $\color{magenta}{\textbf{7}}$ | δ(B, 1, 0) ∋ (A, 01) | `[B0A] → 1 [A0A] [A1A]`<br>`[B0B] → 1 [A0A] [A1B]`<br>`[B0A] → 1 [A0B] [B1A]`<br>`[B0B] → 1 [A0B] [B1B]` |
+| $\color{olive}{\textbf{8}}$ | δ(B, 0, 0) ∋ (B, λ) | `[B0B] → 0` |
+| $\color{violet}{\textbf{9}}$ | δ(B, 1, 1) ∋ (B, λ) | `[B1B] → 1` |
 
 Regla inicial: `S → [AZA]`, `S → [AZB]`.
 
@@ -159,8 +181,8 @@ S -> [AZA] | [AZB]
 [A0B] -> 1 [B0B] [B0B]
 [A1A] -> 0
 [A1B] -> 0
-[B0B] -> 0 | 1 [A0B] [B1B]
-[B1B] -> 1 | 0 [A1A] [A0B] | 0 [A1B] [B0B]
+[B0B] -> 1 [A0B] [B1B] | 0
+[B1B] -> 0 [A1A] [A0B] | 0 [A1B] [B0B] | 1
 ```
 
 **Forma compacta.** Para leerla mejor, se sustituye cada variable que tiene una sola producción (y no se menciona a sí misma) por su lado derecho, y si $S$ sólo deriva otra variable, esa variable pasa a ser $S$. El lenguaje no cambia; quedan 9 producciones:
@@ -168,17 +190,28 @@ S -> [AZA] | [AZB]
 ```text
 S -> 10 | [AZB]
 [AZB] -> 0 1 [B0B] [B0B] | 10
-[B0B] -> 0 | 1 1 [B0B] [B0B] [B1B]
-[B1B] -> 1 | 0 0 1 [B0B] [B0B] | 0 0 [B0B]
+[B0B] -> 1 1 [B0B] [B0B] [B1B] | 0
+[B1B] -> 0 0 1 [B0B] [B0B] | 0 0 [B0B] | 1
 ```
+
+Las 22 producciones incluyen las dos iniciales, como dice la lámina 238. Las variables que no generan cadenas terminales son `[A0A]`, `[B0A]`, `[B1A]`, las mismas que señala la lámina. Con los nombres de esa lámina (Q = `[A0B]`, V = `[B0B]`, X = `[B1B]`), la gramática abreviada es:
+
+```text
+S -> 10 | 0Q
+Q -> 1VV
+V -> 0 | 1QX
+X -> 1 | 00Q | 00V
+```
+
+y genera lo mismo que el AP en todas las palabras de longitud ≤ 10 (comprobado con el software).
 
 Con letras (como la guarda `368-gic.jff`; A = [AZB], B = [B0B], C = [B1B]):
 
 ```text
 S -> 10 | A
 A -> 01BB | 10
-B -> 0 | 11BBC
-C -> 1 | 001BB | 00B
+B -> 11BBC | 0
+C -> 001BB | 00B | 1
 ```
 
 La gramática que exportó JFLAP tiene 17 producciones (con otros nombres de variables) y genera lo mismo que la del software en todas las palabras no vacías de longitud ≤ 8: coinciden.
@@ -196,7 +229,7 @@ La gramática que exportó JFLAP tiene 17 producciones (con otros nombres de var
 | `0111000000` | acepta | genera | Accept | Accept | Accept |
 | `0` | rechaza | no genera | Reject | Reject | Reject |
 | `000011` | rechaza | no genera | Reject | Reject | Reject |
-| `0000010` | rechaza | no genera | Reject | Reject | Reject |
+| `010101` | rechaza | no genera | Reject | Reject | Reject |
 | `1000000` | rechaza | no genera | Reject | Reject | Reject |
 | `1111111` | rechaza | no genera | Reject | Reject | Reject |
 
@@ -206,17 +239,33 @@ Además, el AP y la forma compacta coinciden en todas las palabras de longitud �
 
 ![Multiple Brute Force Parse de la gramática del software (368-gic.jff).](../../evidencias/practica7/jflap/ap-gic-368-gic.png)
 
-**Derivación de `10`** en la forma compacta:
+**`0100` en paralelo (lámina 239).** Cada transición del recorrido aceptado del AP corresponde a una producción de la derivación más a la izquierda en la gramática de tripletas. El paso 0 usa la regla inicial $S \to [AZB]$ (en las láminas, $[A\alpha_0B]$):
 
-$S$ ⇒ $10$
+| Paso | Transición | Configuración del AP | Forma sentencial |
+|---:|---|---|---|
+| 0 | inicial | (A, 0100, Z) | `[AZB]` |
+| 1 | $\color{blue}{\textbf{1}}$ `0, Z/0` | (A, 100, 0) | `0 [A0B]` |
+| 2 | $\color{purple}{\textbf{4}}$ `1, 0/00` | (B, 00, 00) | `0 1 [B0B] [B0B]` |
+| 3 | $\color{olive}{\textbf{8}}$ `0, 0/λ` | (B, 0, 0) | `0 1 0 [B0B]` |
+| 4 | $\color{olive}{\textbf{8}}$ `0, 0/λ` | (B, λ, λ) | `0100` |
 
-**Recorrido de `10`** en el AP:
+Derivación completa: `S` ⇒ `[AZB]` ⇒ `0 [A0B]` ⇒ `0 1 [B0B] [B0B]` ⇒ `0 1 0 [B0B]` ⇒ `0100`
+
+**010101: un control que detecta el error (lámina 240).** El AP rechaza `010101`: después de la transición 7 queda en $(A, 01, 01)$ y no hay transición para leer 0 con 0 en la cima. La gramática de tripletas tampoco lo genera:
 
 | Paso | Configuración | Transición |
 |---:|---|---|
-| 0 | (A, 10, Z) | inicial |
-| 1 | (A, 0, 1) | $\color{red}{\textbf{2}}$ `1, Z/1` |
-| 2 | (A, λ, λ) | $\color{teal}{\textbf{3}}$ `0, 1/λ` |
+| 0 | (A, 010101, Z) | inicial |
+| 1 | (A, 10101, 0) | $\color{blue}{\textbf{1}}$ `0, Z/0` |
+| 2 | (B, 0101, 00) | $\color{purple}{\textbf{4}}$ `1, 0/00` |
+| 3 | (B, 101, 0) | $\color{olive}{\textbf{8}}$ `0, 0/λ` |
+| 4 | (A, 01, 01) | $\color{magenta}{\textbf{7}}$ `1, 0/01` |
+
+La transición 7, $\delta(B, 1, 0) \ni (A, 01)$, con $r = B$ y $q = B$ aporta `[B0B] → 1 [A0B] [B1B]`. Si al copiarla se escribe el estado de llegada de la transición a la izquierda y no al principio de la primera tripleta, queda `[B0A] → 1 [B0B] [B1B]`. Con ese único cambio en las 22 producciones, la gramática sí genera `010101`:
+
+`S` ⇒ `[AZA]` ⇒ `0 [A0A]` ⇒ `0 1 [B0B] [B0A]` ⇒ `0 1 0 [B0A]` ⇒ `0 1 0 1 [B0B] [B1B]` ⇒ `0 1 0 1 0 [B1B]` ⇒ `010101`
+
+Entre las palabras de longitud ≤ 8, la gramática con el error genera `010101`, `01010000`, `01101100`, que el AP rechaza, y deja de generar `01011001`, `01110010`, que el AP acepta. La comprobación con cadenas que el AP rechaza es la que descubre el error.
 
 ## Reactivo 369
 

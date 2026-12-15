@@ -18,14 +18,6 @@
     <right>10</right>
   </production>
   <production>
-    <left>B</left>
-    <right>0</right>
-  </production>
-  <production>
-    <left>C</left>
-    <right>1</right>
-  </production>
-  <production>
     <left>C</left>
     <right>001BB</right>
   </production>
@@ -36,5 +28,13 @@
   <production>
     <left>B</left>
     <right>11BBC</right>
+  </production>
+  <production>
+    <left>B</left>
+    <right>0</right>
+  </production>
+  <production>
+    <left>C</left>
+    <right>1</right>
   </production>
 </structure>

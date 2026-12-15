@@ -2,51 +2,62 @@
 <structure>
   <type>pda</type>
   <automaton>
-    <state id="0" name="q0">
-      <x>100.0</x>
-      <y>200.0</y>
+    <state id="0" name="I">
+      <x>80.0</x>
+      <y>260.0</y>
       <initial />
     </state>
-    <state id="1" name="q1">
-      <x>250.0</x>
-      <y>200.0</y>
+    <state id="1" name="q0">
+      <x>260.0</x>
+      <y>260.0</y>
     </state>
-    <state id="2" name="q2">
-      <x>400.0</x>
-      <y>200.0</y>
+    <state id="2" name="q1">
+      <x>460.0</x>
+      <y>260.0</y>
+    </state>
+    <state id="3" name="q2">
+      <x>660.0</x>
+      <y>260.0</y>
       <final />
     </state>
     <transition>
       <from>0</from>
-      <to>0</to>
-      <read>a</read>
-      <pop />
-      <push>1</push>
-    </transition>
-    <transition>
-      <from>0</from>
       <to>1</to>
-      <read>b</read>
-      <pop>1</pop>
-      <push />
+      <read>a</read>
+      <pop>Z</pop>
+      <push>YZ</push>
     </transition>
     <transition>
       <from>1</from>
       <to>1</to>
+      <read>a</read>
+      <pop>Y</pop>
+      <push>YY</push>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>2</to>
       <read>b</read>
-      <pop>1</pop>
+      <pop>Y</pop>
       <push />
     </transition>
     <transition>
-      <from>0</from>
+      <from>2</from>
       <to>2</to>
+      <read>b</read>
+      <pop>Y</pop>
+      <push />
+    </transition>
+    <transition>
+      <from>2</from>
+      <to>3</to>
       <read />
       <pop>Z</pop>
       <push />
     </transition>
     <transition>
-      <from>1</from>
-      <to>2</to>
+      <from>0</from>
+      <to>3</to>
       <read />
       <pop>Z</pop>
       <push />

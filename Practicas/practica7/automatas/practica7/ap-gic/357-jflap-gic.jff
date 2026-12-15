@@ -3,78 +3,78 @@
 	<!--The list of productions.-->
 	<production>
 		<left>S</left>
-		<right>BI</right>
+		<right>CJ</right>
+	</production>
+	<production>
+		<left>E</left>
+		<right>b</right>
 	</production>
 	<production>
 		<left>C</left>
-		<right>b</right>
+		<right>aKD</right>
+	</production>
+	<production>
+		<left>C</left>
+		<right>aEB</right>
 	</production>
 	<production>
 		<left>G</left>
-		<right>a</right>
-	</production>
-	<production>
-		<left>D</left>
 		<right>b</right>
 	</production>
 	<production>
-		<left>B</left>
-		<right>aJF</right>
-	</production>
-	<production>
-		<left>B</left>
-		<right>aDA</right>
+		<left>H</left>
+		<right>a</right>
 	</production>
 	<production>
 		<left>K</left>
+		<right>aKA</right>
+	</production>
+	<production>
+		<left>K</left>
+		<right>aEL</right>
+	</production>
+	<production>
+		<left>I</left>
+		<right>GI</right>
+	</production>
+	<production>
+		<left>I</left>
+		<right>HD</right>
+	</production>
+	<production>
+		<left>L</left>
+		<right>GF</right>
+	</production>
+	<production>
+		<left>L</left>
+		<right>HA</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>HD</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>GI</right>
+	</production>
+	<production>
+		<left>F</left>
+		<right>HA</right>
+	</production>
+	<production>
+		<left>F</left>
+		<right>GF</right>
+	</production>
+	<production>
+		<left>A</left>
 		<right>a</right>
 	</production>
 	<production>
 		<left>J</left>
-		<right>aJK</right>
-	</production>
-	<production>
-		<left>J</left>
-		<right>aDL</right>
-	</production>
-	<production>
-		<left>L</left>
-		<right>CE</right>
-	</production>
-	<production>
-		<left>L</left>
-		<right>GK</right>
-	</production>
-	<production>
-		<left>H</left>
-		<right>CH</right>
-	</production>
-	<production>
-		<left>H</left>
-		<right>GF</right>
-	</production>
-	<production>
-		<left>E</left>
-		<right>GK</right>
-	</production>
-	<production>
-		<left>E</left>
-		<right>CE</right>
-	</production>
-	<production>
-		<left>A</left>
-		<right>GF</right>
-	</production>
-	<production>
-		<left>A</left>
-		<right>CH</right>
-	</production>
-	<production>
-		<left>I</left>
 		<right/>
 	</production>
 	<production>
-		<left>F</left>
+		<left>D</left>
 		<right/>
 	</production>
 </structure>

@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.join(RAIZ, "src"))
 sys.path.insert(0, os.path.join(RAIZ, "herramientas"))
 
 import tc  # noqa: E402  (sólo para la copia que pide JFLAP)
-from nucleo.gramatica import Gramatica, ap_a_gramatica, unir  # noqa: E402
+from nucleo.gramatica import Gramatica, Produccion, ap_a_gramatica, unir  # noqa: E402
 from nucleo.pila import FINAL, VACIA, AutomataPila  # noqa: E402
 
 DIR_APGIC = os.path.join(RAIZ, "automatas", "practica7", "ap-gic")
@@ -48,12 +48,42 @@ P6 = os.path.join(RAIZ, "automatas", "practica6", "pda")
 COLORES = ["blue", "red", "teal", "purple", "orange", "brown", "magenta", "olive", "violet", "black"]
 CRIT = {FINAL: "estado final", VACIA: "pila vacía"}
 
-CLASE_AP = """q0, a, λ ; q0, 1
-q0, b, 1 ; q1, λ
-q1, b, 1 ; q1, λ
-q0, λ, Z ; q2, λ
-q1, λ, Z ; q2, λ"""
+# Kit «Ejemplo ADP⇄GIC 2027-1» de las diapositivas de la Unidad II (láminas 77, 99, 168 y 218–219). El original
+# (01_ADP_original.jff) acepta por estado final y deja Z en la pila; el normalizado (02_ADP_normalizado.jff) sólo cambia
+# las dos transiciones a q2 por λ, Z/λ, así que termina en (q2, λ, λ) y acepta también por pila vacía.
+CLASE_ORIGINAL = """I, a, Z ; q0, YZ
+q0, a, Y ; q0, YY
+q0, b, Y ; q1, λ
+q1, b, Y ; q1, λ
+q1, λ, Z ; q2, Z
+I, λ, Z ; q2, Z"""
+CLASE_AP = CLASE_ORIGINAL.replace("q2, Z", "q2, λ")
+CLASE_POS = {"I": (80, 260), "q0": (260, 260), "q1": (460, 260), "q2": (660, 260)}
 CLASE_SI, CLASE_NO = ["", "ab", "aabb", "aaabbb", "aaaabbbb"], ["abab", "aabbab", "a", "ba", "aab"]
+# Producciones útiles de la lámina 219 (tripletas del AP normalizado)
+CLASE_TRIPLETAS = """S -> [IZq2]
+[IZq2] -> a [q0Yq1] [q1Zq2] | λ
+[q0Yq1] -> a [q0Yq1] [q1Yq1] | b
+[q1Yq1] -> b
+[q1Zq2] -> λ"""
+CLASE_CORTA = "S -> aSb | λ"
+
+# Reactivo 368 con la numeración de las láminas 232–240 (α₀ se escribe Z: JFLAP usa Z como fondo)
+AP368 = """A, 0, Z ; A, 0
+A, 1, Z ; A, 1
+A, 0, 1 ; A, λ
+A, 1, 0 ; B, 00
+A, 0, 1 ; B, λ
+B, 0, 1 ; A, 10
+B, 1, 0 ; A, 01
+B, 0, 0 ; B, λ
+B, 1, 1 ; B, λ"""
+# Gramática abreviada de la lámina 238 (Q = [A0B], V = [B0B], X = [B1B])
+G368_LAMINAS = "S -> 10 | 0Q\nQ -> 1VV\nV -> 0 | 1QX\nX -> 1 | 00Q | 00V"
+G368_NOMBRES = {"Q": "[A0B]", "V": "[B0B]", "X": "[B1B]"}
+# Lámina 240: copia errónea de una producción de la transición 7 (δ(B, 1, 0) ∋ (A, 01)) con r = B, q = B
+G368_CORRECTA = ("[B0B]", ("1", "[A0B]", "[B1B]"))
+G368_ERRONEA = ("[B0A]", ("1", "[B0B]", "[B1B]"))
 
 
 def palabras(alfabeto, n):
@@ -131,19 +161,30 @@ def copia_jflap(ap: AutomataPila, ruta: str):
 # ======================================================================== casos
 def casos_ap_gic():
     casos = []
-    clase = AutomataPila.de_texto(CLASE_AP, "q0", ["q2"], FINAL, nombre="clase")
-    casos.append(dict(id="clase", titulo="Ejemplo de clase", ap=clase, alfabeto="ab", n=10, si=CLASE_SI, no=CLASE_NO,
+    clase = AutomataPila.de_texto(CLASE_AP, "I", ["q2"], VACIA, nombre="clase")
+    original = AutomataPila.de_texto(CLASE_ORIGINAL, "I", ["q2"], FINAL, nombre="clase-original")
+    clase.posiciones = dict(CLASE_POS)
+    original.posiciones = dict(CLASE_POS)
+    casos.append(dict(id="clase", titulo="Ejemplo de clase (kit «Ejemplo ADP⇄GIC 2027-1»)", ap=clase, original=original,
+                      alfabeto="ab", n=10, si=CLASE_SI, no=CLASE_NO, ejemplo="aabb", listo_jflap=True,
                       lenguaje=r"$L = \{a^nb^n : n \ge 0\}$",
-                      descripcion="Apila un 1 por cada $a$ (transición 1) y retira uno por cada $b$ (2 y 3). Al ver el fondo $Z$, "
-                                  "lo retira y entra al estado final $q_2$ (4 y 5); la transición 4 acepta λ. La presentación "
-                                  "`Conversion_ADP_GIC_2027-1.pptx` no venía con el material de la práctica, así que el AP se "
-                                  "diseñó para cumplir lo que fija el enunciado: aceptar λ, `ab` y `aabb` y rechazar `abab` y `aabbab`."))
-    for clave, desc in (("368", "AP de la figura 1 de la Lista 6 ($\\alpha_0$ se escribe $Z$)."),
-                        ("369", "AP de la figura 2 de la Lista 6 ($\\alpha_0$ se escribe $Z$).")):
-        ap = AutomataPila.de_jff(os.path.join(TAREA6, f"lista6-{clave}.jff"), VACIA)
-        ap.nombre = clave
-        casos.append(dict(id=clave, titulo=f"Reactivo {clave}", ap=ap, alfabeto="01", n=10, si=None, no=None,
-                          lenguaje=r"$N(M)$", descripcion=desc + " Acepta por pila vacía."))
+                      descripcion="Es el AP del kit JFLAP de las diapositivas de la Unidad II (Hurtado Avilés, 2026, lámina 77): "
+                                  r"$\Sigma = \{a, b\}$, $\Gamma = \{Y, Z\}$, $F = \{q_2\}$ y pila inicial $Z$. "
+                                  "$I$ y $q_0$ apilan una $Y$ por cada $a$ (transiciones 1 y 2), $q_1$ sólo desapila con $b$ "
+                                  "(3 y 4) y $q_2$ no tiene salidas; la transición 6 acepta λ. La conversión se aplica a la "
+                                  "versión normalizada del kit (`02_ADP_normalizado.jff`, lámina 218), como en las láminas."))
+    ap368 = AutomataPila.de_texto(AP368, "A", [], VACIA, nombre="368")
+    ap368.posiciones = AutomataPila.de_jff(os.path.join(TAREA6, "lista6-368.jff"), VACIA).posiciones
+    casos.append(dict(id="368", titulo="Reactivo 368", ap=ap368, alfabeto="01", n=10, si=None,
+                      no=["0", "000011", "010101", "1000000", "1111111"], ejemplo="0100",
+                      lenguaje=r"$N(M)$",
+                      descripcion="AP de la figura 1 de la Lista 6, con las transiciones numeradas como en las láminas "
+                                  "232 a 240 de la Unidad II (Hurtado Avilés, 2026). El símbolo inicial de pila $\\alpha_0$ se escribe $Z$ en los "
+                                  "archivos porque JFLAP usa $Z$. Acepta por pila vacía."))
+    ap = AutomataPila.de_jff(os.path.join(TAREA6, "lista6-369.jff"), VACIA)
+    ap.nombre = "369"
+    casos.append(dict(id="369", titulo="Reactivo 369", ap=ap, alfabeto="01", n=10, si=None, no=None,
+                      lenguaje=r"$N(M)$", descripcion="AP de la figura 2 de la Lista 6 ($\\alpha_0$ se escribe $Z$). Acepta por pila vacía."))
     ap357 = AutomataPila.de_jff(os.path.join(P6, "lista5-357.jff"), VACIA)
     ap357.nombre = "357"
     casos.append(dict(id="357", titulo="Puntaje adicional: AP propio de la Práctica 6 (ejercicio 357 de la Lista 5)", ap=ap357,
@@ -242,16 +283,41 @@ def main():
         base = os.path.join(DIR_APGIC, c["id"])
         ap.a_jff(base + ".jff")
         c["letras"].a_jff(base + "-gic.jff")
-        copia_jflap(ap, base + "-jflap.jff")
+        if c.get("listo_jflap"):
+            ap.a_jff(base + "-jflap.jff")         # ya cumple lo que pide Convert to Grammar
+        else:
+            copia_jflap(ap, base + "-jflap.jff")
         c["numeros"] = {t: k for k, t in enumerate(ap.transiciones, 1)}
         dot_ap(ap, c["numeros"], os.path.join(DIAG, f"ap-gic-{c['id']}.png"))
+        if "original" in c:
+            o = c["original"]
+            o.a_jff(base + "-original.jff")
+            dot_ap(o, {t: k for k, t in enumerate(o.transiciones, 1)}, os.path.join(DIAG, f"ap-gic-{c['id']}-original.png"))
+            dif = [w for w in palabras(c["alfabeto"], c["n"]) if o.acepta(w) != ap.acepta(w)]
+            assert not dif, ("original", dif[:5])
+            tripletas = Gramatica.de_texto(CLASE_TRIPLETAS)
+            assert set(conv.gramatica.producciones) == set(tripletas.producciones), conv.gramatica.texto()
+            corta = Gramatica.de_texto(CLASE_CORTA)
+            assert all(corta.pertenece(w) == ap.acepta(w) for w in palabras(c["alfabeto"], c["n"]))
+        if c["id"] == "368":
+            c["inutiles"] = sorted(set(conv.completa.variables) - set(conv.gramatica.variables))
+            assert c["inutiles"] == ["[A0A]", "[B0A]", "[B1A]"], c["inutiles"]
+            laminas = Gramatica.de_texto(G368_LAMINAS)
+            assert all(laminas.pertenece(w) == ap.acepta(w) for w in palabras(c["alfabeto"], c["n"]))
+            correcta, erronea = Produccion(G368_CORRECTA[0], G368_CORRECTA[1]), Produccion(G368_ERRONEA[0], G368_ERRONEA[1])
+            assert correcta in conv.completa.producciones
+            c["erronea"] = Gramatica([p for p in conv.completa.producciones if p != correcta] + [erronea], "S")
+            assert c["erronea"].pertenece("010101") and not ap.acepta("010101") and not conv.gramatica.pertenece("010101")
+            c["sobran"] = [w for w in palabras(c["alfabeto"], 8) if c["erronea"].pertenece(w) and not ap.acepta(w)]
+            c["faltan"] = [w for w in palabras(c["alfabeto"], 8) if not c["erronea"].pertenece(w) and ap.acepta(w)]
         print("AP→GIC", c["id"], len(conv.completa.producciones), "→", len(g.producciones), c["si"], c["no"], flush=True)
 
     # ------------------------------------------------------------------ GIC → ADP
     gics = []
-    clase_g = casos[0]["letras"]
-    gics.append(dict(id="clase", texto=clase_g.texto(), alfabeto="ab", n=10, si=CLASE_SI, no=CLASE_NO,
-                     descripcion="La gramática obtenida en el ejemplo de clase (forma compacta del Ejercicio 1.1, con las variables renombradas con letras)."))
+    gics.append(dict(id="clase", texto=CLASE_CORTA, alfabeto="ab", n=10, si=CLASE_SI, no=CLASE_NO, ejemplo="aabb",
+                     descripcion="La gramática equivalente más corta que dan las láminas para el kit (lámina 219) y la que "
+                                 "convierte el kit GIC→ADP de la lámina 168. Se comprobó con el software que genera lo mismo que "
+                                 "la gramática de tripletas del Ejercicio 1.1 en todas las palabras de longitud ≤ 10."))
     for clave, (texto, alf, desc) in GIC.items():
         gics.append(dict(id=clave, texto=texto, alfabeto=alf, n=10, si=None, no=None, descripcion=desc))
     for c in gics:
@@ -283,6 +349,8 @@ def main():
             lote = []
             for c in casos:
                 cadenas = c["si"] + c["no"]
+                if "original" in c and criterio == FINAL:
+                    lote.append((f"{DIR_APGIC}/{c['id']}-original.jff", f"{IMG}/ap-gic-{c['id']}-original.png", cadenas))
                 if c["ap"].criterio == criterio:
                     lote.append((f"{DIR_APGIC}/{c['id']}.jff", f"{IMG}/ap-gic-{c['id']}-ap.png", cadenas))
                 if criterio == FINAL:
@@ -335,6 +403,81 @@ def resultado_jflap(datos, clave, w):
     return d["veredictos"][d["cadenas"].index(w)]
 
 
+def md_original(c):
+    """Ejemplo de clase: el AP original del kit frente al normalizado (lámina 218)."""
+    if "original" not in c:
+        return []
+    o, ap = c["original"], c["ap"]
+    filas = []
+    for k in (5, 6):
+        t_o, t_n = o.transiciones[k - 1], ap.transiciones[k - 1]
+        filas.append(f"| {chip(k)} | {t_o.origen} → {t_o.destino} | `{t_o.etiqueta}` | `{t_n.etiqueta}` |")
+    return ["**Original y normalizado (lámina 218).** El kit trae dos archivos que sólo difieren en las dos transiciones a "
+            "$q_2$; ninguna consume entrada:", "",
+            "| # | Arista | `01_ADP_original.jff` | `02_ADP_normalizado.jff` |", "|---:|---|---|---|", *filas,
+            "| | Configuración final | $(q_2, \\lambda, Z)$ | $(q_2, \\lambda, \\lambda)$ |", "",
+            "El original acepta por estado final y deja $Z$; el normalizado lo retira, así que acepta el mismo lenguaje por "
+            "estado final y por pila vacía. Se comprobó con el software que el original (por estado final) y el normalizado "
+            f"(por pila vacía) aceptan las mismas palabras de longitud ≤ {c['n']}. El normalizado ya cumple lo que pide "
+            "*Convert to Grammar* de JFLAP (un solo estado final, al que se entra al retirar $Z$, y transiciones que retiran "
+            "un símbolo y apilan cero o dos), así que se convirtió tal cual.", "",
+            f"![AP original del kit (`{c['id']}-original.jff`): acepta por estado final y deja Z en la pila.]"
+            f"(../../evidencias/practica7/diagramas/ap-gic-{c['id']}-original.png)", "",
+            f"![Multiple Run del AP original del kit en JFLAP (estado final).](../../evidencias/practica7/jflap/ap-gic-{c['id']}-original.png)", ""]
+
+
+def md_gramatica_laminas(c):
+    """Lo que dicen las láminas de la gramática que sale de la construcción."""
+    if c["id"] == "clase":
+        return ["Es exactamente la tabla de la lámina 219 («Las seis reglas del kit llegan a $a^nb^n$»): $[I Z q_2]$ da el "
+                "primer par o el caso vacío, $[q_0 Y q_1]$ los pares interiores y la primera $b$, $[q_1 Y q_1]$ cancela una "
+                "$Y$ y $[q_1 Z q_2]$ es el vaciado al cierre. La gramática equivalente más corta que dan las láminas, "
+                "$S \\to aSb \\mid \\lambda$, genera lo mismo que el AP en todas las palabras de longitud "
+                f"≤ {c['n']} (comprobado con el software); es la que se convierte de vuelta a AP en el Ejercicio 1.2.", ""]
+    if c["id"] == "368":
+        inutiles = ", ".join(f"`{v}`" for v in c["inutiles"])
+        nombres = ", ".join(f"{k} = `{v}`" for k, v in G368_NOMBRES.items())
+        return [f"Las 22 producciones incluyen las dos iniciales, como dice la lámina 238. Las variables que no generan "
+                f"cadenas terminales son {inutiles}, las mismas que señala la lámina. Con los nombres de esa lámina "
+                f"({nombres}), la gramática abreviada es:", "", "```text", G368_LAMINAS, "```", "",
+                f"y genera lo mismo que el AP en todas las palabras de longitud ≤ {c['n']} (comprobado con el software).", ""]
+    return []
+
+
+def md_paralelo(c, w):
+    """Lámina 239: cada transición del AP junto a la producción que la representa."""
+    ap, g = c["ap"], c["conv"].gramatica
+    numero = {t: i for i, t in enumerate(ap.transiciones, 1)}
+    camino = ap.explorar(w).camino
+    der = g.derivacion(w)
+    filas = ["| Paso | Transición | Configuración del AP | Forma sentencial |", "|---:|---|---|---|"]
+    for k, (t, conf) in enumerate(camino):
+        forma = der[k + 1][0] if k + 1 < len(der) else ""
+        filas.append(f"| {k} | " + (f"{chip(numero[t])} `{t.etiqueta}`" if t else "inicial") +
+                     f" | {conf.texto(w)} | `{forma}` |")
+    return [f"**{md_w(w)} en paralelo (lámina 239).** Cada transición del recorrido aceptado del AP corresponde a una "
+            "producción de la derivación más a la izquierda en la gramática de tripletas. El paso 0 usa la regla inicial "
+            "$S \\to [AZB]$ (en las láminas, $[A\\alpha_0B]$):", "", "\n".join(filas), "",
+            "Derivación completa: " + " ⇒ ".join(f"`{f}`" for f, _ in der), ""]
+
+
+def md_control(c):
+    """Lámina 240: 010101 lo rechaza el AP, pero una copia errónea de una producción lo genera."""
+    ap = c["ap"]
+    e = c["erronea"]
+    sobran = ", ".join(md_w(w) for w in c["sobran"])
+    faltan = ", ".join(md_w(w) for w in c["faltan"])
+    return ["**010101: un control que detecta el error (lámina 240).** El AP rechaza `010101`: después de la transición 7 "
+            "queda en $(A, 01, 01)$ y no hay transición para leer 0 con 0 en la cima. La gramática de tripletas tampoco lo "
+            "genera:", "", recorrido_md(ap, "010101"), "",
+            "La transición 7, $\\delta(B, 1, 0) \\ni (A, 01)$, con $r = B$ y $q = B$ aporta `[B0B] → 1 [A0B] [B1B]`. Si al "
+            "copiarla se escribe el estado de llegada de la transición a la izquierda y no al principio de la primera "
+            "tripleta, queda `[B0A] → 1 [B0B] [B1B]`. Con ese único cambio en las 22 producciones, la gramática sí genera "
+            "`010101`:", "", " ⇒ ".join(f"`{f}`" for f, _ in e.derivacion("010101")), "",
+            f"Entre las palabras de longitud ≤ 8, la gramática con el error genera {sobran}, que el AP rechaza, y deja "
+            f"de generar {faltan}, que el AP acepta. La comprobación con cadenas que el AP rechaza es la que descubre el error.", ""]
+
+
 def escribir_docs(casos, gics, datos):
     s = ["# Ejercicio 1.1. De un autómata de pila a una gramática", "",
          "**Construcción** (Hopcroft et al., 2007, teorema 6.14). La variable $[pXq]$ genera las palabras con las que el AP "
@@ -364,8 +507,9 @@ def escribir_docs(casos, gics, datos):
         ap, conv, g = c["ap"], c["conv"], c["conv"].compacta
         s += [f"## {c['titulo']}", "", f"**Lenguaje:** {c['lenguaje']}. {c['descripcion']}", "",
               f"![Diagrama de {c['id']} con las transiciones numeradas y coloreadas.](../../evidencias/practica7/diagramas/ap-gic-{c['id']}.png)",
-              "", f"Aceptación por **{CRIT[ap.criterio]}**.", "", tabla_trans(ap, c["numeros"]), "",
-              "**Normalización.** " + " ".join(conv.pasos_normalizacion), ""]
+              "", f"Aceptación por **{CRIT[ap.criterio]}**.", "", tabla_trans(ap, c["numeros"]), ""]
+        s += md_original(c)
+        s += ["**Normalización.** " + " ".join(conv.pasos_normalizacion), ""]
         s += ["**Producciones que aporta cada transición** (antes de quitar las inútiles; las auxiliares de la normalización "
               "van sin número):", "", "| # | Transición normalizada | Producciones |", "|---|---|---|"]
         for a in conv.aportaciones:
@@ -382,6 +526,7 @@ def escribir_docs(casos, gics, datos):
               "**Forma compacta.** Para leerla mejor, se sustituye cada variable que tiene una sola producción (y no se "
               "menciona a sí misma) por su lado derecho, y si $S$ sólo deriva otra variable, esa variable pasa a ser $S$. "
               f"El lenguaje no cambia; quedan {len(g.producciones)} producciones:", "", "```text", g.texto(), "```", ""]
+        s += md_gramatica_laminas(c)
         renombre = ", ".join(f"{v} = {k}" for k, v in c["nombres"].items() if k != v)
         s += [f"Con letras (como la guarda `{c['id']}-gic.jff`; {renombre}):", "", "```text", c["letras"].texto(), "```", ""]
         if "jflap_gic" in c:
@@ -389,6 +534,8 @@ def escribir_docs(casos, gics, datos):
             s += [f"La gramática que exportó JFLAP tiene {len(gj.producciones)} producciones (con otros nombres de variables) y "
                   f"genera lo mismo que la del software en todas las palabras no vacías de longitud ≤ {min(c['n'], 8)}"
                   + (": coinciden." if not dif else f"; difieren en {', '.join(dif[:5])}."), "",
+                  *([f"Son las seis reglas de la lámina 219 con letras: `{gj.texto().replace(chr(10), '`, `')}`, donde "
+                     "S = [IZq2], E = [q0Yq1], A = [q1Zq2] y M = [q1Yq1].", ""] if c["id"] == "clase" else []),
                   f"![Convert to Grammar de JFLAP sobre la copia normalizada de {c['id']}, con todas las producciones mostradas.]"
                   f"(../../evidencias/practica7/jflap/ap-gic-{c['id']}-convertir.png)", ""]
         filas = []
@@ -401,9 +548,15 @@ def escribir_docs(casos, gics, datos):
               "", f"Además, el AP y la forma compacta coinciden en todas las palabras de longitud ≤ {c['n']}.", "",
               f"![Multiple Run del AP de {c['id']} en JFLAP.](../../evidencias/practica7/jflap/ap-gic-{c['id']}-ap.png)", "",
               f"![Multiple Brute Force Parse de la gramática del software ({c['id']}-gic.jff).](../../evidencias/practica7/jflap/ap-gic-{c['id']}-gic.png)", ""]
-        w = next(x for x in c["si"] if len(x) >= 2)
+        w = c.get("ejemplo") or next(x for x in c["si"] if len(x) >= 2)
+        if c["id"] == "368":
+            s += md_paralelo(c, w) + md_control(c)
+            continue
         s += [f"**Derivación de {md_w(w)}** en la forma compacta:", "", derivacion_md(g, w), "",
-              f"**Recorrido de {md_w(w)}** en el AP:", "", recorrido_md(ap, w), ""]
+              f"**Recorrido de {md_w(w)}** en el AP" + (" normalizado" if "original" in c else "") + ":", "", recorrido_md(ap, w), ""]
+        if "original" in c:
+            s += [f"**Recorrido de {md_w(w)}** en el AP original (lámina 99; termina en $q_2$ con $Z$ en la pila):", "",
+                  recorrido_md(c["original"], w), ""]
     open(os.path.join(DOCS, "01-ap-a-gic.md"), "w", encoding="utf-8").write("\n".join(s))
 
     s = ["# Ejercicio 1.2. De una gramática a un autómata de pila", "",
@@ -449,15 +602,19 @@ def escribir_docs(casos, gics, datos):
                   "repetidas y poda las que ya tienen en la pila más símbolos de los que quedan por leer.", ""]
         s += [f"![Multiple Brute Force Parse de la gramática {c['id']}.](../../evidencias/practica7/jflap/gic-ap-{c['id']}-gic.png)", "",
               f"![Multiple Run del AP que exportó JFLAP para {c['id']}.](../../evidencias/practica7/jflap/gic-ap-{c['id']}-ap.png)", ""]
-        w = next(x for x in c["si"] if len(x) >= 2)
+        w = c.get("ejemplo") or next(x for x in c["si"] if len(x) >= 2)
         s += [f"**Derivación de {md_w(w)}:** " + derivacion_md(g, w), "", f"**Recorrido de {md_w(w)}** en el AP:", "",
               recorrido_md(ap, w), ""]
         if c["id"] == "clase":
-            ap_clase, g_clase = casos[0]["ap"], casos[0]["conv"].compacta
+            ap_clase, g_clase = casos[0]["original"], casos[0]["conv"].gramatica
             filas = [(w, ["acepta" if ap_clase.acepta(w) else "rechaza", "genera" if g_clase.pertenece(w) else "no genera",
                           ap.explorar(w).resultado]) for w in ["", "ab", "aabb", "abab", "aabbab"]]
-            s += ["**Los tres modelos del ejemplo de clase** (AP original, gramática obtenida y AP construido desde la gramática):", "",
-                  tabla_resultados(["AP original", "GIC", "AP desde la GIC"], filas), ""]
+            s += ["**Los tres modelos del ejemplo de clase** (AP original del kit, gramática de tripletas del Ejercicio 1.1 y AP "
+                  "construido desde $S \\to aSb \\mid \\lambda$). El enunciado pide que acepten λ, `ab` y `aabb` y rechacen "
+                  "`abab` y `aabbab`:", "",
+                  tabla_resultados(["AP original", "GIC de tripletas", "AP desde la GIC"], filas), "",
+                  "El kit de la lámina 168 dibuja el mismo AP con los estados $I$, $M$ y $F$; aquí se llaman $q_0$, $q_1$ y "
+                  "$q_2$, como los nombra JFLAP.", ""]
     open(os.path.join(DOCS, "02-gic-a-ap.md"), "w", encoding="utf-8").write("\n".join(s))
 
 

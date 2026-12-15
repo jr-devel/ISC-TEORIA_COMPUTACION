@@ -11,23 +11,20 @@ El AP simula derivaciones más a la izquierda: la pila guarda la parte de la for
 
 ## Gramática del ejemplo de clase
 
-La gramática obtenida en el ejemplo de clase (forma compacta del Ejercicio 1.1, con las variables renombradas con letras).
+La gramática equivalente más corta que dan las láminas para el kit (lámina 219) y la que convierte el kit GIC→ADP de la lámina 168. Se comprobó con el software que genera lo mismo que la gramática de tripletas del Ejercicio 1.1 en todas las palabras de longitud ≤ 10.
 
 ```text
-S -> aA | λ
-A -> aAb | b
+S -> aSb | λ
 ```
 
 | # | Paso | Transición | Qué hace |
 |---:|---|---|---|
 | $\color{blue}{\textbf{1}}$ | inicio | q0 → q1: `λ, Z/SZ` | pone la variable inicial S sobre el fondo Z |
-| $\color{red}{\textbf{2}}$ | S → aA | q1 → q1: `λ, S/aA` | con S en la cima, la sustituye por aA |
+| $\color{red}{\textbf{2}}$ | S → aSb | q1 → q1: `λ, S/aSb` | con S en la cima, la sustituye por aSb |
 | $\color{teal}{\textbf{3}}$ | S → λ | q1 → q1: `λ, S/λ` | con S en la cima, la sustituye por λ |
-| $\color{purple}{\textbf{4}}$ | A → aAb | q1 → q1: `λ, A/aAb` | con A en la cima, la sustituye por aAb |
-| $\color{orange}{\textbf{5}}$ | A → b | q1 → q1: `λ, A/b` | con A en la cima, la sustituye por b |
-| $\color{brown}{\textbf{6}}$ | terminal a | q1 → q1: `a, a/λ` | lee a cuando a está en la cima y lo retira |
-| $\color{magenta}{\textbf{7}}$ | terminal b | q1 → q1: `b, b/λ` | lee b cuando b está en la cima y lo retira |
-| $\color{olive}{\textbf{8}}$ | salida | q1 → q2: `λ, Z/λ` | con el fondo Z en la cima, lo retira y entra al estado final |
+| $\color{purple}{\textbf{4}}$ | terminal a | q1 → q1: `a, a/λ` | lee a cuando a está en la cima y lo retira |
+| $\color{orange}{\textbf{5}}$ | terminal b | q1 → q1: `b, b/λ` | lee b cuando b está en la cima y lo retira |
+| $\color{brown}{\textbf{6}}$ | salida | q1 → q2: `λ, Z/λ` | con el fondo Z en la cima, lo retira y entra al estado final |
 
 ![AP de clase con las transiciones numeradas y coloreadas como en la tabla.](../../evidencias/practica7/diagramas/gic-ap-clase.png)
 
@@ -54,29 +51,34 @@ JFLAP construyó un AP con **las mismas transiciones**.
 
 ![Multiple Run del AP que exportó JFLAP para clase.](../../evidencias/practica7/jflap/gic-ap-clase-ap.png)
 
-**Derivación de `ab`:** $S$ ⇒ $aA$ ⇒ $ab$
+**Derivación de `aabb`:** $S$ ⇒ $aSb$ ⇒ $aaSbb$ ⇒ $aabb$
 
-**Recorrido de `ab`** en el AP:
+**Recorrido de `aabb`** en el AP:
 
 | Paso | Configuración | Transición |
 |---:|---|---|
-| 0 | (q0, ab, Z) | inicial |
-| 1 | (q1, ab, SZ) | $\color{blue}{\textbf{1}}$ `λ, Z/SZ` |
-| 2 | (q1, ab, aAZ) | $\color{red}{\textbf{2}}$ `λ, S/aA` |
-| 3 | (q1, b, AZ) | $\color{brown}{\textbf{6}}$ `a, a/λ` |
-| 4 | (q1, b, bZ) | $\color{orange}{\textbf{5}}$ `λ, A/b` |
-| 5 | (q1, λ, Z) | $\color{magenta}{\textbf{7}}$ `b, b/λ` |
-| 6 | (q2, λ, λ) | $\color{olive}{\textbf{8}}$ `λ, Z/λ` |
+| 0 | (q0, aabb, Z) | inicial |
+| 1 | (q1, aabb, SZ) | $\color{blue}{\textbf{1}}$ `λ, Z/SZ` |
+| 2 | (q1, aabb, aSbZ) | $\color{red}{\textbf{2}}$ `λ, S/aSb` |
+| 3 | (q1, abb, SbZ) | $\color{purple}{\textbf{4}}$ `a, a/λ` |
+| 4 | (q1, abb, aSbbZ) | $\color{red}{\textbf{2}}$ `λ, S/aSb` |
+| 5 | (q1, bb, SbbZ) | $\color{purple}{\textbf{4}}$ `a, a/λ` |
+| 6 | (q1, bb, bbZ) | $\color{teal}{\textbf{3}}$ `λ, S/λ` |
+| 7 | (q1, b, bZ) | $\color{orange}{\textbf{5}}$ `b, b/λ` |
+| 8 | (q1, λ, Z) | $\color{orange}{\textbf{5}}$ `b, b/λ` |
+| 9 | (q2, λ, λ) | $\color{brown}{\textbf{6}}$ `λ, Z/λ` |
 
-**Los tres modelos del ejemplo de clase** (AP original, gramática obtenida y AP construido desde la gramática):
+**Los tres modelos del ejemplo de clase** (AP original del kit, gramática de tripletas del Ejercicio 1.1 y AP construido desde $S \to aSb \mid \lambda$). El enunciado pide que acepten λ, `ab` y `aabb` y rechacen `abab` y `aabbab`:
 
-| Cadena | AP original | GIC | AP desde la GIC |
+| Cadena | AP original | GIC de tripletas | AP desde la GIC |
 |---|---|---|---|
 | λ | acepta | genera | acepta |
 | `ab` | acepta | genera | acepta |
 | `aabb` | acepta | genera | acepta |
 | `abab` | rechaza | no genera | rechaza |
 | `aabbab` | rechaza | no genera | rechaza |
+
+El kit de la lámina 168 dibuja el mismo AP con los estados $I$, $M$ y $F$; aquí se llaman $q_0$, $q_1$ y $q_2$, como los nombra JFLAP.
 
 ## Reactivo 377
 

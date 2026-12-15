@@ -213,18 +213,58 @@ class TestComparacion:
 
 
 # ---------------------------------------------------------------- AP → GIC (puntaje adicional)
-def ap_clase():
-    return AutomataPila.de_texto("q0, a, λ ; q0, 1\nq0, b, 1 ; q1, λ\nq1, b, 1 ; q1, λ\nq0, λ, Z ; q2, λ\nq1, λ, Z ; q2, λ",
-                                 "q0", ["q2"])
+KIT = "I, a, Z ; q0, YZ\nq0, a, Y ; q0, YY\nq0, b, Y ; q1, λ\nq1, b, Y ; q1, λ\nq1, λ, Z ; q2, Z\nI, λ, Z ; q2, Z"
+AP368 = ("A, 0, Z ; A, 0\nA, 1, Z ; A, 1\nA, 0, 1 ; A, λ\nA, 1, 0 ; B, 00\nA, 0, 1 ; B, λ\n"
+         "B, 0, 1 ; A, 10\nB, 1, 0 ; A, 01\nB, 0, 0 ; B, λ\nB, 1, 1 ; B, λ")
+
+
+def ap_clase(normalizado=True):
+    """Kit «Ejemplo ADP⇄GIC 2027-1» (Unidad II, láminas 77 y 218): el normalizado cambia λ, Z/Z por λ, Z/λ."""
+    if normalizado:
+        return AutomataPila.de_texto(KIT.replace("q2, Z", "q2, λ"), "I", ["q2"], VACIA)
+    return AutomataPila.de_texto(KIT, "I", ["q2"], FINAL)
 
 
 class TestApAGic:
     def test_ejemplo_de_clase(self):
-        c = ap_a_gramatica(ap_clase())
+        original, kit = ap_clase(False), ap_clase()
+        assert all(original.acepta(w) == kit.acepta(w) == es_anbn(w) for w in palabras("ab", 10))
+        for w in ("", "ab", "aabb"):
+            assert original.acepta(w) and kit.acepta(w)
+        for w in ("abab", "aabbab"):
+            assert not original.acepta(w) and not kit.acepta(w)
+        c = ap_a_gramatica(original)                         # por estado final: la normaliza el software
         assert "estado final" in c.pasos_normalizacion[0] and c.normalizado.criterio == VACIA
         assert all(len(t.retira) == 1 for t in c.normalizado.transiciones)
         assert all(c.gramatica.pertenece(w) == es_anbn(w) for w in palabras("ab", 10))
         assert len(c.gramatica.producciones) < len(c.completa.producciones)
+
+    def test_tripletas_de_la_lamina_219(self):
+        c = ap_a_gramatica(ap_clase())
+        assert "pila vacía" in c.pasos_normalizacion[0] and len(c.completa.producciones) == 40
+        esperada = Gramatica.de_texto("S -> [IZq2]\n[IZq2] -> a [q0Yq1] [q1Zq2] | λ\n[q0Yq1] -> a [q0Yq1] [q1Yq1] | b\n"
+                                      "[q1Yq1] -> b\n[q1Zq2] -> λ")
+        assert set(c.gramatica.producciones) == set(esperada.producciones)
+        corta = Gramatica.de_texto(CLASE)
+        assert all(corta.pertenece(w) == c.gramatica.pertenece(w) for w in palabras("ab", 10))
+
+    def test_reactivo_368_como_en_las_laminas(self):
+        ap = AutomataPila.de_texto(AP368, "A", [], VACIA)
+        c = ap_a_gramatica(ap)
+        assert len(c.completa.producciones) == 22
+        assert sorted(set(c.completa.variables) - set(c.gramatica.variables)) == ["[A0A]", "[B0A]", "[B1A]"]
+        laminas = Gramatica.de_texto("S -> 10 | 0Q\nQ -> 1VV\nV -> 0 | 1QX\nX -> 1 | 00Q | 00V")
+        assert all(laminas.pertenece(w) == ap.acepta(w) for w in palabras("01", 10))
+        assert ap.acepta("0100") and not ap.acepta("010101")
+        assert [ap.transiciones.index(t) + 1 for t, _ in ap.explorar("0100").camino if t] == [1, 4, 8, 8]       # lámina 239
+
+    def test_copia_erronea_de_la_lamina_240(self):
+        ap = AutomataPila.de_texto(AP368, "A", [], VACIA)
+        c = ap_a_gramatica(ap)
+        correcta, erronea = Produccion("[B0B]", ("1", "[A0B]", "[B1B]")), Produccion("[B0A]", ("1", "[B0B]", "[B1B]"))
+        assert correcta in c.completa.producciones and not c.gramatica.pertenece("010101")
+        mala = Gramatica([p for p in c.completa.producciones if p != correcta] + [erronea], "S")
+        assert mala.pertenece("010101")
 
     def test_aportacion_de_una_transicion(self):
         ap = AutomataPila.de_texto("p, a, Z ; p, AZ\np, b, A ; q, λ\nq, λ, Z ; q, λ", "p", [], VACIA)
@@ -278,7 +318,7 @@ def test_mismos_veredictos_que_jflap(clave):
         modelo = Gramatica.de_jff(ruta)
         acepta = modelo.pertenece
     else:
-        criterio = VACIA if "ap-gic" in str(ruta) and ruta.stem in ("368", "369", "357") else FINAL
+        criterio = VACIA if "ap-gic" in str(ruta) and ruta.stem in ("clase", "368", "369", "357") else FINAL
         modelo = AutomataPila.de_jff(ruta, criterio)
         acepta = modelo.acepta
     for w, v in zip(d["cadenas"], d["veredictos"]):
@@ -298,7 +338,7 @@ def test_gramatica_exportada_por_jflap(clave):
 
 def test_compactar_conserva_el_lenguaje():
     c = ap_a_gramatica(ap_clase())
-    assert c.compacta.texto() == "S -> a [q01q1] | λ\n[q01q1] -> a [q01q1] b | b"
+    assert c.compacta.texto() == "S -> a [q0Yq1] | λ\n[q0Yq1] -> a [q0Yq1] b | b"
     g = Gramatica.de_texto("S -> A\nA -> aBc | λ\nB -> b\nC -> c")
     assert g.simplificar().compactar().texto() == "S -> abc | λ"
     for archivo in sorted((P7 / "ap-gic").glob("[0-9]*[0-9].jff")):

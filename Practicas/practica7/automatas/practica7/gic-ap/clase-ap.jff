@@ -28,7 +28,7 @@
       <to>1</to>
       <read />
       <pop>S</pop>
-      <push>aA</push>
+      <push>aSb</push>
     </transition>
     <transition>
       <from>1</from>
@@ -36,20 +36,6 @@
       <read />
       <pop>S</pop>
       <push />
-    </transition>
-    <transition>
-      <from>1</from>
-      <to>1</to>
-      <read />
-      <pop>A</pop>
-      <push>aAb</push>
-    </transition>
-    <transition>
-      <from>1</from>
-      <to>1</to>
-      <read />
-      <pop>A</pop>
-      <push>b</push>
     </transition>
     <transition>
       <from>1</from>

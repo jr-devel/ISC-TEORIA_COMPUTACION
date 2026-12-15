@@ -16,8 +16,8 @@ Reporte en PDF: [`reporte/main.pdf`](reporte/main.pdf) (fuente LaTeX en `reporte
 
 ## Práctica 7 (etiqueta `practica7`)
 
-1. [De un autómata de pila a una gramática](docs/practica7/01-ap-a-gic.md): ejemplo de clase, reactivos 368 y 369 de la Lista 6 y, como puntaje adicional, el AP 357 diseñado en la Práctica 6. Transiciones numeradas y coloreadas, producciones de cada transición, símbolo inicial, simplificación, mismas cadenas en los modelos, derivación y recorrido.
-2. [De una gramática a un autómata de pila](docs/practica7/02-gic-a-ap.md): gramática del ejemplo de clase y reactivos 377 a 380. Transición inicial, una por producción, una por terminal y la salida, con el mismo número y color en la tabla y en el diagrama; comparación con el AP que construye JFLAP.
+1. [De un autómata de pila a una gramática](docs/practica7/01-ap-a-gic.md): ejemplo de clase (el kit JFLAP de las diapositivas, original y normalizado), reactivos 368 (como en las láminas 232 a 240, con el control `010101`) y 369 de la Lista 6 y, como puntaje adicional, el AP 357 diseñado en la Práctica 6. Transiciones numeradas y coloreadas, producciones de cada transición, símbolo inicial, simplificación, mismas cadenas en los modelos, derivación y recorrido.
+2. [De una gramática a un autómata de pila](docs/practica7/02-gic-a-ap.md): gramática del ejemplo de clase ($S \to aSb \mid \lambda$) y reactivos 377 a 380. Transición inicial, una por producción, una por terminal y la salida, con el mismo número y color en la tabla y en el diagrama; comparación con el AP que construye JFLAP.
 3. [Extensión del software](docs/practica7/03-software.md): sección *Gramática ↔ AP*, conversión, simulación, reporte por cadena, pruebas y la conversión inversa (puntaje adicional).
 4. [Conclusiones](docs/practica7/conclusiones.md) · [Bibliografía](docs/practica7/bibliografia.md)
 
@@ -47,7 +47,7 @@ herramientas/p7_conversiones.py  # conversiones, verificación, capturas de JFLA
 cd entorno
 docker compose build                              # construye las tres imágenes
 docker compose run --rm py311 python --version    # 3.11.x (igual con py312 y py313)
-docker compose run --rm py311 pytest -q          # 603 pruebas
+docker compose run --rm py311 pytest -q          # 607 pruebas
 docker compose run --rm py312 pytest -q
 docker compose run --rm py313 pytest -q
 docker compose up py312                           # interfaz en http://localhost:8550
