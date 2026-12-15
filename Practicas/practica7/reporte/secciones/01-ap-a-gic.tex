@@ -1,0 +1,696 @@
+\section{Ejercicio 1.1. De un autómata de pila a una gramática}
+
+\textbf{Construcción} (Hopcroft et al., 2007, teorema 6.14). La variable \([pXq]\) genera las palabras con las que el AP pasa del estado \(p\) al \(q\) retirando \(X\) de la cima sin tocar lo que hay debajo. La regla inicial es \(S \to [q_0 Z p]\) para todo estado \(p\). Una transición \(\delta(q, a, X) \ni (r, Y_1 \cdots Y_k)\) aporta \([q X r_k] \to a\,[r Y_1 r_1][r_1 Y_2 r_2] \cdots [r_{k-1} Y_k r_k]\) para toda elección de estados \(r_1, \dots, r_k\); si \(k = 0\), aporta \([q X r] \to a\). La construcción supone que el AP acepta \textbf{por pila vacía} y que cada transición retira \textbf{exactamente un símbolo}. Si no es así, primero se normaliza:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Criterio.} Si el AP acepta por estado final, se construye uno equivalente por pila vacía (teorema 6.11): estado inicial nuevo \(p_0\) que pone \(Z\) sobre un fondo nuevo \(X\), y desde cada estado final transiciones λ a \(v_0\), que vacía toda la pila. El fondo nuevo evita que el AP original acepte por vaciar la pila en un estado no final.
+\item
+  \textbf{Retiros.} Una transición que no retira nada (λ en la cima) se cambia por una por cada símbolo \(Y\) de la pila que retira \(Y\) y apila \(\gamma Y\).
+\end{itemize}
+
+Las transiciones se numeran y colorean; cada producción lleva el número y el color de la transición que la aporta. Después se quitan los símbolos inútiles (variables que no generan ninguna cadena terminal o que no se alcanzan desde \(S\)), que en esta construcción son la mayoría. Todo lo calcula \texttt{src/\allowbreak{}nucleo/\allowbreak{}gramatica.py} (\texttt{ap\_\allowbreak{}a\_\allowbreak{}gramatica}), la misma función que usa el software.
+
+\textbf{Comprobación con JFLAP.} \emph{Convert → Convert to Grammar} exige un AP con un solo estado final, al que se entra al retirar el fondo \(Z\), y transiciones que retiran un símbolo y apilan cero o dos. Para cada caso se preparó esa copia (\texttt{*-jflap.jff}), JFLAP construyó y exportó su gramática (\texttt{*-jflap-gic.jff}, ya sin las producciones inútiles) y se corrieron las mismas cadenas en el AP, en la gramática del software y en la de JFLAP. \emph{Multiple Brute Force Parse} no evalúa la cadena vacía; λ se comprobó con \emph{Multiple Run} en el AP y con el analizador del software.
+
+\subsection{Ejemplo de clase}
+
+\textbf{Lenguaje:} \(L = \{a^nb^n : n \ge 0\}\). Apila un 1 por cada \(a\) (transición 1) y retira uno por cada \(b\) (2 y 3). Al ver el fondo \(Z\), lo retira y entra al estado final \(q_2\) (4 y 5); la transición 4 acepta λ. La presentación \texttt{Conversion\_\allowbreak{}ADP\_\allowbreak{}GIC\_\allowbreak{}2027-1.pptx} no venía con el material de la práctica, así que el AP se diseñó para cumplir lo que fija el enunciado: aceptar λ, \texttt{ab} y \texttt{aabb} y rechazar \texttt{abab} y \texttt{aabbab}.
+
+\evidencia[0.95]{../evidencias/practica7/diagramas/ap-gic-clase.png}{Diagrama de clase con las transiciones numeradas y coloreadas.}
+
+Aceptación por \textbf{estado final}.
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+δ
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & q0 → q0: \texttt{a,\ λ/\allowbreak{}1} & δ(q0, a, λ) ∋ (q0, 1) \\
+\(\color{red}{\textbf{2}}\) & q0 → q1: \texttt{b,\ 1/\allowbreak{}λ} & δ(q0, b, 1) ∋ (q1, λ) \\
+\(\color{teal}{\textbf{3}}\) & q1 → q1: \texttt{b,\ 1/\allowbreak{}λ} & δ(q1, b, 1) ∋ (q1, λ) \\
+\(\color{purple}{\textbf{4}}\) & q0 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & δ(q0, λ, Z) ∋ (q2, λ) \\
+\(\color{orange}{\textbf{5}}\) & q1 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & δ(q1, λ, Z) ∋ (q2, λ) \\
+\end{longtable}
+
+\textbf{Normalización.} El AP acepta por estado final. Se construye uno equivalente por pila vacía: estado inicial nuevo p0 con fondo nuevo X (debajo de Z, para que el AP original nunca vacíe la pila por su cuenta) y, desde cada estado final, transiciones λ a v0, que retira todo lo que quede. Se normalizaron las transiciones para que cada una retire exactamente un símbolo.
+
+\textbf{Producciones que aporta cada transición} (antes de quitar las inútiles; las auxiliares de la normalización van sin número):
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición normalizada
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Producciones
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+aux. & δ(p0, λ, X) ∋ (q0, ZX) & \texttt{{[}p0Xp0{]}\ →\ {[}q0Zp0{]}\ {[}p0Xp0{]}} \newline \texttt{{[}p0Xq0{]}\ →\ {[}q0Zp0{]}\ {[}p0Xq0{]}} \newline \texttt{{[}p0Xq1{]}\ →\ {[}q0Zp0{]}\ {[}p0Xq1{]}} \newline \texttt{{[}p0Xq2{]}\ →\ {[}q0Zp0{]}\ {[}p0Xq2{]}} \newline \texttt{{[}p0Xv0{]}\ →\ {[}q0Zp0{]}\ {[}p0Xv0{]}} \newline \texttt{{[}p0Xp0{]}\ →\ {[}q0Zq0{]}\ {[}q0Xp0{]}} \newline \ldots{} (25 en total) \\
+\(\color{blue}{\textbf{1}}\) & δ(q0, a, 1) ∋ (q0, 11) & \texttt{{[}q01p0{]}\ →\ a\ {[}q01p0{]}\ {[}p01p0{]}} \newline \texttt{{[}q01q0{]}\ →\ a\ {[}q01p0{]}\ {[}p01q0{]}} \newline \texttt{{[}q01q1{]}\ →\ a\ {[}q01p0{]}\ {[}p01q1{]}} \newline \texttt{{[}q01q2{]}\ →\ a\ {[}q01p0{]}\ {[}p01q2{]}} \newline \texttt{{[}q01v0{]}\ →\ a\ {[}q01p0{]}\ {[}p01v0{]}} \newline \texttt{{[}q01p0{]}\ →\ a\ {[}q01q0{]}\ {[}q01p0{]}} \newline \ldots{} (25 en total) \\
+\(\color{blue}{\textbf{1}}\) & δ(q0, a, X) ∋ (q0, 1X) & \texttt{{[}q0Xp0{]}\ →\ a\ {[}q01p0{]}\ {[}p0Xp0{]}} \newline \texttt{{[}q0Xq0{]}\ →\ a\ {[}q01p0{]}\ {[}p0Xq0{]}} \newline \texttt{{[}q0Xq1{]}\ →\ a\ {[}q01p0{]}\ {[}p0Xq1{]}} \newline \texttt{{[}q0Xq2{]}\ →\ a\ {[}q01p0{]}\ {[}p0Xq2{]}} \newline \texttt{{[}q0Xv0{]}\ →\ a\ {[}q01p0{]}\ {[}p0Xv0{]}} \newline \texttt{{[}q0Xp0{]}\ →\ a\ {[}q01q0{]}\ {[}q0Xp0{]}} \newline \ldots{} (25 en total) \\
+\(\color{blue}{\textbf{1}}\) & δ(q0, a, Z) ∋ (q0, 1Z) & \texttt{{[}q0Zp0{]}\ →\ a\ {[}q01p0{]}\ {[}p0Zp0{]}} \newline \texttt{{[}q0Zq0{]}\ →\ a\ {[}q01p0{]}\ {[}p0Zq0{]}} \newline \texttt{{[}q0Zq1{]}\ →\ a\ {[}q01p0{]}\ {[}p0Zq1{]}} \newline \texttt{{[}q0Zq2{]}\ →\ a\ {[}q01p0{]}\ {[}p0Zq2{]}} \newline \texttt{{[}q0Zv0{]}\ →\ a\ {[}q01p0{]}\ {[}p0Zv0{]}} \newline \texttt{{[}q0Zp0{]}\ →\ a\ {[}q01q0{]}\ {[}q0Zp0{]}} \newline \ldots{} (25 en total) \\
+\(\color{red}{\textbf{2}}\) & δ(q0, b, 1) ∋ (q1, λ) & \texttt{{[}q01q1{]}\ →\ b} \\
+\(\color{teal}{\textbf{3}}\) & δ(q1, b, 1) ∋ (q1, λ) & \texttt{{[}q11q1{]}\ →\ b} \\
+\(\color{purple}{\textbf{4}}\) & δ(q0, λ, Z) ∋ (q2, λ) & \texttt{{[}q0Zq2{]}\ →\ λ} \\
+\(\color{orange}{\textbf{5}}\) & δ(q1, λ, Z) ∋ (q2, λ) & \texttt{{[}q1Zq2{]}\ →\ λ} \\
+aux. & δ(q2, λ, 1) ∋ (v0, λ) & \texttt{{[}q21v0{]}\ →\ λ} \\
+aux. & δ(q2, λ, X) ∋ (v0, λ) & \texttt{{[}q2Xv0{]}\ →\ λ} \\
+aux. & δ(q2, λ, Z) ∋ (v0, λ) & \texttt{{[}q2Zv0{]}\ →\ λ} \\
+aux. & δ(v0, λ, 1) ∋ (v0, λ) & \texttt{{[}v01v0{]}\ →\ λ} \\
+aux. & δ(v0, λ, X) ∋ (v0, λ) & \texttt{{[}v0Xv0{]}\ →\ λ} \\
+aux. & δ(v0, λ, Z) ∋ (v0, λ) & \texttt{{[}v0Zv0{]}\ →\ λ} \\
+\end{longtable}
+
+Regla inicial: \texttt{S\ →\ {[}p0Xp0{]}}, \texttt{S\ →\ {[}p0Xq0{]}}, \texttt{S\ →\ {[}p0Xq1{]}}, \texttt{S\ →\ {[}p0Xq2{]}}, \texttt{S\ →\ {[}p0Xv0{]}}.
+
+\textbf{Gramática simplificada.} Al quitar los símbolos inútiles, de 115 producciones quedan 9; el símbolo inicial es \(S\):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} [p0Xv0]}
+\NormalTok{[p0Xv0] {-}\textgreater{} [q0Zq2] [q2Xv0]}
+\NormalTok{[q0Zq2] {-}\textgreater{} a [q01q1] [q1Zq2] | λ}
+\NormalTok{[q2Xv0] {-}\textgreater{} λ}
+\NormalTok{[q01q1] {-}\textgreater{} a [q01q1] [q11q1] | b}
+\NormalTok{[q11q1] {-}\textgreater{} b}
+\NormalTok{[q1Zq2] {-}\textgreater{} λ}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Forma compacta.} Para leerla mejor, se sustituye cada variable que tiene una sola producción (y no se menciona a sí misma) por su lado derecho, y si \(S\) sólo deriva otra variable, esa variable pasa a ser \(S\). El lenguaje no cambia; quedan 4 producciones:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} a [q01q1] | λ}
+\NormalTok{[q01q1] {-}\textgreater{} a [q01q1] b | b}
+\end{Highlighting}
+\end{Shaded}
+
+Con letras (como la guarda \texttt{clase-gic.jff}; A = {[}q01q1{]}):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} aA | λ}
+\NormalTok{A {-}\textgreater{} aAb | b}
+\end{Highlighting}
+\end{Shaded}
+
+La gramática que exportó JFLAP tiene 10 producciones (con otros nombres de variables) y genera lo mismo que la del software en todas las palabras no vacías de longitud ≤ 8: coinciden.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-clase-convertir.png}{Convert to Grammar de JFLAP sobre la copia normalizada de clase, con todas las producciones mostradas.}
+
+\textbf{Mismas cadenas en los modelos} (la «GIC del software» es la forma compacta).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC del software (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC de JFLAP (JFLAP)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+λ & acepta & genera & Accept & --- & --- \\
+\texttt{ab} & acepta & genera & Accept & Accept & Accept \\
+\texttt{aabb} & acepta & genera & Accept & Accept & Accept \\
+\texttt{aaabbb} & acepta & genera & Accept & Accept & Accept \\
+\texttt{aaaabbbb} & acepta & genera & Accept & Accept & Accept \\
+\texttt{abab} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{aabbab} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{a} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{ba} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{aab} & rechaza & no genera & Reject & Reject & Reject \\
+\end{longtable}
+
+Además, el AP y la forma compacta coinciden en todas las palabras de longitud ≤ 10.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-clase-ap.png}{Multiple Run del AP de clase en JFLAP.}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-clase-gic.png}{Multiple Brute Force Parse de la gramática del software (clase-gic.jff).}
+
+\textbf{Derivación de \texttt{ab}} en la forma compacta:
+
+\(S\) ⇒ \texttt{a\ {[}q01q1{]}} ⇒ \(ab\)
+
+\textbf{Recorrido de \texttt{ab}} en el AP:
+
+\begin{longtable}[]{@{}rll@{}}
+\toprule\noalign{}
+Paso & Configuración & Transición \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & (q0, ab, Z) & inicial \\
+1 & (q0, b, 1Z) & \(\color{blue}{\textbf{1}}\) \texttt{a,\ λ/\allowbreak{}1} \\
+2 & (q1, λ, Z) & \(\color{red}{\textbf{2}}\) \texttt{b,\ 1/\allowbreak{}λ} \\
+3 & (q2, λ, λ) & \(\color{orange}{\textbf{5}}\) \texttt{λ,\ Z/\allowbreak{}λ} \\
+\end{longtable}
+
+\subsection{Reactivo 368}
+
+\textbf{Lenguaje:} \(N(M)\). AP de la figura 1 de la Lista 6 (\(\alpha_0\) se escribe \(Z\)). Acepta por pila vacía.
+
+\evidencia[0.95]{../evidencias/practica7/diagramas/ap-gic-368.png}{Diagrama de 368 con las transiciones numeradas y coloreadas.}
+
+Aceptación por \textbf{pila vacía}.
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+δ
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & A → A: \texttt{0,\ Z/\allowbreak{}0} & δ(A, 0, Z) ∋ (A, 0) \\
+\(\color{red}{\textbf{2}}\) & A → A: \texttt{1,\ Z/\allowbreak{}1} & δ(A, 1, Z) ∋ (A, 1) \\
+\(\color{teal}{\textbf{3}}\) & A → A: \texttt{0,\ 1/\allowbreak{}λ} & δ(A, 0, 1) ∋ (A, λ) \\
+\(\color{purple}{\textbf{4}}\) & A → B: \texttt{1,\ 0/\allowbreak{}00} & δ(A, 1, 0) ∋ (B, 00) \\
+\(\color{orange}{\textbf{5}}\) & A → B: \texttt{0,\ 1/\allowbreak{}λ} & δ(A, 0, 1) ∋ (B, λ) \\
+\(\color{brown}{\textbf{6}}\) & B → B: \texttt{0,\ 0/\allowbreak{}λ} & δ(B, 0, 0) ∋ (B, λ) \\
+\(\color{magenta}{\textbf{7}}\) & B → B: \texttt{1,\ 1/\allowbreak{}λ} & δ(B, 1, 1) ∋ (B, λ) \\
+\(\color{olive}{\textbf{8}}\) & B → A: \texttt{0,\ 1/\allowbreak{}10} & δ(B, 0, 1) ∋ (A, 10) \\
+\(\color{violet}{\textbf{9}}\) & B → A: \texttt{1,\ 0/\allowbreak{}01} & δ(B, 1, 0) ∋ (A, 01) \\
+\end{longtable}
+
+\textbf{Normalización.} El AP ya acepta por pila vacía: la construcción de ternas se aplica directamente.
+
+\textbf{Producciones que aporta cada transición} (antes de quitar las inútiles; las auxiliares de la normalización van sin número):
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición normalizada
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Producciones
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & δ(A, 0, Z) ∋ (A, 0) & \texttt{{[}AZA{]}\ →\ 0\ {[}A0A{]}} \newline \texttt{{[}AZB{]}\ →\ 0\ {[}A0B{]}} \\
+\(\color{red}{\textbf{2}}\) & δ(A, 1, Z) ∋ (A, 1) & \texttt{{[}AZA{]}\ →\ 1\ {[}A1A{]}} \newline \texttt{{[}AZB{]}\ →\ 1\ {[}A1B{]}} \\
+\(\color{teal}{\textbf{3}}\) & δ(A, 0, 1) ∋ (A, λ) & \texttt{{[}A1A{]}\ →\ 0} \\
+\(\color{purple}{\textbf{4}}\) & δ(A, 1, 0) ∋ (B, 00) & \texttt{{[}A0A{]}\ →\ 1\ {[}B0A{]}\ {[}A0A{]}} \newline \texttt{{[}A0B{]}\ →\ 1\ {[}B0A{]}\ {[}A0B{]}} \newline \texttt{{[}A0A{]}\ →\ 1\ {[}B0B{]}\ {[}B0A{]}} \newline \texttt{{[}A0B{]}\ →\ 1\ {[}B0B{]}\ {[}B0B{]}} \\
+\(\color{orange}{\textbf{5}}\) & δ(A, 0, 1) ∋ (B, λ) & \texttt{{[}A1B{]}\ →\ 0} \\
+\(\color{brown}{\textbf{6}}\) & δ(B, 0, 0) ∋ (B, λ) & \texttt{{[}B0B{]}\ →\ 0} \\
+\(\color{magenta}{\textbf{7}}\) & δ(B, 1, 1) ∋ (B, λ) & \texttt{{[}B1B{]}\ →\ 1} \\
+\(\color{olive}{\textbf{8}}\) & δ(B, 0, 1) ∋ (A, 10) & \texttt{{[}B1A{]}\ →\ 0\ {[}A1A{]}\ {[}A0A{]}} \newline \texttt{{[}B1B{]}\ →\ 0\ {[}A1A{]}\ {[}A0B{]}} \newline \texttt{{[}B1A{]}\ →\ 0\ {[}A1B{]}\ {[}B0A{]}} \newline \texttt{{[}B1B{]}\ →\ 0\ {[}A1B{]}\ {[}B0B{]}} \\
+\(\color{violet}{\textbf{9}}\) & δ(B, 1, 0) ∋ (A, 01) & \texttt{{[}B0A{]}\ →\ 1\ {[}A0A{]}\ {[}A1A{]}} \newline \texttt{{[}B0B{]}\ →\ 1\ {[}A0A{]}\ {[}A1B{]}} \newline \texttt{{[}B0A{]}\ →\ 1\ {[}A0B{]}\ {[}B1A{]}} \newline \texttt{{[}B0B{]}\ →\ 1\ {[}A0B{]}\ {[}B1B{]}} \\
+\end{longtable}
+
+Regla inicial: \texttt{S\ →\ {[}AZA{]}}, \texttt{S\ →\ {[}AZB{]}}.
+
+\textbf{Gramática simplificada.} Al quitar los símbolos inútiles, de 22 producciones quedan 13; el símbolo inicial es \(S\):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} [AZA] | [AZB]}
+\NormalTok{[AZA] {-}\textgreater{} 1 [A1A]}
+\NormalTok{[AZB] {-}\textgreater{} 0 [A0B] | 1 [A1B]}
+\NormalTok{[A0B] {-}\textgreater{} 1 [B0B] [B0B]}
+\NormalTok{[A1A] {-}\textgreater{} 0}
+\NormalTok{[A1B] {-}\textgreater{} 0}
+\NormalTok{[B0B] {-}\textgreater{} 0 | 1 [A0B] [B1B]}
+\NormalTok{[B1B] {-}\textgreater{} 1 | 0 [A1A] [A0B] | 0 [A1B] [B0B]}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Forma compacta.} Para leerla mejor, se sustituye cada variable que tiene una sola producción (y no se menciona a sí misma) por su lado derecho, y si \(S\) sólo deriva otra variable, esa variable pasa a ser \(S\). El lenguaje no cambia; quedan 9 producciones:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} 10 | [AZB]}
+\NormalTok{[AZB] {-}\textgreater{} 0 1 [B0B] [B0B] | 10}
+\NormalTok{[B0B] {-}\textgreater{} 0 | 1 1 [B0B] [B0B] [B1B]}
+\NormalTok{[B1B] {-}\textgreater{} 1 | 0 0 1 [B0B] [B0B] | 0 0 [B0B]}
+\end{Highlighting}
+\end{Shaded}
+
+Con letras (como la guarda \texttt{368-gic.jff}; A = {[}AZB{]}, B = {[}B0B{]}, C = {[}B1B{]}):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} 10 | A}
+\NormalTok{A {-}\textgreater{} 01BB | 10}
+\NormalTok{B {-}\textgreater{} 0 | 11BBC}
+\NormalTok{C {-}\textgreater{} 1 | 001BB | 00B}
+\end{Highlighting}
+\end{Shaded}
+
+La gramática que exportó JFLAP tiene 17 producciones (con otros nombres de variables) y genera lo mismo que la del software en todas las palabras no vacías de longitud ≤ 8: coinciden.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-368-convertir.png}{Convert to Grammar de JFLAP sobre la copia normalizada de 368, con todas las producciones mostradas.}
+
+\textbf{Mismas cadenas en los modelos} (la «GIC del software» es la forma compacta).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC del software (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC de JFLAP (JFLAP)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{10} & acepta & genera & Accept & Accept & Accept \\
+\texttt{0100} & acepta & genera & Accept & Accept & Accept \\
+\texttt{01011001} & acepta & genera & Accept & Accept & Accept \\
+\texttt{0101100000} & acepta & genera & Accept & Accept & Accept \\
+\texttt{0111000000} & acepta & genera & Accept & Accept & Accept \\
+\texttt{0} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{000011} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{0000010} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{1000000} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{1111111} & rechaza & no genera & Reject & Reject & Reject \\
+\end{longtable}
+
+Además, el AP y la forma compacta coinciden en todas las palabras de longitud ≤ 10.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-368-ap.png}{Multiple Run del AP de 368 en JFLAP.}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-368-gic.png}{Multiple Brute Force Parse de la gramática del software (368-gic.jff).}
+
+\textbf{Derivación de \texttt{10}} en la forma compacta:
+
+\(S\) ⇒ \(10\)
+
+\textbf{Recorrido de \texttt{10}} en el AP:
+
+\begin{longtable}[]{@{}rll@{}}
+\toprule\noalign{}
+Paso & Configuración & Transición \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & (A, 10, Z) & inicial \\
+1 & (A, 0, 1) & \(\color{red}{\textbf{2}}\) \texttt{1,\ Z/\allowbreak{}1} \\
+2 & (A, λ, λ) & \(\color{teal}{\textbf{3}}\) \texttt{0,\ 1/\allowbreak{}λ} \\
+\end{longtable}
+
+\subsection{Reactivo 369}
+
+\textbf{Lenguaje:} \(N(M)\). AP de la figura 2 de la Lista 6 (\(\alpha_0\) se escribe \(Z\)). Acepta por pila vacía.
+
+\evidencia[0.95]{../evidencias/practica7/diagramas/ap-gic-369.png}{Diagrama de 369 con las transiciones numeradas y coloreadas.}
+
+Aceptación por \textbf{pila vacía}.
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+δ
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & A → A: \texttt{0,\ Z/\allowbreak{}0} & δ(A, 0, Z) ∋ (A, 0) \\
+\(\color{red}{\textbf{2}}\) & A → A: \texttt{1,\ Z/\allowbreak{}1} & δ(A, 1, Z) ∋ (A, 1) \\
+\(\color{teal}{\textbf{3}}\) & A → A: \texttt{1,\ 1/\allowbreak{}λ} & δ(A, 1, 1) ∋ (A, λ) \\
+\(\color{purple}{\textbf{4}}\) & A → A: \texttt{0,\ 0/\allowbreak{}λ} & δ(A, 0, 0) ∋ (A, λ) \\
+\(\color{orange}{\textbf{5}}\) & A → B: \texttt{1,\ 0/\allowbreak{}00} & δ(A, 1, 0) ∋ (B, 00) \\
+\(\color{brown}{\textbf{6}}\) & A → B: \texttt{0,\ 1/\allowbreak{}11} & δ(A, 0, 1) ∋ (B, 11) \\
+\(\color{magenta}{\textbf{7}}\) & B → B: \texttt{1,\ 0/\allowbreak{}1} & δ(B, 1, 0) ∋ (B, 1) \\
+\(\color{olive}{\textbf{8}}\) & B → B: \texttt{0,\ 1/\allowbreak{}0} & δ(B, 0, 1) ∋ (B, 0) \\
+\(\color{violet}{\textbf{9}}\) & B → A: \texttt{1,\ 1/\allowbreak{}11} & δ(B, 1, 1) ∋ (A, 11) \\
+\(\color{black}{\textbf{10}}\) & B → A: \texttt{0,\ 0/\allowbreak{}00} & δ(B, 0, 0) ∋ (A, 00) \\
+\end{longtable}
+
+\textbf{Normalización.} El AP ya acepta por pila vacía: la construcción de ternas se aplica directamente.
+
+\textbf{Producciones que aporta cada transición} (antes de quitar las inútiles; las auxiliares de la normalización van sin número):
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición normalizada
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Producciones
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & δ(A, 0, Z) ∋ (A, 0) & \texttt{{[}AZA{]}\ →\ 0\ {[}A0A{]}} \newline \texttt{{[}AZB{]}\ →\ 0\ {[}A0B{]}} \\
+\(\color{red}{\textbf{2}}\) & δ(A, 1, Z) ∋ (A, 1) & \texttt{{[}AZA{]}\ →\ 1\ {[}A1A{]}} \newline \texttt{{[}AZB{]}\ →\ 1\ {[}A1B{]}} \\
+\(\color{teal}{\textbf{3}}\) & δ(A, 1, 1) ∋ (A, λ) & \texttt{{[}A1A{]}\ →\ 1} \\
+\(\color{purple}{\textbf{4}}\) & δ(A, 0, 0) ∋ (A, λ) & \texttt{{[}A0A{]}\ →\ 0} \\
+\(\color{orange}{\textbf{5}}\) & δ(A, 1, 0) ∋ (B, 00) & \texttt{{[}A0A{]}\ →\ 1\ {[}B0A{]}\ {[}A0A{]}} \newline \texttt{{[}A0B{]}\ →\ 1\ {[}B0A{]}\ {[}A0B{]}} \newline \texttt{{[}A0A{]}\ →\ 1\ {[}B0B{]}\ {[}B0A{]}} \newline \texttt{{[}A0B{]}\ →\ 1\ {[}B0B{]}\ {[}B0B{]}} \\
+\(\color{brown}{\textbf{6}}\) & δ(A, 0, 1) ∋ (B, 11) & \texttt{{[}A1A{]}\ →\ 0\ {[}B1A{]}\ {[}A1A{]}} \newline \texttt{{[}A1B{]}\ →\ 0\ {[}B1A{]}\ {[}A1B{]}} \newline \texttt{{[}A1A{]}\ →\ 0\ {[}B1B{]}\ {[}B1A{]}} \newline \texttt{{[}A1B{]}\ →\ 0\ {[}B1B{]}\ {[}B1B{]}} \\
+\(\color{magenta}{\textbf{7}}\) & δ(B, 1, 0) ∋ (B, 1) & \texttt{{[}B0A{]}\ →\ 1\ {[}B1A{]}} \newline \texttt{{[}B0B{]}\ →\ 1\ {[}B1B{]}} \\
+\(\color{olive}{\textbf{8}}\) & δ(B, 0, 1) ∋ (B, 0) & \texttt{{[}B1A{]}\ →\ 0\ {[}B0A{]}} \newline \texttt{{[}B1B{]}\ →\ 0\ {[}B0B{]}} \\
+\(\color{violet}{\textbf{9}}\) & δ(B, 1, 1) ∋ (A, 11) & \texttt{{[}B1A{]}\ →\ 1\ {[}A1A{]}\ {[}A1A{]}} \newline \texttt{{[}B1B{]}\ →\ 1\ {[}A1A{]}\ {[}A1B{]}} \newline \texttt{{[}B1A{]}\ →\ 1\ {[}A1B{]}\ {[}B1A{]}} \newline \texttt{{[}B1B{]}\ →\ 1\ {[}A1B{]}\ {[}B1B{]}} \\
+\(\color{black}{\textbf{10}}\) & δ(B, 0, 0) ∋ (A, 00) & \texttt{{[}B0A{]}\ →\ 0\ {[}A0A{]}\ {[}A0A{]}} \newline \texttt{{[}B0B{]}\ →\ 0\ {[}A0A{]}\ {[}A0B{]}} \newline \texttt{{[}B0A{]}\ →\ 0\ {[}A0B{]}\ {[}B0A{]}} \newline \texttt{{[}B0B{]}\ →\ 0\ {[}A0B{]}\ {[}B0B{]}} \\
+\end{longtable}
+
+Regla inicial: \texttt{S\ →\ {[}AZA{]}}, \texttt{S\ →\ {[}AZB{]}}.
+
+\textbf{Gramática simplificada.} Al quitar los símbolos inútiles, de 28 producciones quedan 11; el símbolo inicial es \(S\):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} [AZA]}
+\NormalTok{[AZA] {-}\textgreater{} 0 [A0A] | 1 [A1A]}
+\NormalTok{[A0A] {-}\textgreater{} 0 | 1 [B0A] [A0A]}
+\NormalTok{[A1A] {-}\textgreater{} 1 | 0 [B1A] [A1A]}
+\NormalTok{[B0A] {-}\textgreater{} 1 [B1A] | 0 [A0A] [A0A]}
+\NormalTok{[B1A] {-}\textgreater{} 0 [B0A] | 1 [A1A] [A1A]}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Forma compacta.} Para leerla mejor, se sustituye cada variable que tiene una sola producción (y no se menciona a sí misma) por su lado derecho, y si \(S\) sólo deriva otra variable, esa variable pasa a ser \(S\). El lenguaje no cambia; quedan 10 producciones:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} 0 [A0A] | 1 [A1A]}
+\NormalTok{[A0A] {-}\textgreater{} 0 | 1 [B0A] [A0A]}
+\NormalTok{[A1A] {-}\textgreater{} 1 | 0 [B1A] [A1A]}
+\NormalTok{[B0A] {-}\textgreater{} 1 [B1A] | 0 [A0A] [A0A]}
+\NormalTok{[B1A] {-}\textgreater{} 0 [B0A] | 1 [A1A] [A1A]}
+\end{Highlighting}
+\end{Shaded}
+
+Con letras (como la guarda \texttt{369-gic.jff}; A = {[}A0A{]}, B = {[}A1A{]}, C = {[}B0A{]}, D = {[}B1A{]}):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} 0A | 1B}
+\NormalTok{A {-}\textgreater{} 0 | 1CA}
+\NormalTok{B {-}\textgreater{} 1 | 0DB}
+\NormalTok{C {-}\textgreater{} 1D | 0AA}
+\NormalTok{D {-}\textgreater{} 0C | 1BB}
+\end{Highlighting}
+\end{Shaded}
+
+La gramática que exportó JFLAP tiene 25 producciones (con otros nombres de variables) y genera lo mismo que la del software en todas las palabras no vacías de longitud ≤ 8: coinciden.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-369-convertir.png}{Convert to Grammar de JFLAP sobre la copia normalizada de 369, con todas las producciones mostradas.}
+
+\textbf{Mismas cadenas en los modelos} (la «GIC del software» es la forma compacta).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC del software (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC de JFLAP (JFLAP)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{00} & acepta & genera & Accept & Accept & Accept \\
+\texttt{0111110} & acepta & genera & Accept & Accept & Accept \\
+\texttt{011011110} & acepta & genera & Accept & Accept & Accept \\
+\texttt{0110100000} & acepta & genera & Accept & Accept & Accept \\
+\texttt{1011101111} & acepta & genera & Accept & Accept & Accept \\
+\texttt{0} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{000010} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{0000010} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{1000000} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{1111111} & rechaza & no genera & Reject & Reject & Reject \\
+\end{longtable}
+
+Además, el AP y la forma compacta coinciden en todas las palabras de longitud ≤ 10.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-369-ap.png}{Multiple Run del AP de 369 en JFLAP.}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-369-gic.png}{Multiple Brute Force Parse de la gramática del software (369-gic.jff).}
+
+\textbf{Derivación de \texttt{00}} en la forma compacta:
+
+\(S\) ⇒ \texttt{0\ {[}A0A{]}} ⇒ \(00\)
+
+\textbf{Recorrido de \texttt{00}} en el AP:
+
+\begin{longtable}[]{@{}rll@{}}
+\toprule\noalign{}
+Paso & Configuración & Transición \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & (A, 00, Z) & inicial \\
+1 & (A, 0, 0) & \(\color{blue}{\textbf{1}}\) \texttt{0,\ Z/\allowbreak{}0} \\
+2 & (A, λ, λ) & \(\color{purple}{\textbf{4}}\) \texttt{0,\ 0/\allowbreak{}λ} \\
+\end{longtable}
+
+\subsection{Puntaje adicional: AP propio de la Práctica 6 (ejercicio 357 de la Lista 5)}
+
+\textbf{Lenguaje:} \(L = \{a^nb^ma^n : m, n \ge 1\}\). Diseñado en la Práctica 6: apila una \(A\) por cada \(a\) inicial, lee las \(b\) exigiendo una \(A\) en la cima, retira una \(A\) por cada \(a\) final y vacía la pila con \(\lambda, Z/\lambda\).
+
+\evidencia[0.95]{../evidencias/practica7/diagramas/ap-gic-357.png}{Diagrama de 357 con las transiciones numeradas y coloreadas.}
+
+Aceptación por \textbf{pila vacía}.
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+δ
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & q0 → q0: \texttt{a,\ Z/\allowbreak{}AZ} & δ(q0, a, Z) ∋ (q0, AZ) \\
+\(\color{red}{\textbf{2}}\) & q0 → q0: \texttt{a,\ A/\allowbreak{}AA} & δ(q0, a, A) ∋ (q0, AA) \\
+\(\color{teal}{\textbf{3}}\) & q0 → q1: \texttt{b,\ A/\allowbreak{}A} & δ(q0, b, A) ∋ (q1, A) \\
+\(\color{purple}{\textbf{4}}\) & q1 → q1: \texttt{b,\ A/\allowbreak{}A} & δ(q1, b, A) ∋ (q1, A) \\
+\(\color{orange}{\textbf{5}}\) & q1 → q2: \texttt{a,\ A/\allowbreak{}λ} & δ(q1, a, A) ∋ (q2, λ) \\
+\(\color{brown}{\textbf{6}}\) & q2 → q2: \texttt{a,\ A/\allowbreak{}λ} & δ(q2, a, A) ∋ (q2, λ) \\
+\(\color{magenta}{\textbf{7}}\) & q2 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & δ(q2, λ, Z) ∋ (q2, λ) \\
+\end{longtable}
+
+\textbf{Normalización.} El AP ya acepta por pila vacía: la construcción de ternas se aplica directamente.
+
+\textbf{Producciones que aporta cada transición} (antes de quitar las inútiles; las auxiliares de la normalización van sin número):
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición normalizada
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Producciones
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & δ(q0, a, Z) ∋ (q0, AZ) & \texttt{{[}q0Zq0{]}\ →\ a\ {[}q0Aq0{]}\ {[}q0Zq0{]}} \newline \texttt{{[}q0Zq1{]}\ →\ a\ {[}q0Aq0{]}\ {[}q0Zq1{]}} \newline \texttt{{[}q0Zq2{]}\ →\ a\ {[}q0Aq0{]}\ {[}q0Zq2{]}} \newline \texttt{{[}q0Zq0{]}\ →\ a\ {[}q0Aq1{]}\ {[}q1Zq0{]}} \newline \texttt{{[}q0Zq1{]}\ →\ a\ {[}q0Aq1{]}\ {[}q1Zq1{]}} \newline \texttt{{[}q0Zq2{]}\ →\ a\ {[}q0Aq1{]}\ {[}q1Zq2{]}} \newline \ldots{} (9 en total) \\
+\(\color{red}{\textbf{2}}\) & δ(q0, a, A) ∋ (q0, AA) & \texttt{{[}q0Aq0{]}\ →\ a\ {[}q0Aq0{]}\ {[}q0Aq0{]}} \newline \texttt{{[}q0Aq1{]}\ →\ a\ {[}q0Aq0{]}\ {[}q0Aq1{]}} \newline \texttt{{[}q0Aq2{]}\ →\ a\ {[}q0Aq0{]}\ {[}q0Aq2{]}} \newline \texttt{{[}q0Aq0{]}\ →\ a\ {[}q0Aq1{]}\ {[}q1Aq0{]}} \newline \texttt{{[}q0Aq1{]}\ →\ a\ {[}q0Aq1{]}\ {[}q1Aq1{]}} \newline \texttt{{[}q0Aq2{]}\ →\ a\ {[}q0Aq1{]}\ {[}q1Aq2{]}} \newline \ldots{} (9 en total) \\
+\(\color{teal}{\textbf{3}}\) & δ(q0, b, A) ∋ (q1, A) & \texttt{{[}q0Aq0{]}\ →\ b\ {[}q1Aq0{]}} \newline \texttt{{[}q0Aq1{]}\ →\ b\ {[}q1Aq1{]}} \newline \texttt{{[}q0Aq2{]}\ →\ b\ {[}q1Aq2{]}} \\
+\(\color{purple}{\textbf{4}}\) & δ(q1, b, A) ∋ (q1, A) & \texttt{{[}q1Aq0{]}\ →\ b\ {[}q1Aq0{]}} \newline \texttt{{[}q1Aq1{]}\ →\ b\ {[}q1Aq1{]}} \newline \texttt{{[}q1Aq2{]}\ →\ b\ {[}q1Aq2{]}} \\
+\(\color{orange}{\textbf{5}}\) & δ(q1, a, A) ∋ (q2, λ) & \texttt{{[}q1Aq2{]}\ →\ a} \\
+\(\color{brown}{\textbf{6}}\) & δ(q2, a, A) ∋ (q2, λ) & \texttt{{[}q2Aq2{]}\ →\ a} \\
+\(\color{magenta}{\textbf{7}}\) & δ(q2, λ, Z) ∋ (q2, λ) & \texttt{{[}q2Zq2{]}\ →\ λ} \\
+\end{longtable}
+
+Regla inicial: \texttt{S\ →\ {[}q0Zq0{]}}, \texttt{S\ →\ {[}q0Zq1{]}}, \texttt{S\ →\ {[}q0Zq2{]}}.
+
+\textbf{Gramática simplificada.} Al quitar los símbolos inútiles, de 30 producciones quedan 8; el símbolo inicial es \(S\):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} [q0Zq2]}
+\NormalTok{[q0Zq2] {-}\textgreater{} a [q0Aq2] [q2Zq2]}
+\NormalTok{[q0Aq2] {-}\textgreater{} a [q0Aq2] [q2Aq2] | b [q1Aq2]}
+\NormalTok{[q2Zq2] {-}\textgreater{} λ}
+\NormalTok{[q2Aq2] {-}\textgreater{} a}
+\NormalTok{[q1Aq2] {-}\textgreater{} b [q1Aq2] | a}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Forma compacta.} Para leerla mejor, se sustituye cada variable que tiene una sola producción (y no se menciona a sí misma) por su lado derecho, y si \(S\) sólo deriva otra variable, esa variable pasa a ser \(S\). El lenguaje no cambia; quedan 5 producciones:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} a [q0Aq2]}
+\NormalTok{[q0Aq2] {-}\textgreater{} a [q0Aq2] a | b [q1Aq2]}
+\NormalTok{[q1Aq2] {-}\textgreater{} b [q1Aq2] | a}
+\end{Highlighting}
+\end{Shaded}
+
+Con letras (como la guarda \texttt{357-gic.jff}; A = {[}q0Aq2{]}, B = {[}q1Aq2{]}):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} aA}
+\NormalTok{A {-}\textgreater{} aAa | bB}
+\NormalTok{B {-}\textgreater{} bB | a}
+\end{Highlighting}
+\end{Shaded}
+
+La gramática que exportó JFLAP tiene 19 producciones (con otros nombres de variables) y genera lo mismo que la del software en todas las palabras no vacías de longitud ≤ 8: coinciden.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-357-convertir.png}{Convert to Grammar de JFLAP sobre la copia normalizada de 357, con todas las producciones mostradas.}
+
+\textbf{Mismas cadenas en los modelos} (la «GIC del software» es la forma compacta).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC del software (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC de JFLAP (JFLAP)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{aba} & acepta & genera & Accept & Accept & Accept \\
+\texttt{aaabaaa} & acepta & genera & Accept & Accept & Accept \\
+\texttt{aaaabaaaa} & acepta & genera & Accept & Accept & Accept \\
+\texttt{aabbbbbbaa} & acepta & genera & Accept & Accept & Accept \\
+\texttt{abbbbbbbbba} & acepta & genera & Accept & Accept & Accept \\
+\texttt{a} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{aaaabb} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{aaaaaba} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{baaaaba} & rechaza & no genera & Reject & Reject & Reject \\
+\texttt{bbbbbbb} & rechaza & no genera & Reject & Reject & Reject \\
+\end{longtable}
+
+Además, el AP y la forma compacta coinciden en todas las palabras de longitud ≤ 11.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-357-ap.png}{Multiple Run del AP de 357 en JFLAP.}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/ap-gic-357-gic.png}{Multiple Brute Force Parse de la gramática del software (357-gic.jff).}
+
+\textbf{Derivación de \texttt{aba}} en la forma compacta:
+
+\(S\) ⇒ \texttt{a\ {[}q0Aq2{]}} ⇒ \texttt{a\ b\ {[}q1Aq2{]}} ⇒ \(aba\)
+
+\textbf{Recorrido de \texttt{aba}} en el AP:
+
+\begin{longtable}[]{@{}rll@{}}
+\toprule\noalign{}
+Paso & Configuración & Transición \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & (q0, aba, Z) & inicial \\
+1 & (q0, ba, AZ) & \(\color{blue}{\textbf{1}}\) \texttt{a,\ Z/\allowbreak{}AZ} \\
+2 & (q1, a, AZ) & \(\color{teal}{\textbf{3}}\) \texttt{b,\ A/\allowbreak{}A} \\
+3 & (q2, λ, Z) & \(\color{orange}{\textbf{5}}\) \texttt{a,\ A/\allowbreak{}λ} \\
+4 & (q2, λ, λ) & \(\color{magenta}{\textbf{7}}\) \texttt{λ,\ Z/\allowbreak{}λ} \\
+\end{longtable}

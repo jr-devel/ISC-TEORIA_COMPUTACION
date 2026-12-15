@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<structure>
+  <type>pda</type>
+  <automaton>
+    <state id="0" name="q0">
+      <x>128.0</x>
+      <y>194.8</y>
+      <initial />
+    </state>
+    <state id="1" name="q1">
+      <x>326.0</x>
+      <y>133.2</y>
+    </state>
+    <state id="2" name="q2">
+      <x>326.0</x>
+      <y>284.8</y>
+      <final />
+    </state>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>0</read>
+      <pop>Z</pop>
+      <push>PZ</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>0</read>
+      <pop>P</pop>
+      <push>PP</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>0</read>
+      <pop>N</pop>
+      <push />
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>1</read>
+      <pop>Z</pop>
+      <push>NNZ</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>1</read>
+      <pop>N</pop>
+      <push>NNN</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>1</to>
+      <read>1</read>
+      <pop>P</pop>
+      <push />
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>0</to>
+      <read />
+      <pop>P</pop>
+      <push />
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>0</to>
+      <read />
+      <pop>Z</pop>
+      <push>NZ</push>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>2</to>
+      <read />
+      <pop>Z</pop>
+      <push>Z</push>
+    </transition>
+  </automaton>
+</structure>

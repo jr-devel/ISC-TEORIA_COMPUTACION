@@ -1,0 +1,111 @@
+\section{Ejercicio 2. Extensión del software interactivo}
+
+La sección nueva \textbf{Gramática ↔ AP} convierte una gramática independiente del contexto en un autómata de pila, procesa la misma cadena con los dos modelos y los compara. Reutiliza el lienzo de la Práctica 5 y el simulador de pila de la Práctica 6. La lógica está en el núcleo y no depende de Flet:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Capa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Archivo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué hace
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Lógica & \texttt{src/\allowbreak{}nucleo/\allowbreak{}gramatica.py} & \texttt{Gramatica}: lectura, símbolos útiles, análisis de palabras, derivación más a la izquierda y conversión a AP (\texttt{a\_\allowbreak{}automata\_\allowbreak{}pila}). \texttt{ap\_\allowbreak{}a\_\allowbreak{}gramatica}: la conversión inversa (puntaje adicional). \\
+Lógica & \texttt{src/\allowbreak{}nucleo/\allowbreak{}comparacion.py} & \texttt{comparar}: procesa cada cadena con los dos modelos y clasifica el resultado (coincide, discrepa o no concluyente); exporta el reporte en Markdown y CSV. \\
+Lógica & \texttt{src/\allowbreak{}nucleo/\allowbreak{}pila.py} & El simulador de la Práctica 6, sin cambios de comportamiento; se le agregó una \textbf{poda} opcional. \\
+Interfaz & \texttt{src/\allowbreak{}interfaz/\allowbreak{}simulacion\_\allowbreak{}pila.py} & La tarjeta de simulación de la Práctica 6, separada para que la usen las dos secciones. \\
+Interfaz & \texttt{src/\allowbreak{}interfaz/\allowbreak{}vistas/\allowbreak{}gramatica\_\allowbreak{}ap.py} & La sección \emph{Gramática ↔ AP}. \\
+\end{longtable}
+
+\subsection{Definición y conversión}
+
+La gramática se escribe con una producción por renglón y alternativas separadas por \texttt{\textbar{}}, por ejemplo \texttt{S\ -\textgreater{}\ aSb\ \textbar{}\ λ}. El lado izquierdo debe ser \textbf{una sola variable}; si no lo es, se muestra el error con el renglón y el programa no se cierra. Una letra mayúscula es variable, y también un nombre entre corchetes (\texttt{{[}q0Zq1{]}}, como en la construcción de ternas) o entre \texttt{\textless{}\ \textgreater{}} (como en BNF); los demás caracteres son terminales. También se pueden abrir gramáticas \texttt{.jff} de JFLAP.
+
+\emph{Convertir a AP} aplica la construcción del Ejercicio 1.2, la misma que \emph{Convert CFG to PDA (LL)} de JFLAP. La tabla de correspondencia muestra cada paso con su número y su color: la transición inicial, una transición λ por producción, una de lectura por terminal y la salida. El diagrama usa los mismos números, y debajo de la tabla se indica el criterio de aceptación: estado final \(q_2\), y también pila vacía, porque \(q_2\) se alcanza con la pila vacía.
+
+\evidencia[0.95]{../evidencias/practica7/app/01-conversion-clase.png}{El ejemplo de clase S → aSb \textbar{} λ: correspondencia numerada y coloreada entre cada paso y su transición, y el AP dibujado con los mismos números.}
+
+\subsection{Simulación y comparación}
+
+\textbf{Misma cadena en los dos modelos.} \emph{Preparar} procesa la palabra con el analizador de la gramática y con el simulador de pila. Si la gramática la genera, se muestra una derivación más a la izquierda con la producción usada en cada paso. Con ◀ ▶ se avanza o se retrocede una transición en el lienzo. Se muestran el estado, la entrada pendiente, el tope y la pila completa, y para cada transición, el paso de la construcción que la produjo («Paso 4 de la construcción: terminal a»).
+
+\evidencia[0.95]{../evidencias/practica7/app/02-simulacion-y-derivacion.png}{aabb en el ejemplo de clase después de tres transiciones: en la pila queda SbZ (S en el tope) y a la derecha la derivación S ⇒ aSb ⇒ aaSbb ⇒ aabb.}
+
+\textbf{El analizador de la gramática} no depende de la forma de la gramática: admite λ, producciones unitarias, ciclos (\(S \to E\), \(E \to S\) en 378) y recursión izquierda (\(S \to S0\) en 380). Para cada segmento de la palabra, del más corto al más largo, calcula qué variables lo derivan y repite cada segmento hasta que no cambie nada. Siempre termina y siempre da un resultado concluyente. A partir de esa tabla se reconstruye un árbol de derivación, y de él la derivación más a la izquierda.
+
+\textbf{Alternativas del autómata.} Las transiciones λ operan sin consumir entrada. En el modo \emph{Todas las ramas} se avanzan a la vez todas las configuraciones (estado, entrada pendiente, pila), cada una una transición por paso; las que ya aparecieron no se repiten. La cadena se acepta si al menos un recorrido consume toda la entrada y cumple el criterio.
+
+\evidencia[0.95]{../evidencias/practica7/app/04-ramas-380.png}{380 con 01100001 en el modo «Todas las ramas», paso 6: catorce configuraciones activas, una por cada forma de expandir las variables, y las que ya se detuvieron.}
+
+\textbf{Límite de exploración y poda.} En el AP que sale de una gramática con recursión izquierda, la transición \(\lambda, S/S0\) apila sin consumir entrada. La búsqueda no termina por sí sola: cada vuelta produce una configuración nueva. Por eso hay un \textbf{límite de configuraciones} y, si se alcanza sin aceptar, el resultado es \textbf{inconcluso}. Además, la casilla \emph{Podar configuraciones imposibles} descarta una configuración cuando su pila ya exige más símbolos de los que quedan por leer. Cada terminal de la pila consumirá un símbolo y cada variable \(A\) al menos \(\min\{|w| : A \Rightarrow^* w\}\). La poda es correcta: lo que descarta nunca podría aceptar, así que no cambia ningún resultado concluyente (hay una prueba que lo verifica), y con ella el AP de 380 da resultados concluyentes. Sin poda y con un límite de 3000 configuraciones, las tres cadenas rechazadas quedan inconclusas:
+
+\evidencia[0.95]{../evidencias/practica7/app/03-comparacion-inconclusos-380.png}{Comparación de 380 sin poda y con límite 3000: las cadenas aceptadas coinciden y las rechazadas quedan «no concluyente», que no cuenta ni a favor ni en contra.}
+
+\textbf{Reporte por cadena.} En \emph{Comparación por cadenas} se escribe una cadena por renglón (λ es la vacía). La tabla muestra, para cada una, el resultado de la gramática, el del AP (acepta, rechaza o inconcluso), las configuraciones exploradas, la clasificación y la derivación. La conclusión distingue tres casos:
+
+\begin{itemize}
+\tightlist
+\item
+  una \textbf{discrepancia} entre dos resultados concluyentes \textbf{refuta} la equivalencia;
+\item
+  las \textbf{coincidencias} sólo \textbf{respaldan} los casos probados (la equivalencia la justifica la construcción, no las pruebas);
+\item
+  un resultado \textbf{inconcluso} no cuenta.
+\end{itemize}
+
+\emph{Guardar reporte} escribe \texttt{salidas/\allowbreak{}comparacion-gic-ap.md} (con la gramática) y \texttt{salidas/\allowbreak{}comparacion-gic-ap.csv}.
+
+\subsection{Puntaje adicional: de un AP a una gramática}
+
+En la última tarjeta se elige un AP \texttt{.jff} y su criterio. Al elegir el archivo se propone \emph{pila vacía} si el AP no tiene estados finales, porque JFLAP no guarda el criterio. \emph{Convertir a gramática} aplica \texttt{ap\_\allowbreak{}a\_\allowbreak{}gramatica}, la construcción del Ejercicio 1.1:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Criterio de aceptación.} La construcción de ternas produce \(N(M)\), lo que el AP acepta por pila vacía. Si el AP de entrada acepta por \textbf{estado final}, primero se construye uno equivalente por pila vacía (Hopcroft et al., 2007, teorema 6.11). Se agrega un estado inicial nuevo que pone el fondo original \(Z\) sobre un fondo nuevo, y desde cada estado final, transiciones λ a un estado que vacía la pila. El fondo nuevo es necesario: sin él, el AP original podría vaciar la pila en un estado no final y la construcción aceptaría palabras que el AP rechaza. Si el AP ya acepta por pila vacía, se usa tal cual.
+\item
+  \textbf{Normalización.} Una transición que no retira nada se cambia por una por cada símbolo de la pila, y una que retira varios se parte en una cadena de transiciones.
+\item
+  \textbf{Ternas} \([pXq]\), la regla inicial \(S \to [q_0 Z p]\), y las producciones que aporta cada transición (se listan junto a la transición original de la que provienen).
+\item
+  Se quitan los símbolos inútiles y se compacta la gramática: se sustituyen las variables de una sola producción que no se mencionan a sí mismas.
+\end{enumerate}
+
+La gramática resultante se compara con el AP de entrada con las mismas cadenas, y \emph{Usar esta gramática arriba} la lleva a la primera tarjeta para convertirla otra vez en AP. Así se cierra el ciclo AP → GIC → AP del ejemplo de clase.
+
+\evidencia[0.95]{../evidencias/practica7/app/05-ap-a-gic-clase.png}{El AP del ejemplo de clase (estado final): se explica la conversión a pila vacía, las producciones de cada transición y la forma compacta S → a{[}q01q1{]} \textbar{} λ, {[}q01q1{]} → a{[}q01q1{]}b \textbar{} b, que coincide con el AP en las cinco cadenas del enunciado.}
+
+\subsection{Pruebas automatizadas}
+
+\texttt{tests/\allowbreak{}test\_\allowbreak{}gramatica.py} (88 casos) se suma a las pruebas de las prácticas anteriores; el repositorio pasa 603 pruebas en Python 3.11, 3.12 y 3.13 y la integración continua las corre en las tres versiones.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Grupo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué comprueba
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Definición & Separación en símbolos (letras, \texttt{{[}pXq{]}}, \texttt{\textless{}\ \textgreater{}}, λ). Errores cuando el lado izquierdo no es una sola variable o falta la flecha. Variable inicial explícita. Ida y vuelta texto, \texttt{.jff} y renombrado con letras para JFLAP. \\
+Análisis & \(a^nb^n\) con todas las palabras de longitud ≤ 10. El ciclo unitario con λ de 378 y la recursión izquierda. Que cada paso de la derivación sustituya la variable más a la izquierda con la producción indicada. Derivación de λ, palabra no generada, símbolo ajeno. Símbolos inútiles y longitudes mínimas. \\
+GIC → AP & Estructura de la construcción: número, tipo y orden de los pasos, la transición inicial y la salida, y cada producción con su transición. Mismo lenguaje que la gramática por estado final y por pila vacía en las cinco gramáticas del Ejercicio 1. La poda no cambia los resultados concluyentes; sin poda, la recursión izquierda queda inconclusa. \\
+Comparación & Las cinco cadenas del ejemplo de clase. Una discrepancia detectada y reportada como refutación. Una cadena inconclusa que no cuenta. Lectura de cadenas con λ y comentarios. \\
+AP → GIC & El ejemplo de clase por estado final. Las producciones exactas de una transición. Una transición que retira varios símbolos. Los 13 AP de la Práctica 6 y los reactivos 368 y 369 (gramática y AP coinciden). La forma compacta conserva el lenguaje. \\
+Comparación con JFLAP & El AP de las cinco gramáticas tiene \textbf{las mismas transiciones} que el que exporta \emph{Convert CFG to PDA (LL)}. Los veredictos de \emph{Multiple Run} y \emph{Multiple Brute Force Parse} de las 22 corridas del Ejercicio 1 coinciden con el software. La gramática que exporta \emph{Convert to Grammar} genera lo mismo que la del software. Los datos de JFLAP están en \texttt{tests/\allowbreak{}datos/\allowbreak{}jflap\_\allowbreak{}p7.json}. \\
+Interfaz & La sección convierte, simula, muestra el paso de la construcción, compara, guarda el reporte, muestra los errores sin cerrarse y hace la conversión inversa. \\
+\end{longtable}

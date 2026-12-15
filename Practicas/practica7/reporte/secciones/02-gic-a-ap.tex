@@ -1,0 +1,626 @@
+\section{Ejercicio 1.2. De una gramática a un autómata de pila}
+
+\textbf{Construcción} (la de JFLAP, \emph{Convert CFG to PDA (LL)}; Hopcroft et al., 2007, teorema 6.13). Tres estados:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Transición inicial} \(q_0 \xrightarrow{\lambda,\ Z/SZ} q_1\): pone la variable inicial sobre el fondo.
+\item
+  \textbf{Una transición por producción} \(A \to \beta\): \(q_1 \xrightarrow{\lambda,\ A/\beta} q_1\) sustituye la variable de la cima por el lado derecho.
+\item
+  \textbf{Una transición por terminal} \(a\): \(q_1 \xrightarrow{a,\ a/\lambda} q_1\) empareja la entrada con la cima.
+\item
+  \textbf{Salida} \(q_1 \xrightarrow{\lambda,\ Z/\lambda} q_2\): cuando sólo queda el fondo, lo retira y entra al estado final.
+\end{enumerate}
+
+El AP simula derivaciones más a la izquierda: la pila guarda la parte de la forma sentencial que falta por producir. Como al llegar a \(q_2\) la pila queda vacía, acepta el mismo lenguaje por estado final y por pila vacía (los reactivos 377 a 380 piden pila vacía). Cada paso lleva el mismo número y color en la tabla y en el diagrama. El AP lo construye \texttt{src/\allowbreak{}nucleo/\allowbreak{}gramatica.py} (\texttt{a\_\allowbreak{}automata\_\allowbreak{}pila}), y se comprobó que tiene \textbf{exactamente las mismas transiciones} que el que exporta JFLAP. En las tablas, «---» indica una cadena que no se corrió en JFLAP: \emph{Multiple Brute Force Parse} no evalúa la cadena vacía (λ se comprobó en el AP con \emph{Multiple Run}).
+
+\subsection{Gramática del ejemplo de clase}
+
+La gramática obtenida en el ejemplo de clase (forma compacta del Ejercicio 1.1, con las variables renombradas con letras).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} aA | λ}
+\NormalTok{A {-}\textgreater{} aAb | b}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3077}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué hace
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & inicio & q0 → q1: \texttt{λ,\ Z/\allowbreak{}SZ} & pone la variable inicial S sobre el fondo Z \\
+\(\color{red}{\textbf{2}}\) & S → aA & q1 → q1: \texttt{λ,\ S/\allowbreak{}aA} & con S en la cima, la sustituye por aA \\
+\(\color{teal}{\textbf{3}}\) & S → λ & q1 → q1: \texttt{λ,\ S/\allowbreak{}λ} & con S en la cima, la sustituye por λ \\
+\(\color{purple}{\textbf{4}}\) & A → aAb & q1 → q1: \texttt{λ,\ A/\allowbreak{}aAb} & con A en la cima, la sustituye por aAb \\
+\(\color{orange}{\textbf{5}}\) & A → b & q1 → q1: \texttt{λ,\ A/\allowbreak{}b} & con A en la cima, la sustituye por b \\
+\(\color{brown}{\textbf{6}}\) & terminal a & q1 → q1: \texttt{a,\ a/\allowbreak{}λ} & lee a cuando a está en la cima y lo retira \\
+\(\color{magenta}{\textbf{7}}\) & terminal b & q1 → q1: \texttt{b,\ b/\allowbreak{}λ} & lee b cuando b está en la cima y lo retira \\
+\(\color{olive}{\textbf{8}}\) & salida & q1 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & con el fondo Z en la cima, lo retira y entra al estado final \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica7/diagramas/gic-ap-clase.png}{AP de clase con las transiciones numeradas y coloreadas como en la tabla.}
+
+JFLAP construyó un AP con \textbf{las mismas transiciones}.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-clase-convertir.png}{Convert CFG to PDA (LL) de JFLAP para clase, con todas las transiciones creadas.}
+
+\textbf{Mismas cadenas en los dos modelos.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP de JFLAP (JFLAP)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+λ & genera & acepta & --- & Accept \\
+\texttt{ab} & genera & acepta & Accept & Accept \\
+\texttt{aabb} & genera & acepta & Accept & Accept \\
+\texttt{aaabbb} & genera & acepta & Accept & Accept \\
+\texttt{aaaabbbb} & genera & acepta & Accept & Accept \\
+\texttt{abab} & no genera & rechaza & Reject & Reject \\
+\texttt{aabbab} & no genera & rechaza & Reject & Reject \\
+\texttt{a} & no genera & rechaza & Reject & Reject \\
+\texttt{ba} & no genera & rechaza & Reject & Reject \\
+\texttt{aab} & no genera & rechaza & Reject & Reject \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-clase-gic.png}{Multiple Brute Force Parse de la gramática clase.}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-clase-ap.png}{Multiple Run del AP que exportó JFLAP para clase.}
+
+\textbf{Derivación de \texttt{ab}:} \(S\) ⇒ \(aA\) ⇒ \(ab\)
+
+\textbf{Recorrido de \texttt{ab}} en el AP:
+
+\begin{longtable}[]{@{}rll@{}}
+\toprule\noalign{}
+Paso & Configuración & Transición \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & (q0, ab, Z) & inicial \\
+1 & (q1, ab, SZ) & \(\color{blue}{\textbf{1}}\) \texttt{λ,\ Z/\allowbreak{}SZ} \\
+2 & (q1, ab, aAZ) & \(\color{red}{\textbf{2}}\) \texttt{λ,\ S/\allowbreak{}aA} \\
+3 & (q1, b, AZ) & \(\color{brown}{\textbf{6}}\) \texttt{a,\ a/\allowbreak{}λ} \\
+4 & (q1, b, bZ) & \(\color{orange}{\textbf{5}}\) \texttt{λ,\ A/\allowbreak{}b} \\
+5 & (q1, λ, Z) & \(\color{magenta}{\textbf{7}}\) \texttt{b,\ b/\allowbreak{}λ} \\
+6 & (q2, λ, λ) & \(\color{olive}{\textbf{8}}\) \texttt{λ,\ Z/\allowbreak{}λ} \\
+\end{longtable}
+
+\textbf{Los tres modelos del ejemplo de clase} (AP original, gramática obtenida y AP construido desde la gramática):
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Cadena & AP original & GIC & AP desde la GIC \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+λ & acepta & genera & acepta \\
+\texttt{ab} & acepta & genera & acepta \\
+\texttt{aabb} & acepta & genera & acepta \\
+\texttt{abab} & rechaza & no genera & rechaza \\
+\texttt{aabbab} & rechaza & no genera & rechaza \\
+\end{longtable}
+
+\subsection{Reactivo 377}
+
+Forma normal de Greibach del reactivo 377, escrita con letras: \texttt{\textless{}S\textgreater{}\ ::=\ "a"\ \textless{}S\textgreater{}\ \textless{}B\textgreater{}\ \textbar{}\ "b"\ \textless{}A\textgreater{}\ \textbar{}\ "b"\ \textbar{}\ "d"}, \texttt{\textless{}A\textgreater{}\ ::=\ "b"\ \textless{}A\textgreater{}\ \textbar{}\ "b"}, \texttt{\textless{}B\textgreater{}\ ::=\ "c"}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} aSB | bA | b | d}
+\NormalTok{B {-}\textgreater{} c}
+\NormalTok{A {-}\textgreater{} bA | b}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3077}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué hace
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & inicio & q0 → q1: \texttt{λ,\ Z/\allowbreak{}SZ} & pone la variable inicial S sobre el fondo Z \\
+\(\color{red}{\textbf{2}}\) & S → aSB & q1 → q1: \texttt{λ,\ S/\allowbreak{}aSB} & con S en la cima, la sustituye por aSB \\
+\(\color{teal}{\textbf{3}}\) & S → bA & q1 → q1: \texttt{λ,\ S/\allowbreak{}bA} & con S en la cima, la sustituye por bA \\
+\(\color{purple}{\textbf{4}}\) & S → b & q1 → q1: \texttt{λ,\ S/\allowbreak{}b} & con S en la cima, la sustituye por b \\
+\(\color{orange}{\textbf{5}}\) & S → d & q1 → q1: \texttt{λ,\ S/\allowbreak{}d} & con S en la cima, la sustituye por d \\
+\(\color{brown}{\textbf{6}}\) & A → bA & q1 → q1: \texttt{λ,\ A/\allowbreak{}bA} & con A en la cima, la sustituye por bA \\
+\(\color{magenta}{\textbf{7}}\) & A → b & q1 → q1: \texttt{λ,\ A/\allowbreak{}b} & con A en la cima, la sustituye por b \\
+\(\color{olive}{\textbf{8}}\) & B → c & q1 → q1: \texttt{λ,\ B/\allowbreak{}c} & con B en la cima, la sustituye por c \\
+\(\color{violet}{\textbf{9}}\) & terminal a & q1 → q1: \texttt{a,\ a/\allowbreak{}λ} & lee a cuando a está en la cima y lo retira \\
+\(\color{black}{\textbf{10}}\) & terminal b & q1 → q1: \texttt{b,\ b/\allowbreak{}λ} & lee b cuando b está en la cima y lo retira \\
+\(\color{blue}{\textbf{11}}\) & terminal d & q1 → q1: \texttt{d,\ d/\allowbreak{}λ} & lee d cuando d está en la cima y lo retira \\
+\(\color{red}{\textbf{12}}\) & terminal c & q1 → q1: \texttt{c,\ c/\allowbreak{}λ} & lee c cuando c está en la cima y lo retira \\
+\(\color{teal}{\textbf{13}}\) & salida & q1 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & con el fondo Z en la cima, lo retira y entra al estado final \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica7/diagramas/gic-ap-377.png}{AP de 377 con las transiciones numeradas y coloreadas como en la tabla.}
+
+JFLAP construyó un AP con \textbf{las mismas transiciones}.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-377-convertir.png}{Convert CFG to PDA (LL) de JFLAP para 377, con todas las transiciones creadas.}
+
+\textbf{Mismas cadenas en los dos modelos.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP de JFLAP (JFLAP)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{b} & genera & acepta & Accept & Accept \\
+\texttt{abbbc} & genera & acepta & Accept & Accept \\
+\texttt{abbbbbc} & genera & acepta & Accept & Accept \\
+\texttt{aabbbbbcc} & genera & acepta & Accept & Accept \\
+\texttt{bbbbbbbbbb} & genera & acepta & Accept & Accept \\
+\texttt{a} & no genera & rechaza & Reject & Reject \\
+\texttt{bccaca} & no genera & rechaza & Reject & Reject \\
+\texttt{acacbbc} & no genera & rechaza & Reject & Reject \\
+\texttt{bcbccac} & no genera & rechaza & Reject & Reject \\
+\texttt{ccccccc} & no genera & rechaza & Reject & Reject \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-377-gic.png}{Multiple Brute Force Parse de la gramática 377.}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-377-ap.png}{Multiple Run del AP que exportó JFLAP para 377.}
+
+\textbf{Derivación de \texttt{abbbc}:} \(S\) ⇒ \(aSB\) ⇒ \(abAB\) ⇒ \(abbAB\) ⇒ \(abbbB\) ⇒ \(abbbc\)
+
+\textbf{Recorrido de \texttt{abbbc}} en el AP:
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Configuración
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & (q0, abbbc, Z) & inicial \\
+1 & (q1, abbbc, SZ) & \(\color{blue}{\textbf{1}}\) \texttt{λ,\ Z/\allowbreak{}SZ} \\
+2 & (q1, abbbc, aSBZ) & \(\color{red}{\textbf{2}}\) \texttt{λ,\ S/\allowbreak{}aSB} \\
+3 & (q1, bbbc, SBZ) & \(\color{violet}{\textbf{9}}\) \texttt{a,\ a/\allowbreak{}λ} \\
+4 & (q1, bbbc, bABZ) & \(\color{teal}{\textbf{3}}\) \texttt{λ,\ S/\allowbreak{}bA} \\
+5 & (q1, bbc, ABZ) & \(\color{black}{\textbf{10}}\) \texttt{b,\ b/\allowbreak{}λ} \\
+6 & (q1, bbc, bABZ) & \(\color{brown}{\textbf{6}}\) \texttt{λ,\ A/\allowbreak{}bA} \\
+7 & (q1, bc, ABZ) & \(\color{black}{\textbf{10}}\) \texttt{b,\ b/\allowbreak{}λ} \\
+8 & (q1, bc, bBZ) & \(\color{magenta}{\textbf{7}}\) \texttt{λ,\ A/\allowbreak{}b} \\
+9 & (q1, c, BZ) & \(\color{black}{\textbf{10}}\) \texttt{b,\ b/\allowbreak{}λ} \\
+10 & (q1, c, cZ) & \(\color{olive}{\textbf{8}}\) \texttt{λ,\ B/\allowbreak{}c} \\
+11 & (q1, λ, Z) & \(\color{red}{\textbf{12}}\) \texttt{c,\ c/\allowbreak{}λ} \\
+12 & (q2, λ, λ) & \(\color{teal}{\textbf{13}}\) \texttt{λ,\ Z/\allowbreak{}λ} \\
+\end{longtable}
+
+\subsection{Reactivo 378}
+
+Reactivo 378. Tiene un ciclo de producciones unitarias (\(S \to E\), \(E \to S\)) y λ.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} 0S1 | E}
+\NormalTok{E {-}\textgreater{} 1E0 | S | λ}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3077}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué hace
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & inicio & q0 → q1: \texttt{λ,\ Z/\allowbreak{}SZ} & pone la variable inicial S sobre el fondo Z \\
+\(\color{red}{\textbf{2}}\) & S → 0S1 & q1 → q1: \texttt{λ,\ S/\allowbreak{}0S1} & con S en la cima, la sustituye por 0S1 \\
+\(\color{teal}{\textbf{3}}\) & S → E & q1 → q1: \texttt{λ,\ S/\allowbreak{}E} & con S en la cima, la sustituye por E \\
+\(\color{purple}{\textbf{4}}\) & E → 1E0 & q1 → q1: \texttt{λ,\ E/\allowbreak{}1E0} & con E en la cima, la sustituye por 1E0 \\
+\(\color{orange}{\textbf{5}}\) & E → S & q1 → q1: \texttt{λ,\ E/\allowbreak{}S} & con E en la cima, la sustituye por S \\
+\(\color{brown}{\textbf{6}}\) & E → λ & q1 → q1: \texttt{λ,\ E/\allowbreak{}λ} & con E en la cima, la sustituye por λ \\
+\(\color{magenta}{\textbf{7}}\) & terminal 0 & q1 → q1: \texttt{0,\ 0/\allowbreak{}λ} & lee 0 cuando 0 está en la cima y lo retira \\
+\(\color{olive}{\textbf{8}}\) & terminal 1 & q1 → q1: \texttt{1,\ 1/\allowbreak{}λ} & lee 1 cuando 1 está en la cima y lo retira \\
+\(\color{violet}{\textbf{9}}\) & salida & q1 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & con el fondo Z en la cima, lo retira y entra al estado final \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica7/diagramas/gic-ap-378.png}{AP de 378 con las transiciones numeradas y coloreadas como en la tabla.}
+
+JFLAP construyó un AP con \textbf{las mismas transiciones}.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-378-convertir.png}{Convert CFG to PDA (LL) de JFLAP para 378, con todas las transiciones creadas.}
+
+\textbf{Mismas cadenas en los dos modelos.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP de JFLAP (JFLAP)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{01} & genera & acepta & Accept & Accept \\
+\texttt{00010111} & genera & acepta & Accept & Accept \\
+\texttt{0000011111} & genera & acepta & Accept & Accept \\
+\texttt{1000011110} & genera & acepta & Accept & Accept \\
+\texttt{1111100000} & genera & acepta & Accept & Accept \\
+\texttt{0} & no genera & rechaza & Reject & --- \\
+\texttt{000100} & no genera & rechaza & Reject & --- \\
+\texttt{0001000} & no genera & rechaza & Reject & --- \\
+\texttt{1000011} & no genera & rechaza & Reject & --- \\
+\texttt{1111111} & no genera & rechaza & Reject & --- \\
+\end{longtable}
+
+En JFLAP el AP sólo se corrió con las cadenas aceptadas: con una rechazada, el ciclo de transiciones λ de \(S \to E\) y \(E \to S\) hace que JFLAP explore sin fin. El software sí da un resultado concluyente: descarta las configuraciones repetidas y poda las que ya tienen en la pila más símbolos de los que quedan por leer.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-378-gic.png}{Multiple Brute Force Parse de la gramática 378.}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-378-ap.png}{Multiple Run del AP que exportó JFLAP para 378.}
+
+\textbf{Derivación de \texttt{01}:} \(S\) ⇒ \(0S1\) ⇒ \(0E1\) ⇒ \(01\)
+
+\textbf{Recorrido de \texttt{01}} en el AP:
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Configuración
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & (q0, 01, Z) & inicial \\
+1 & (q1, 01, SZ) & \(\color{blue}{\textbf{1}}\) \texttt{λ,\ Z/\allowbreak{}SZ} \\
+2 & (q1, 01, 0S1Z) & \(\color{red}{\textbf{2}}\) \texttt{λ,\ S/\allowbreak{}0S1} \\
+3 & (q1, 1, S1Z) & \(\color{magenta}{\textbf{7}}\) \texttt{0,\ 0/\allowbreak{}λ} \\
+4 & (q1, 1, E1Z) & \(\color{teal}{\textbf{3}}\) \texttt{λ,\ S/\allowbreak{}E} \\
+5 & (q1, 1, 1Z) & \(\color{brown}{\textbf{6}}\) \texttt{λ,\ E/\allowbreak{}λ} \\
+6 & (q1, λ, Z) & \(\color{olive}{\textbf{8}}\) \texttt{1,\ 1/\allowbreak{}λ} \\
+7 & (q2, λ, λ) & \(\color{violet}{\textbf{9}}\) \texttt{λ,\ Z/\allowbreak{}λ} \\
+\end{longtable}
+
+\subsection{Reactivo 379}
+
+Reactivo 379.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} aEE}
+\NormalTok{E {-}\textgreater{} aE | bE | a}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3077}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué hace
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & inicio & q0 → q1: \texttt{λ,\ Z/\allowbreak{}SZ} & pone la variable inicial S sobre el fondo Z \\
+\(\color{red}{\textbf{2}}\) & S → aEE & q1 → q1: \texttt{λ,\ S/\allowbreak{}aEE} & con S en la cima, la sustituye por aEE \\
+\(\color{teal}{\textbf{3}}\) & E → aE & q1 → q1: \texttt{λ,\ E/\allowbreak{}aE} & con E en la cima, la sustituye por aE \\
+\(\color{purple}{\textbf{4}}\) & E → bE & q1 → q1: \texttt{λ,\ E/\allowbreak{}bE} & con E en la cima, la sustituye por bE \\
+\(\color{orange}{\textbf{5}}\) & E → a & q1 → q1: \texttt{λ,\ E/\allowbreak{}a} & con E en la cima, la sustituye por a \\
+\(\color{brown}{\textbf{6}}\) & terminal a & q1 → q1: \texttt{a,\ a/\allowbreak{}λ} & lee a cuando a está en la cima y lo retira \\
+\(\color{magenta}{\textbf{7}}\) & terminal b & q1 → q1: \texttt{b,\ b/\allowbreak{}λ} & lee b cuando b está en la cima y lo retira \\
+\(\color{olive}{\textbf{8}}\) & salida & q1 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & con el fondo Z en la cima, lo retira y entra al estado final \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica7/diagramas/gic-ap-379.png}{AP de 379 con las transiciones numeradas y coloreadas como en la tabla.}
+
+JFLAP construyó un AP con \textbf{las mismas transiciones}.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-379-convertir.png}{Convert CFG to PDA (LL) de JFLAP para 379, con todas las transiciones creadas.}
+
+\textbf{Mismas cadenas en los dos modelos.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP de JFLAP (JFLAP)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{aaa} & genera & acepta & Accept & Accept \\
+\texttt{abbaaaa} & genera & acepta & Accept & Accept \\
+\texttt{abababba} & genera & acepta & Accept & Accept \\
+\texttt{aaabbbaba} & genera & acepta & Accept & Accept \\
+\texttt{abaabbbba} & genera & acepta & Accept & Accept \\
+\texttt{a} & no genera & rechaza & Reject & Reject \\
+\texttt{bbbba} & no genera & rechaza & Reject & Reject \\
+\texttt{bbbbba} & no genera & rechaza & Reject & Reject \\
+\texttt{baabbba} & no genera & rechaza & Reject & Reject \\
+\texttt{bbbbbbb} & no genera & rechaza & Reject & Reject \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-379-gic.png}{Multiple Brute Force Parse de la gramática 379.}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-379-ap.png}{Multiple Run del AP que exportó JFLAP para 379.}
+
+\textbf{Derivación de \texttt{aaa}:} \(S\) ⇒ \(aEE\) ⇒ \(aaE\) ⇒ \(aaa\)
+
+\textbf{Recorrido de \texttt{aaa}} en el AP:
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Configuración
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & (q0, aaa, Z) & inicial \\
+1 & (q1, aaa, SZ) & \(\color{blue}{\textbf{1}}\) \texttt{λ,\ Z/\allowbreak{}SZ} \\
+2 & (q1, aaa, aEEZ) & \(\color{red}{\textbf{2}}\) \texttt{λ,\ S/\allowbreak{}aEE} \\
+3 & (q1, aa, EEZ) & \(\color{brown}{\textbf{6}}\) \texttt{a,\ a/\allowbreak{}λ} \\
+4 & (q1, aa, aEZ) & \(\color{orange}{\textbf{5}}\) \texttt{λ,\ E/\allowbreak{}a} \\
+5 & (q1, a, EZ) & \(\color{brown}{\textbf{6}}\) \texttt{a,\ a/\allowbreak{}λ} \\
+6 & (q1, a, aZ) & \(\color{orange}{\textbf{5}}\) \texttt{λ,\ E/\allowbreak{}a} \\
+7 & (q1, λ, Z) & \(\color{brown}{\textbf{6}}\) \texttt{a,\ a/\allowbreak{}λ} \\
+8 & (q2, λ, λ) & \(\color{olive}{\textbf{8}}\) \texttt{λ,\ Z/\allowbreak{}λ} \\
+\end{longtable}
+
+\subsection{Reactivo 380}
+
+Reactivo 380. Tiene recursión izquierda (\(S \to S0\)).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{S {-}\textgreater{} E1 | S0 | 1S0}
+\NormalTok{E {-}\textgreater{} 0F0 | 1E | 1}
+\NormalTok{F {-}\textgreater{} 1 | 0 | SE}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3077}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué hace
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\color{blue}{\textbf{1}}\) & inicio & q0 → q1: \texttt{λ,\ Z/\allowbreak{}SZ} & pone la variable inicial S sobre el fondo Z \\
+\(\color{red}{\textbf{2}}\) & S → E1 & q1 → q1: \texttt{λ,\ S/\allowbreak{}E1} & con S en la cima, la sustituye por E1 \\
+\(\color{teal}{\textbf{3}}\) & S → S0 & q1 → q1: \texttt{λ,\ S/\allowbreak{}S0} & con S en la cima, la sustituye por S0 \\
+\(\color{purple}{\textbf{4}}\) & S → 1S0 & q1 → q1: \texttt{λ,\ S/\allowbreak{}1S0} & con S en la cima, la sustituye por 1S0 \\
+\(\color{orange}{\textbf{5}}\) & E → 0F0 & q1 → q1: \texttt{λ,\ E/\allowbreak{}0F0} & con E en la cima, la sustituye por 0F0 \\
+\(\color{brown}{\textbf{6}}\) & E → 1E & q1 → q1: \texttt{λ,\ E/\allowbreak{}1E} & con E en la cima, la sustituye por 1E \\
+\(\color{magenta}{\textbf{7}}\) & E → 1 & q1 → q1: \texttt{λ,\ E/\allowbreak{}1} & con E en la cima, la sustituye por 1 \\
+\(\color{olive}{\textbf{8}}\) & F → 1 & q1 → q1: \texttt{λ,\ F/\allowbreak{}1} & con F en la cima, la sustituye por 1 \\
+\(\color{violet}{\textbf{9}}\) & F → 0 & q1 → q1: \texttt{λ,\ F/\allowbreak{}0} & con F en la cima, la sustituye por 0 \\
+\(\color{black}{\textbf{10}}\) & F → SE & q1 → q1: \texttt{λ,\ F/\allowbreak{}SE} & con F en la cima, la sustituye por SE \\
+\(\color{blue}{\textbf{11}}\) & terminal 1 & q1 → q1: \texttt{1,\ 1/\allowbreak{}λ} & lee 1 cuando 1 está en la cima y lo retira \\
+\(\color{red}{\textbf{12}}\) & terminal 0 & q1 → q1: \texttt{0,\ 0/\allowbreak{}λ} & lee 0 cuando 0 está en la cima y lo retira \\
+\(\color{teal}{\textbf{13}}\) & salida & q1 → q2: \texttt{λ,\ Z/\allowbreak{}λ} & con el fondo Z en la cima, lo retira y entra al estado final \\
+\end{longtable}
+
+\evidencia[0.95]{../evidencias/practica7/diagramas/gic-ap-380.png}{AP de 380 con las transiciones numeradas y coloreadas como en la tabla.}
+
+JFLAP construyó un AP con \textbf{las mismas transiciones}.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-380-convertir.png}{Convert CFG to PDA (LL) de JFLAP para 380, con todas las transiciones creadas.}
+
+\textbf{Mismas cadenas en los dos modelos.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cadena
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP (software)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+GIC (JFLAP)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AP de JFLAP (JFLAP)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{11} & genera & acepta & Accept & Accept \\
+\texttt{01100001} & genera & acepta & Accept & Accept \\
+\texttt{011101000} & genera & acepta & Accept & Accept \\
+\texttt{0001000000} & genera & acepta & Accept & Accept \\
+\texttt{0111101000} & genera & acepta & Accept & Accept \\
+\texttt{0} & no genera & rechaza & Reject & --- \\
+\texttt{000111} & no genera & rechaza & Reject & --- \\
+\texttt{0000110} & no genera & rechaza & Reject & --- \\
+\texttt{0111110} & no genera & rechaza & Reject & --- \\
+\texttt{1111101} & no genera & rechaza & Reject & --- \\
+\end{longtable}
+
+En JFLAP el AP sólo se corrió con las cadenas aceptadas: con una rechazada, la recursión izquierda \(S \to S0\), que apila sin consumir entrada, hace que JFLAP explore sin fin. El software sí da un resultado concluyente: descarta las configuraciones repetidas y poda las que ya tienen en la pila más símbolos de los que quedan por leer.
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-380-gic.png}{Multiple Brute Force Parse de la gramática 380.}
+
+\evidencia[0.95]{../evidencias/practica7/jflap/gic-ap-380-ap.png}{Multiple Run del AP que exportó JFLAP para 380.}
+
+\textbf{Derivación de \texttt{11}:} \(S\) ⇒ \(E1\) ⇒ \(11\)
+
+\textbf{Recorrido de \texttt{11}} en el AP:
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Configuración
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Transición
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & (q0, 11, Z) & inicial \\
+1 & (q1, 11, SZ) & \(\color{blue}{\textbf{1}}\) \texttt{λ,\ Z/\allowbreak{}SZ} \\
+2 & (q1, 11, E1Z) & \(\color{red}{\textbf{2}}\) \texttt{λ,\ S/\allowbreak{}E1} \\
+3 & (q1, 11, 11Z) & \(\color{magenta}{\textbf{7}}\) \texttt{λ,\ E/\allowbreak{}1} \\
+4 & (q1, 1, 1Z) & \(\color{blue}{\textbf{11}}\) \texttt{1,\ 1/\allowbreak{}λ} \\
+5 & (q1, λ, Z) & \(\color{blue}{\textbf{11}}\) \texttt{1,\ 1/\allowbreak{}λ} \\
+6 & (q2, λ, λ) & \(\color{teal}{\textbf{13}}\) \texttt{λ,\ Z/\allowbreak{}λ} \\
+\end{longtable}

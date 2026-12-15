@@ -1,0 +1,37 @@
+\documentclass[12pt]{article}
+
+% ---------------------------------------------------------------------
+%  Datos de la práctica
+% ---------------------------------------------------------------------
+\newcommand{\NumPractica}{7}
+\newcommand{\TituloPractica}{Equivalencia entre gramáticas independientes del contexto y autómatas de pila}
+\newcommand{\PracticaCorta}{Práctica \NumPractica}
+\newcommand{\Alumno}{Rico Espluga Juan Diego}
+\newcommand{\Boleta}{2025630474}
+\newcommand{\Grupo}{4CV4}
+\newcommand{\Docente}{Gabriel Hurtado Avilés}
+\newcommand{\FechaEntrega}{9 de diciembre de 2026}
+
+\input{preambulo}
+\addbibresource{referencias.bib}
+
+
+\begin{document}
+\input{portada}
+
+\tableofcontents
+\clearpage
+
+\section{Objetivo}
+Convertir, paso a paso, un autómata de pila en una gramática independiente del contexto y una gramática en un autómata de pila, justificar que el lenguaje se conserva y comprobar ambas conversiones con JFLAP y con el software interactivo.
+
+\input{secciones/01-ap-a-gic}
+\input{secciones/02-gic-a-ap}
+\input{secciones/03-software}
+\input{secciones/conclusiones}
+
+\clearpage
+\nocite{*}
+\printbibliography[title={Referencias}]
+
+\end{document}
